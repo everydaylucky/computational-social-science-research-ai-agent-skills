@@ -27,7 +27,7 @@ A project moves through four stages. The tree shows the steps in order and the f
 ```text
 Research project
 |
-|-- 1. Question                      (research-question)
+|-- 1. Question                      (research-question, lit-library)
 |       Sharpen the question and find related work
 |
 |-- 2. Data                          (research-data)
@@ -67,6 +67,7 @@ Claude Code, in the conversation you have with it, plans the work and makes the 
 | Read a random sample of real records to see whether a measure counts the right thing | agent `case-reader` |
 | Answer one factual question from a source, or find where a number in a draft comes from | agent `verifier` |
 | Find related work and check that each reference exists | agent `literature-scout` |
+| Read one paper once and write its note, with a page for every number, and a short summary for you | agent `paper-reader` |
 | Make a figure or table from result files | agent `exhibit-maker` |
 | Draft one section of a paper from an outline | agent `section-writer` |
 | Review a text against one standard and report problems | agent `reviewer` |
@@ -76,7 +77,7 @@ Some decisions stay with you. Claude Code asks you before it changes what the pa
 
 ## The skills
 
-The table lists all nine skills and when each one is used. They come written. You can read them, and you can edit them if your field works differently.
+The table lists all ten skills and when each one is used. They come written. You can read them, and you can edit them if your field works differently.
 
 | Skill | When it is used |
 |---|---|
@@ -89,6 +90,17 @@ The table lists all nine skills and when each one is used. They come written. Yo
 | `research-review` | When a draft is ready. Several agents review it in rounds, and each round looks at one thing, such as the logic or the wording. |
 | `writing-style` | For the wording of any text. It gives rules for plain, direct sentences and a check an agent can run. |
 | `compute-slurm` | For jobs on a cluster that uses Slurm. |
+| `lit-library` | For any literature task, such as finding related work, reading a paper or checking a reference list. It keeps one library in which each paper is read once, and links it with your Zotero library. |
+
+## Reading literature with Zotero
+
+The `lit-library` skill lets you and Claude Code share one Zotero library. You save and read papers in Zotero as usual, and Claude Code reads your highlights and comments.
+
+You can ask about a passage while you read. Highlight it and write a comment that starts with `@claude`, for example "@claude is this effect comparable with ours?". Claude Code answers from the paper, gives the page numbers, and the answer appears as a note under the paper. You can also hand over a whole paper. Add the tag `@claude/read`, and Claude Code reads the paper once and attaches a note and a short summary.
+
+Claude Code also tags each paper by topic, by method, and by the section of your own paper that cites it. For example, one click on the tag for your related-work section shows every paper that section cites.
+
+If you use a university computing cluster with Slurm, a small job can check Zotero every few minutes, so questions are answered while no Claude Code session is open. Without a cluster, Claude Code answers them the next time you ask it to check. `skills/lit-library/references/zotero-design.md` explains the design. `skills/lit-library/references/setup.md` explains the setup, which needs a free Zotero API key (a code that lets a program use your Zotero library) and three Python packages.
 
 ## Install
 
