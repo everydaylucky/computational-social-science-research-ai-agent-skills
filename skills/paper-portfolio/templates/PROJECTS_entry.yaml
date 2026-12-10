@@ -1,0 +1,18 @@
+
+  - id: <PAPER_ID>
+    aliases: []                  # other names the user might use, or old ids
+    title: ""
+    venue: ""                    # e.g. ICWSM 2027; TBD if not decided
+    status: exploring            # exploring / writing / submitted / revising / accepted / released / archived
+    method: ""
+    wikis: []                    # e.g. [enwiki, eswiki]; rename to fit your domain (e.g. "datasets"); with
+                                  # several, name links code_<dataset>
+    repo: ""                     # GitHub address and branch
+    overleaf: ""
+    data_release: ""
+    release_tag: ""
+    links:                       # name -> real path; sync creates a same-named shortcut under papers/<id>/
+      # code: /path/to/repo
+      # paper: /path/to/overleaf_clone
+    records: here                # here = this folder's own JOURNAL/DECISIONS; or a real path
+    notes: ""
