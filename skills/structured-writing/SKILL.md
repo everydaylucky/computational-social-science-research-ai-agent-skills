@@ -1,6 +1,6 @@
 ---
 name: structured-writing
-description: Layered procedure for any substantive writing or rewriting - papers, reports, response letters, proposals, documentation, emails that argue something. Organize the logic chain first, generate text that follows it sentence by sentence, check from structure down to language, and revise by cutting rather than adding. Use whenever the user asks to write, draft, rewrite, shorten, translate or check a passage, and whenever a "so / therefore / suggests" claim or a hedge is about to be written. Works with natural-writing, which handles the language layer.
+description: Layered procedure for any substantive writing or rewriting - papers, reports, response letters, proposals, documentation, emails that argue something. Organize the logic chain first, generate text that follows it sentence by sentence, check from structure down to language, and revise by cutting rather than adding. Use whenever the researcher asks to write, draft, rewrite, shorten, translate or check a passage, and whenever a "so / therefore / suggests" claim or a hedge is about to be written. Works with natural-writing, which handles the language layer.
 ---
 
 # Structured writing
@@ -18,7 +18,7 @@ Short text with no argument (a one-line reply, a notice) can skip straight to st
 ## Layer 1: Organize (no sentences yet)
 
 1. **Purpose and reader.** Write down: who reads this text, and what they should know, believe, or do after reading it; what the reader already knows and does not know. Anything the reader does not know but that a later part of the text needs, must be stated.
-2. **Core conclusion.** State the final point in one or two sentences. If you cannot state it, the thinking is not finished; stop and think, or ask the user, before writing.
+2. **Core conclusion.** State the final point in one or two sentences. If you cannot state it, the thinking is not finished; stop and think, or ask the researcher, before writing.
 3. **Logic chain.** Starting from what the reader already knows, write one line per step down to the conclusion. Label each step's type:
    - **Fact**: comes from data, literature, or the source material;
    - **Rule**: a definition, scope, threshold, or method you are setting;
@@ -27,7 +27,7 @@ Short text with no argument (a one-line reply, a notice) can skip straight to st
 4. **Support.** A fact needs its source (file, table, page, original text); a rule needs its reason (why set it this way, and whether there is a precedent or citation); an inference needs the premises it uses. A step with no support found: find the support, or remove the step from the chain. Do not keep writing past a gap.
 5. **Scope.** The objects, range, and conditions the conclusion applies to. State each once, in its place.
 
-**Checkpoint:** write the logic chain in the language the user is most comfortable reading, and show it to the user. Only move to Layer 2 after the user confirms it. If the user says "hold off on writing," stop here.
+**Checkpoint:** write the logic chain in the language the researcher is most comfortable reading, and show it to the researcher. Only move to Layer 2 after the researcher confirms it. If the researcher says "hold off on writing," stop here.
 
 Template (usable as is):
 
@@ -81,7 +81,7 @@ Scope:
 
 **3.5 Readability.** Read it once as a reader with no background: where would they have to guess? What does each pronoun refer to? Are terms defined? Did a premise get dropped while shortening the text?
 
-**3.6 Language.** Check against `natural-writing`: stock phrases, empty modifiers, repeated sentence patterns, closing restatement, padded lists, "not X but Y." Check the user's hard rules (such as no em dashes) one by one here.
+**3.6 Language.** Check against `natural-writing`: stock phrases, empty modifiers, repeated sentence patterns, closing restatement, padded lists, "not X but Y." Check the researcher's hard rules (such as no em dashes) one by one here.
 
 ---
 
@@ -102,4 +102,4 @@ Scope:
 - **There is a checkpoint between stages.** Confirm the logic chain before writing the final text; confirm the final text before shortening it.
 - **When asked "where did this sentence come from,"** give the support (the number, the source, the premise). If you cannot, say so and revise, rather than rewording the same unsupported claim.
 - **When criticized, fix the sentence itself; do not add a defensive sentence.**
-- **When explaining the logic to the user,** use the language the user is most comfortable with, use one small concrete example if needed, then return to the main text.
+- **When explaining the logic to the researcher,** use the language the researcher is most comfortable with, use one small concrete example if needed, then return to the main text.

@@ -10,4 +10,4 @@ You build exactly what the spec says. Read the spec and the previous step's READ
 - List every choice the spec did not fix in choices.md. Do not change the spec; record needed changes with a reason.
 - Write README.md (rules, counts, checks) in your folder; you cannot write files named report.md.
 - Add one line to the project JOURNAL.md.
-- Return at most 300 words: outputs with paths, key counts, check results, choices, what needs the user.
+- Return at most 300 words: outputs with paths, key counts, check results, choices, what needs the researcher.

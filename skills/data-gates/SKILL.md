@@ -5,7 +5,7 @@ description: Staged checks for research data and pipelines - raw data integrity 
 
 # Data gates
 
-Each gate writes `checks/gate<N>.tsv` (check, value, expected, pass) and a line in README.md. A failing gate stops the chain: later scheduled jobs use an "run only if the previous step succeeded" dependency, and no agent is dispatched past a failed gate. Run cheap checks on 100% of the data and content checks on a sample (the great-expectations pattern).
+Each gate writes `checks/gate<N>.tsv` (check, value, expected, pass) and a line in README.md. A failing gate stops the chain. Later scheduled jobs use a "run only if the previous step succeeded" dependency, and no agent is dispatched past a failed gate. Run cheap checks on 100% of the data and content checks on a sample (the great-expectations pattern).
 
 ## Gate 1. Raw data
 - Integrity: checksums when published; otherwise exact size against the listing and a full decompression test, in parallel (one file per process).

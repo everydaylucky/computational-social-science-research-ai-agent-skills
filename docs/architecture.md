@@ -20,7 +20,7 @@ logic chain (researcher confirms) ──► outline ──► evidence ledger �
 review round 1 ─► fix ─► round 2 ─► fix ─► round 3 ─► fix ──► final read
 ```
 
-Each arrow that leaves a gate needs that gate's checks table to pass. A failed gate stops the chain. Later scheduler jobs use `afterok` and no agent is dispatched past it.
+Each arrow that leaves a gate needs that gate's checks table to pass. A failed gate stops the chain. Later scheduler jobs use `afterok` (a Slurm dependency that runs a job only if the previous job succeeded), and no agent is dispatched past it.
 
 ## Planning a task (agent-orchestration)
 
@@ -30,15 +30,15 @@ The main session writes `plan.md` with subtasks, inputs, outputs, dependencies, 
 3. Can it be split by period, section, question or file? Then split into arrays or parallel agents.
 4. Who checks it? A different agent with fresh context, which where possible does not read the executor's code first.
 
-At most about three judgment agents run at once. Computation parallelism goes to the scheduler.
+At most about 3 judgment agents run at once. Computation parallelism goes to the scheduler.
 
 ## Rigor levels
 
 | Level | Applies to | Required |
 |---|---|---|
-| Strict | paper text, raw data checks and sampling, frozen confirmatory analyses, any number that goes into a paper | data gates pass, independent recomputation, auditor, three review rounds for text |
-| Broad | analysis design, sample splits, measurement ideas | try several options, let held-out data choose by a stated rule, record choices |
-| Light | searches, collecting sources, small tools | do it once, check that links work or the script runs |
+| Strict | paper text and edits; raw-data checks and sampling (data-gates); frozen confirmatory analyses; numbers that go into a paper | data-gates passes, independent recomputation, auditor, three review rounds for text |
+| Broad | analysis design, sample splits, measurement ideas | think widely, try several options, let held-out data choose; record choices; no audit of each try |
+| Light | searches, collecting sources, small tools, exploratory looks | do it once, light check that links work or the script runs; no separate reviewer |
 
 Matching rigor to stakes is what keeps the framework affordable. Checking every exploratory try is as wasteful as not checking the confirmatory one.
 
@@ -61,9 +61,12 @@ The researcher is asked when a result changes a claim, when a choice is outside 
 
 ## Why these rules
 
-Each rule records an event from the project the framework came from. A few examples follow, written generically.
-- A rule-based measure counted actions as reactions to an event, and sampled real cases showed that many were unrelated to it. Reading the cases caught this before the measure went into a paper. This became the measurement audit in `data-gates`.
-- A sequential integrity check on more than a hundred compressed files would have taken most of a day. Run in parallel with one file per process it took a small fraction of that time. This became the parallel rule of gate 1.
-- A fixer agent doing a global word replacement produced a sentence that read backwards. This became the word-level diff check after every fix.
-- Reviewers repeatedly proposed punctuation and wording the author had banned, and reopened decisions already made. This became the "standing decisions" and "hard rules" sections of the review template.
-- Agents that waited by polling used a large share of a day's tokens. This became the no-polling rule.
+Each rule records an event from the project the framework came from. The pattern each time produced the rule in the second column.
+
+| What happened | Rule it produced |
+|---|---|
+| A rule-based measure counted actions as reactions to an event, and sampled real cases showed that many were unrelated to it, which reading the cases caught before the measure went into a paper | the measurement audit in `data-gates` |
+| A sequential integrity check over many compressed files was slow, and parallel checks one file per process were fast | the parallel rule of gate 1 |
+| A fixer agent doing a global word replacement produced a sentence that read backwards | the word-level diff check after every fix |
+| Reviewers repeatedly proposed punctuation and wording the researcher had banned, and reopened decisions already made | the "standing decisions" and "hard rules" sections of the review template |
+| Agents that waited by polling used a large share of a day's tokens | the no-polling rule |

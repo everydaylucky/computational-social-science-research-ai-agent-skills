@@ -1,6 +1,6 @@
 ---
 name: "review-hci"
-description: "Use when someone asks for help reviewing an HCI submission (CHI, CSCW, UIST, TEI, IUI, DIS; full paper, WiP, LBW, demo, poster). Runs a staged review with the reviewer's own judgment instead of drafting in one turn."
+description: "Use when someone asks for help reviewing an HCI submission (CHI, CSCW, UIST, TEI, IUI, DIS; full paper, WiP (work in progress), LBW (late-breaking work), demo, poster). Runs a staged review with the reviewer's own judgment instead of drafting in one turn."
 ---
 
 # Reviewing an HCI submission
@@ -31,7 +31,7 @@ Do not write review text yet. Present:
 3. **Core claim and evidence.** State the paper's central claim in one sentence and how far its evidence supports it, judged against the paper's own stated aims.
 4. **Two or three key strengths and two or three key concerns**, each with a one-line reason.
 
-Then ask the reviewer for their gut reactions, for example: Is it interesting? Is it useful, and to whom? Would a user be confused? Is it rigorous? What would you defend or attack at the PC meeting? Also ask their expertise level if the form requires it.
+Then ask the reviewer for their gut reactions, for example: Is it interesting? Is it useful, and to whom? Would a user be confused? Is it rigorous? What would you defend or attack at the PC (program committee) meeting? Also ask their expertise level if the form requires it.
 
 The reviewer's intuitions set the main line of the review. Everything after this stage should follow them.
 

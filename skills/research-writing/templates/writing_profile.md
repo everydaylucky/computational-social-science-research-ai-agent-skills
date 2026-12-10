@@ -24,11 +24,11 @@
 
 ## Style rules
 - Read the natural-writing skill (hard rules apply).
-- Read the "Writing for readers" part of the research-writing skill (summary with answers only, subsection titles, clickable cross-references, key answers in bold, tables with every cell bordered, tables written into the main file for Overleaf).
+- Read the "Writing for readers" part of the research-writing skill (summary with answers only, subsection titles, clickable cross-references, key answers in bold, booktabs rules between groups and a thin light grey rule between rows whose cells wrap, long text columns ragged-right, tables written into the main file for Overleaf).
 - Project-specific rules:
 
 ## Environment limits
 - (e.g. HPC: jobs via sbatch only; no recursive search of shared roots)
 
-## Checkpoints with the user
+## Checkpoints with the researcher
 - outline, ledger, exhibit plan, exhibits, review list, full text

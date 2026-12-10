@@ -1,6 +1,6 @@
 ---
 name: paper-portfolio
-description: Organize and maintain a multi-paper research area paper by paper - a hub folder with a machine-readable registry (PROJECTS.yaml), top-level and per-paper records, links to code repos, Overleaf papers and large data, and a release checklist per paper. Use when the user asks where a paper's files are, starts a new paper or changes a paper's venue, wants to tidy or migrate mixed folders, writes cross-paper notes, prepares a GitHub/data release, or asks for a status overview of their papers. Per-paper internals (daily notes, pipeline, backups) follow research-project-sop.
+description: Organize and maintain a multi-paper research area paper by paper - a hub folder with a machine-readable registry (PROJECTS.yaml), top-level and per-paper records, links to code repos, Overleaf papers and large data, and a release checklist per paper. Use when the researcher asks where a paper's files are, starts a new paper or changes a paper's venue, wants to tidy or migrate mixed folders, writes cross-paper notes, prepares a GitHub/data release, or asks for a status overview of their papers. Per-paper internals (daily notes, pipeline, backups) follow research-project-sop.
 ---
 
 # Managing a research area paper by paper (paper-portfolio)
@@ -41,7 +41,7 @@ Rules:
 
 ## 2. At the start of every work session (required)
 
-1. Read `<hub>/PROJECTS.yaml` to work out which paper the user means. If the user uses a nickname ("the 2SLS one", "the ICWSM stratification paper"), match it against the registry's `id`, `aliases`, and `method` fields.
+1. Read `<hub>/PROJECTS.yaml` to work out which paper the researcher means. If the researcher uses a nickname ("the 2SLS one", "the ICWSM stratification paper"), match it against the registry's `id`, `aliases`, and `method` fields.
 2. Read that paper's `README.md` and the last few lines of its `JOURNAL.md`.
 3. When looking for files, check the registry's paths first, and search only inside directories already registered for that paper, bounded with `-maxdepth`. Never search recursively above a scratch or shared-filesystem directory, or into someone else's directory (see your cluster's filesystem rules).
 
@@ -66,7 +66,7 @@ Creates `papers/<paper-id>/` (README, JOURNAL, DECISIONS, Date, release/RELEASE.
 
 **Tidying old, mixed folders (migration)**
 1. First add shortcuts only, without moving anything. Record the mapping in `MIGRATION.md`: old path, which paper it belongs to, destination, status.
-2. Move a file only after the user confirms that row. Before moving a git repository, confirm there are no uncommitted changes; before moving a folder containing a virtual environment, warn the user that the environment has hard-coded paths and will need reinstalling at the new location.
+2. Move a file only after the researcher confirms that row. Before moving a git repository, confirm there are no uncommitted changes; before moving a folder containing a virtual environment, warn the researcher that the environment has hard-coded paths and will need reinstalling at the new location.
 3. After moving, leave a shortcut at the old location pointing to the new one, so old notes with the old path do not break. Mark that row of `MIGRATION.md` "done" with the date.
 4. Never delete anything; put what is no longer wanted into `archive/`.
 
@@ -78,7 +78,7 @@ Creates `papers/<paper-id>/` (README, JOURNAL, DECISIONS, Date, release/RELEASE.
 ```
 scripts/portfolio.py check
 ```
-Lists, per paper: whether shortcuts resolve, whether the code repository has uncommitted changes, whether a `.env` is tracked by git, which paths sit on scratch, and which required fields are still empty. Report the results and what needs attention to the user; do not change anything automatically.
+Lists, per paper: whether shortcuts resolve, whether the code repository has uncommitted changes, whether a `.env` is tracked by git, which paths sit on scratch, and which required fields are still empty. Report the results and what needs attention to the researcher; do not change anything automatically.
 
 **Preparing a release (GitHub release and data)**
 Work through `papers/<id>/release/RELEASE.md` item by item, recording a completion date and evidence (command output, link) for each. Key points: every number in the paper traces to a file in `results/`; the whole pipeline runs from a clean environment following the README; no secrets in the repository; data released separately (Hugging Face or Zenodo) with clear download instructions in the README; tag `<paper-id>-v1`, and record the tag and DOI in the registry.
@@ -87,7 +87,7 @@ Work through `papers/<id>/release/RELEASE.md` item by item, recording a completi
 
 - Each paper's `paper` shortcut points to a local git clone of that paper's Overleaf project (Overleaf menu: Integrations > Git), or temporarily to a local LaTeX folder. Record the Overleaf link in the `overleaf` field of `PROJECTS.yaml`.
 - Paper backups (`*_backup_YYYYMMDD-HHMM.tex`) go in `papers/<id>/paper_backups/` or a `backups/` folder outside the paper folder itself, not inside the Overleaf clone, so they do not get synced up to Overleaf.
-- Pull before pushing to Overleaf; a collaborator may have edited on the web. Only push when the user agrees to it.
+- Pull before pushing to Overleaf; a collaborator may have edited on the web. Only push when the researcher agrees to it.
 
 ## 5. Scripts
 

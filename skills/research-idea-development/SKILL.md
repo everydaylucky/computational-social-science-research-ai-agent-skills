@@ -24,7 +24,7 @@ Other skills and agents that may help, if installed: the widen-the-limits skill 
 
 | Role | Who | Does | Does not |
 |---|---|---|---|
-| Lead | Main thread | Holds context and the researcher's taste, runs the steps, writes the brief and the ledger | Grade its own work |
+| Main session | Main thread | Holds context and the researcher's taste, runs the steps, writes the brief and the ledger | Grade its own work |
 | Idea critic | A fresh subagent each time | Reviews the idea as a skeptical reviewer: confounds, novelty, question-plan match, finding vs hypothesis | Rewrite the idea |
 | Verifier | A fresh subagent, as needed | Checks each claim in the ledger against its source | Judge the idea |
 | Perspective questioner | A fresh subagent, optional | Writes the questions a given reader would ask | Answer them |

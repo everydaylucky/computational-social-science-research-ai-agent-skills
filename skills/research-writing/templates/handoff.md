@@ -4,6 +4,6 @@
 - Date and time:
 - Current phase:
 - Decisions made since last handoff:
-- Open questions for the user:
+- Open questions for the researcher:
 - Next step:
 - Key files:

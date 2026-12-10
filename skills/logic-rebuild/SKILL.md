@@ -5,7 +5,7 @@ description: "Use when the researcher asks to organize the logic, rethink the lo
 
 # Logic Rebuild
 
-Rebuild the logic of a passage (or of a passage not yet written) from its propositions. Several independent branches each state the logic in the plainest language, then the main thread compares them and finds where links fail. The output is plain-language logic, not rewritten text: do not regenerate the researcher's paragraph in the conversation unless asked to. Reply in the language the researcher is working in. Other skills are called inside the process: widen-the-limits for new angles and terms, critical-review for top-down diagnosis, natural-writing for language.
+Rebuild the logic of a passage (or of a passage not yet written) from its propositions. Several independent branches each state the logic in the plainest language, then the main thread compares them and finds where links fail. The output is plain-language logic, not rewritten text. Do not regenerate the researcher's paragraph in the conversation unless asked to. Reply in the language the researcher is working in. Other skills are called inside the process: widen-the-limits for new angles and terms, critical-review for top-down diagnosis, natural-writing for language.
 
 ## Steps
 

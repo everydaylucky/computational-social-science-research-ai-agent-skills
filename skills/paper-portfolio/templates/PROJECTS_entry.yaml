@@ -1,6 +1,6 @@
 
   - id: <PAPER_ID>
-    aliases: []                  # other names the user might use, or old ids
+    aliases: []                  # other names the researcher might use, or old ids
     title: ""
     venue: ""                    # e.g. ICWSM 2027; TBD if not decided
     status: exploring            # exploring / writing / submitted / revising / accepted / released / archived

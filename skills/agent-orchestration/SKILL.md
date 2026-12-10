@@ -16,7 +16,7 @@ Ask four questions per subtask:
 3. Can it be split (by period, section, question, file)? Split into job arrays or parallel agents.
 4. Who checks it? The checker is a different agent with fresh context and, where possible, does not read the executor's code first.
 
-Do not spawn an agent for a task smaller than its own startup cost (tens of thousands of tokens): small lookups, one grep, one table, reading one file stay inline. Multi-agent work costs many times a single agent; use it for parallel, high-value work.
+Do not spawn an agent for a task smaller than its own startup cost (tens of thousands of tokens). Small lookups, one grep, one table, reading one file stay inline. Multi-agent work costs many times a single agent; use it for parallel, high-value work.
 
 ## 2. Task types and who does them
 | Task | Executor | Model | Parallel |

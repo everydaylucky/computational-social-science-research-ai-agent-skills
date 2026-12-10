@@ -1,9 +1,9 @@
 ---
 name: research-project-sop
-description: SOP for research and data-analysis projects - how to set up a new project, keep daily exploration separate from the reproducible pipeline, record decisions, promote an exploratory analysis into the pipeline, back up files, and close a working day so nothing is lost. Use when starting any new project, when the user asks to "start a project", "set up the folders", "write today's notes", "move this into the code", "make a backup", or "wrap up today", and whenever a session produces results, decisions or files that must be kept.
+description: SOP for research and data-analysis projects - how to set up a new project, keep daily exploration separate from the reproducible pipeline, record decisions, promote an exploratory analysis into the pipeline, back up files, and close a working day so nothing is lost. Use when starting any new project, when the researcher asks to "start a project", "set up the folders", "write today's notes", "move this into the code", "make a backup", or "wrap up today", and whenever a session produces results, decisions or files that must be kept.
 ---
 
-> Planning agents and jobs: use the `agent-orchestration` skill. Checking raw data, pilots, full runs and analyses: use the `data-gates` skill.
+> For planning agents and jobs, use the `agent-orchestration` skill. For checking raw data, pilots, full runs and analyses, use the `data-gates` skill.
 
 # Research project SOP
 
@@ -90,14 +90,14 @@ Do not build the stage-2 structure from day one. Too much structure slows explor
 **At the end ("wrap-up")**
 1. End the day's notes with a "to do" list and "open questions".
 2. Add one line to `JOURNAL.md`: date, what was done, the main conclusion or decision, a link to that day's notes.
-3. `git add` and `git commit` in the repository (only commit when the user allows it; never commit secrets or large data files).
+3. `git add` and `git commit` in the repository (only commit when the researcher allows it; never commit secrets or large data files).
 4. Check for anything that exists only in chat: conclusions, decisions, changed text. Write it to disk if it does.
 
 ---
 
 ## 4. Promoting an exploratory analysis into the pipeline
 
-Promote only after the user confirms the method is sound. Steps:
+Promote only after the researcher confirms the method is sound. Steps:
 
 1. **Fix the rules before the final run.** Population, outcome definitions, time windows, thresholds, tests and corrections are all written down before running the final version. Changing rules after seeing results is a multiple-testing problem.
 2. Move the code into the matching pipeline module (or create a new one), with the 8-section file header. Outputs go into `results/<module>/`.
@@ -157,7 +157,7 @@ Fixed structure of the check notebook: module description; inputs, outputs and m
 - State results plainly; do not add content-free defensive hedges ("should be interpreted with caution" and similar).
 - "Not significant" does not mean "no effect."
 - When a family of tests supports one conclusion, apply multiple-testing correction across the whole family; decide the scope of correction before seeing results.
-- Record the user's writing preferences (for example, no em dashes) in the project's CLAUDE.md or memory.
+- Record the researcher's writing preferences (for example, no em dashes) in the project's CLAUDE.md or memory.
 
 ---
 

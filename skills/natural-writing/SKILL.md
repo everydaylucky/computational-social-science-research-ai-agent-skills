@@ -65,7 +65,7 @@ Run the layers in order. Before moving to the next layer, the "done when" condit
 Goal. know who reads the text and what they need, because every later layer judges sentences against this reader.
 
 1. Name the reader and what they already know. Anything this reader already knows stays out of the text.
-2. List, in order, the questions this reader will ask, in the reader's words ("Did the new feature make users more active?"), not in the author's analysis steps. For a whole document or section, build this with the `sentence-paragraph` skill.
+2. List, in order, the questions this reader will ask, in the reader's words ("Did the new feature make users more active?"), not in the researcher's analysis steps. For a whole document or section, build this with the `sentence-paragraph` skill.
 3. Decide what the reader must come away with. A detail the reader's questions do not need goes to an appendix or is cut.
 
 Done when. there is a short list of reader questions, and each section of the text answers one of them.
@@ -99,22 +99,22 @@ Goal. every claim and every link between claims is supported, at the right stren
    *Test.* Cover everything after the connective. Using only the words before it, and nothing the reader would have to supply, does the rest follow? If you have to add a premise in your head to make it follow, the sentence fails.
    Keep it only in these four cases.
    - a definition ("free-text responses are never counted, so some questions are excluded");
-   - a design consequence stated in full ("assigned at enrollment, so no participant has to wait for an advisor");
+   - a design consequence stated in full ("assigned at signup, so no customer has to wait for a support agent");
    - a cause stated by the cited source;
    - a deduction from data given in the same passage ("completed and abandoned sessions fell by the same share, so neither kind was hit harder").
    Fix it in these nine cases.
-   - *The premise is false or unchecked.* Example, "Because the feature can help only users who ask"; the feature was visible to everyone and advisors can write first.
+   - *The premise is false or unchecked.* Example, "Because the feature can help only users who ask"; the feature was visible to everyone and support agents could write first.
    - *A premise is skipped.* Example, "the feature was turned on at random, so we can compare users with it on and off"; the missing premise is that random assignment makes the two groups differ only in the feature. Fix by writing the premise ("Because the assignment was random, users with the feature on and off differ only in the feature").
-   - *An inference is written as a cause.* Example, "the program reached few users, because a user had to request an advisor". Fix by giving the two facts as facts.
+   - *An inference is written as a cause.* Example, "the program reached few users, because a user had to request a support agent". Fix by giving the two facts as facts.
    - *Cause and effect are reversed.* Example, "Other volunteers filled only part of the gap, so requesters were less likely to get a reply from anyone"; the second clause is the evidence for the first.
    - *"Since" only elaborates.* Example, "removed two costs, since users no longer wait". Fix with two sentences.
    - *The conclusion is stronger than the evidence.* Example, "most requesters asked in the first hour" when the number is "half within half an hour".
-   - *The clause after "so" restates the previous sentence.* Example, a sentence ending "so evidence from self-selected relationships does not tell us whether these advisors help" right after a sentence that showed exactly this. Delete the clause.
+   - *The clause after "so" restates the previous sentence.* Example, a sentence ending "so evidence from self-selected relationships does not tell us whether these agents help" right after a sentence that showed exactly this. Delete the clause.
    - *An unrelated clause rides on the connective.* Example, "comparisons are within region and month, so trends do not enter them, and the results are similar before and after the policy change"; the last clause does not follow from the first. Split it off.
    - *"So" introduces a motivation.* Example, "getting support takes several steps, so we trace where users drop out"; having steps does not imply tracing them. Write two sentences.
    If two facts are unrelated, write two sentences and do not join them.
 5. **Match the strength of each claim to its evidence.** Causal verbs only for randomized comparisons; "most", "all", "every", "never" only when the number says so; "lower" only when the interval excludes zero, otherwise say the estimate and that it is not distinguishable from zero once.
-6. **Explain two results that seem to disagree by the questions they answer, not by a causal story.** Failure, "the intervention did not raise activity because the help reached few users"; this asserts a cause the data do not test. Fix by naming the question each estimate answers (the average effect of offering the intervention, the effect of a more responsive advisor among requesters), how precise each is, and what neither can tell. An overall null with low uptake is uninformative about the effect on users; say that, not that low uptake caused the null.
+6. **Explain two results that seem to disagree by the questions they answer, not by a causal story.** Failure, "the intervention did not raise activity because the help reached few users"; this asserts a cause the data do not test. Fix by naming the question each estimate answers (the average effect of offering the intervention, the effect of a more responsive agent among requesters), how precise each is, and what neither can tell. An overall null with low uptake is uninformative about the effect on users; say that, not that low uptake caused the null.
 7. **Check scope labels against the source, including time spans.** For any duration, say what lasted that long. Failure, "a year-long randomized evaluation" for a rollout that ran three years with one year of follow-up per participant. Fix, "a three-year rollout ... following each participant for a year". Platform, language or regional edition, period, population ("27 country sites other than the flagship site", not "27 sites" under a caption that names only the flagship site, unless stated).
 
 Done when. every connective is in a keep category, and every claim's strength and scope match its source.

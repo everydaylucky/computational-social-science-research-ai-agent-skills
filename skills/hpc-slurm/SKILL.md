@@ -14,11 +14,11 @@ General rules for any shared Slurm cluster. Replace the placeholders below (`<ac
    - Interactive: `salloc --account=<account> --partition=<partition> --time=... --mem=... --cpus-per-task=...` then work on the compute node.
    - Most centers actively kill heavy login-node processes and email warnings; treat this as a certainty, not a risk to chance.
 
-2. **Never scan a whole shared/automounted storage tree.** Shared group-storage trees (for example a "Turbo"-style automounted filesystem) mount **on access**. Any `ls <shared-storage-root>/*`, `find <shared-storage-root> ...`, `stat`, `du`, or a shell loop over `<shared-storage-root>/*/` forces every share or volume to mount at once and can overload the login node for every user on it, for a long time, prompting administrators to intervene. Accessing ONE specific, named share is fine. To check which groups or shares you have access to, use account/group-membership commands, not a directory scan. If a guard hook or policy blocks these scans, treat that as correct behavior, not an obstacle to route around.
+2. **Never scan a whole shared/automounted storage tree.** Shared group-storage trees (for example a "Turbo"-style automounted filesystem) mount **on access**. Any `ls <shared-storage-root>/*`, `find <shared-storage-root> ...`, `stat`, `du`, or a shell loop over `<shared-storage-root>/*/` forces every share or volume to mount at once. This can overload the login node for every user on it, for a long time, and may prompt administrators to intervene. Accessing ONE specific, named share is fine. To check which groups or shares you have access to, use account/group-membership commands, not a directory scan. If a guard hook or policy blocks these scans, treat that as correct behavior, not an obstacle to route around.
 
 3. **No sensitive or regulated data (e.g. HIPAA-covered data) on a general-purpose cluster** unless the cluster is specifically certified for it. Regulated data belongs on a cluster or enclave built for that purpose.
 
-4. **Never skip hooks or verification** (`--no-verify` and similar); follow the user's and organization's commit-attribution rules exactly as given.
+4. **Never skip hooks or verification** (`--no-verify` and similar); follow the researcher's and organization's commit-attribution rules exactly as given.
 
 ## Slurm quick reference
 
@@ -45,7 +45,7 @@ Batch script header template:
 #SBATCH --output=<project_dir>/logs/NAME_%j.out
 set -euo pipefail
 ```
-Right-size `--time`, `--mem`, `--cpus`: over-requesting wastes the account's allocation (usage is typically tracked or billed) and slows scheduling for everyone. After a run, check `sacct` `MaxRSS`/`Elapsed` to tune the next request.
+Right-size `--time`, `--mem`, `--cpus`. Over-requesting wastes the account's allocation (usage is typically tracked or billed) and slows scheduling for everyone. After a run, check `sacct` `MaxRSS`/`Elapsed` to tune the next request.
 
 ## Storage tiers
 
@@ -68,5 +68,5 @@ Right-size `--time`, `--mem`, `--cpus`: over-requesting wastes the account's all
 
 ## Agent-specific reminders
 
-- Do not run compute-heavy work (smoke tests, model fits, bootstraps) in an interactive agent session or on the login node. Write and edit scripts and batch files only; let the user submit every run, unless the user has explicitly delegated submission to the agent. Read-only shell commands are fine.
+- Do not run compute-heavy work (smoke tests, model fits, bootstraps) in an interactive agent session or on the login node. Write and edit scripts and batch files only; let the researcher submit every run, unless the researcher has explicitly delegated submission to the agent. Read-only shell commands are fine.
 - A background task started by an agent harness is not necessarily a shell job the harness can kill directly: stopping it may require the harness's own task-stop mechanism, verified afterward with `ps` or the scheduler's own job list.

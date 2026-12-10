@@ -9,12 +9,12 @@ Decide what the reader will understand, in what order, before deciding which num
 
 Division of work: this skill sets the narrative. `structured-writing` checks the logic chain and evidence. `logic-rebuild` compares independent versions of the logic. `natural-writing` handles language. Use them after this skill, not instead of it.
 
-Sources for the method: reverse outlining (university writing centers: read only topic sentences in order, each line should build on the last); Minto's question-answer structure (each sentence raises a question in the reader's mind and the next answers it; SCQA for openings); Gopen and Swan 1990 (old information that links back at the start of a sentence, new information to stress at the end).
+The method draws on three sources. Reverse outlining, from university writing centers, reads only topic sentences in order, and each line should build on the last. Minto's question-answer structure has each sentence raise a question in the reader's mind and the next answer it, using SCQA (situation, complication, question, answer) for openings. Gopen and Swan 1990 put old information that links back at the start of a sentence and new information to stress at the end.
 
 ## Step 1. The reader's questions
 
 1. Name the reader and what they already know. Say what they do not know and will need. Anything the reader already knows stays out of the text, even if a cold reader asks about it.
-2. List, in order, the questions this reader will ask. Use the reader's words, not the author's analysis steps. Example: "Did the new feature make users more active?" rather than "intent-to-treat estimate".
+2. List, in order, the questions this reader will ask. Use the reader's words, not the researcher's analysis steps. Example: "Did the new feature make users more active?" rather than "intent-to-treat estimate".
 3. Each section answers one question. Each paragraph answers one smaller question. The first sentence of the section or paragraph is the answer.
 4. If two answers look contradictory to the reader, add the reader's question "do these contradict?" and answer it directly.
 

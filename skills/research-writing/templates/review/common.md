@@ -1,3 +1,5 @@
+"Author" below means the writer of the document under review (the researcher), not a cited work's author.
+
 Paper: <ABSOLUTE PATH TO main.tex> (<venue>). Read only your line range plus whatever you need for context (abstract, intro, the referenced tables).
 Author's standing decisions (do not reopen): <list decisions already made: designs, definitions, how strongly results are stated, where checks go, approved framing>.
 Author's hard rules (reviewers must not propose violating them): <e.g. no em or en dashes; no colon constructions in prose; no semicolons; no metaphors; banned words; no hedge connectors; no new facts or numbers not in the paper or a checked source; full terms, no abbreviations>.

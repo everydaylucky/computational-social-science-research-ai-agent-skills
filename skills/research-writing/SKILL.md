@@ -1,11 +1,11 @@
 ---
 name: research-writing
-description: End-to-end workflow for writing a research document (paper section, memo, report, response letter) from analysis results. Runs in phases with user checkpoints - project profile, analysis rules, sentence-paragraph outline, evidence ledger, exhibit plan, exhibits from result files, parallel section drafting by subagents, multi-standard review, revision, final cold read. Coordinates the skills sentence-paragraph, structured-writing, natural-writing, critical-review, logic-rebuild, widen-the-limits, review-hci, research-project-sop and the agents evidence-finder, exhibit-maker, section-writer, reviewer, plus verifier agents for code, data and sources and an opus fixer; review runs in three layered rounds. Use when the researcher asks to write or rewrite a full document or several sections from results, or says to start the writing workflow.
+description: End-to-end workflow for writing a research document (paper section, memo, report, response letter) from analysis results. Runs in phases with researcher checkpoints - project profile, analysis rules, sentence-paragraph outline, evidence ledger, exhibit plan, exhibits from result files, parallel section drafting by subagents, multi-standard review, revision, final cold read. Coordinates the skills sentence-paragraph, structured-writing, natural-writing, critical-review, logic-rebuild, widen-the-limits, review-hci, research-project-sop and the agents evidence-finder, exhibit-maker, section-writer, reviewer, plus verifier agents for code, data and sources and an opus fixer; review runs in three layered rounds. Use when the researcher asks to write or rewrite a full document or several sections from results, or says to start the writing workflow.
 ---
 
 # Research writing workflow
 
-The main session (opus) coordinates. Subagents cannot start other subagents, so all dispatching, merging, and user checkpoints happen in the main session. Every product of every phase is a file. Chat is not storage.
+The main session (opus) coordinates. Subagents cannot start other subagents, so all dispatching, merging, and researcher checkpoints happen in the main session. Every product of every phase is a file. Chat is not storage.
 
 Before dispatching agents or jobs, plan with the `agent-orchestration` skill (task graph, who does what, rigor level, acceptance, token rules). New data and analyses pass the `data-gates` skill before their numbers enter a document.
 
@@ -31,7 +31,7 @@ Agents never contain project paths. Each agent call names the writing_dir; the a
 
 ## Phases
 
-| Phase | Work | Skills | Agents (model tier) | User checkpoint | Compact after |
+| Phase | Work | Skills | Agents (model tier) | Researcher checkpoint | Compact after |
 |---|---|---|---|---|---|
 | 0 Setup | init folder, fill profile, check the analysis index covers every analysis the document may cite; add missing rows | research-project-sop | evidence-finder (sonnet) for index rows | profile | |
 | 0b Analysis rules | fill `analysis_rules.md` before any new analysis or ledger (see "Analysis rules" below); write the same rules into the header of every new analysis script | research-project-sop | main session (opus) | rules | |
@@ -59,18 +59,18 @@ In practice, running several review rounds in sequence finds real problems that 
 | 2 Sentences and words | long or overpacked sentences, unclear pronouns, old-to-new order, restatement, one term per concept, nominalizations, hedges, machine-made patterns; run `natural-writing/scripts/audit_text.py` on the group | natural-writing Layers 4 to 6 (the only lens for this round) | one reviewer per group, rotated |
 | 3 Readers and consistency | a field reviewer reading the whole text; a statistician reading methods, results and appendix; a domain practitioner who knows the system or population studied; a consistency checker (every number in prose against tables, every main claim across abstract, introduction, results, discussion, conclusion, terms, cross-references) | review-hci and critical-review; structured-writing; sentence-paragraph Step 4; natural-writing A2 sweep | four reviewers |
 
-**Reviewer prompts** name the file, the part, the lens, the skill files to read, the author's standing decisions (so reviewers do not reopen them) and the author's hard rules, and ask for a table of at most about 15 issues (location, exact quote, layer and item, problem for the reader, fix type and suggested rewrite, severity) plus content questions for the author. Ask for a word limit; reports come back as text, and the main session saves them to `reviews/r{round}_{group}.md` (subagents may be blocked from writing report files).
+**Reviewer prompts** name the file, the part, the lens, the skill files to read, the researcher's standing decisions (so reviewers do not reopen them) and the researcher's hard rules, and ask for a table of at most about 15 issues (location, exact quote, layer and item, problem for the reader, fix type and suggested rewrite, severity) plus content questions for the researcher. Ask for a word limit; reports come back as text, and the main session saves them to `reviews/r{round}_{group}.md` (subagents may be blocked from writing report files).
 
-**Merge (main session).** Read every item and decide: apply, reject, or ask the author. Reject and record the reason when a suggestion
-- breaks the author's hard rules (reviewers often propose colons, semicolons, em dashes, or a word the author banned);
-- reopens a decision the author already made (approved wording, how strongly a result is stated, where checks go);
+**Merge (main session).** Read every item and decide: apply, reject, or ask the researcher. Reject and record the reason when a suggestion
+- breaks the researcher's hard rules (reviewers often propose colons, semicolons, em dashes, or a word the researcher banned);
+- reopens a decision the researcher already made (approved wording, how strongly a result is stated, where checks go);
 - adds a claim, fact or number that is not in the document or a checked source;
 - misreads the text, or states a fact about the system or a source that is wrong. Check such facts before acting (read the code, the result file, or the cited paper; e.g. a reviewer said a term was wrong, and the code showed it was right).
-Put content questions (anything that changes what the document claims) in a "For the author" list. Write `reviews/round{N}_merged.md` with numbered items and suggested texts as guides.
+Put content questions (anything that changes what the document claims) in a "For the researcher" list. Write `reviews/round{N}_merged.md` with numbered items and suggested texts as guides.
 
-**Fix.** A fixer agent (opus) gets only the merged list: back up, change only the flagged sentences, keep the author's words and meaning, never add facts, leave generated tables alone (change their generator instead), reread each edited paragraph and the next, run the audit script before and after, compile, add a JOURNAL line, and report per item what it applied or skipped and why. The main session checks the report for edits beyond the list (a cut that removed an idea a later sentence needs, an assumption added in a third place) and carries them into the next round or to the author.
+**Fix.** A fixer agent (opus) gets only the merged list: back up, change only the flagged sentences, keep the researcher's words and meaning, never add facts, leave generated tables alone (change their generator instead), reread each edited paragraph and the next, run the audit script before and after, compile, add a JOURNAL line, and report per item what it applied or skipped and why. The main session checks the report for edits beyond the list (a cut that removed an idea a later sentence needs, an assumption added in a third place) and carries them into the next round or to the researcher.
 
-**Stop rule.** A passage flagged in two rounds goes to logic-rebuild and to the author, not to another word edit.
+**Stop rule.** A passage flagged in two rounds goes to logic-rebuild and to the researcher, not to another word edit.
 
 **After the rounds.** Changes that belong in generators (table headers, table layout) are made there and the tables regenerated in the documented order. Readability of exhibits is part of the final read: rows whose cells wrap get a light grey rule between them, and long text columns are ragged-right, not justified.
 
@@ -81,7 +81,7 @@ Use agents freely whenever a claim, a definition or a number needs checking, and
 - **Data checks**: a short job that tests what the code reading implies (e.g. the treatment share among units touched by an event, by day) before changing the sample.
 - **Sources**: search the web and read the cited paper, documentation, task tracker or dataset page to confirm a finding, a platform, a date, a sample size, or a quote before it goes into the text or a table; fetch missing literature and verify its bibliographic details.
 - **Numbers**: an evidence-finder or consistency reviewer that traces each number in the text to its result file.
-Give each verifier one question, the files or URLs to start from, the project's filesystem and job rules, and ask for findings with citations (file and line, commit, URL). Save their reports in the day's notes. A verifier that hits a permission block reports it; the main session tells the author and does not route around it.
+Give each verifier one question, the files or URLs to start from, the project's filesystem and job rules, and ask for findings with citations (file and line, commit, URL). Save their reports in the day's notes. A verifier that hits a permission block reports it; the main session tells the researcher and does not route around it.
 
 ## Analysis rules (phase 0b, and whenever a new analysis is run)
 
@@ -101,11 +101,11 @@ Write these down before running or citing anything. Changing them after seeing r
 3. Mark each row with what it can show (randomized comparison, comparison that needs a named assumption, or descriptive). Descriptive rows never get causal verbs. Rows whose assumption the data contradict are not used.
 4. Agents get only what they need: the profile, the analysis rules, their section of the outline, their ledger rows, the exhibit ids. This keeps them accurate and cheap.
 5. Agents cannot rely on invoking skills. Their instructions say which SKILL.md files to read.
-6. Reviewers report; they do not edit. The main session merges reports into one ranked list for the user.
+6. Reviewers report; they do not edit. The main session merges reports into one ranked list for the researcher.
 7. Stop rule: if the same part is criticized twice, go back one phase (usually to the outline or the ledger) instead of editing sentences again.
-8. If new results change the story, go back to the outline: write the new logic chain, confirm it with the user, and only then rewrite text. Do not patch the old story.
+8. If new results change the story, go back to the outline: write the new logic chain, confirm it with the researcher, and only then rewrite text. Do not patch the old story.
 9. One definition and one name per concept across the whole document. When a new definition replaces an old one, the old numbers stay in the notes and leave the text; mark their ledger rows superseded.
-10. Back up before editing any file the user has seen (research-project-sop naming), and add a line to the project JOURNAL. Record every decision and every reversal in DECISIONS.
+10. Back up before editing any file the researcher has seen (research-project-sop naming), and add a line to the project JOURNAL. Record every decision and every reversal in DECISIONS.
 
 ## Writing for readers
 
@@ -120,24 +120,24 @@ Every document is also read by someone with a little statistics and no backgroun
 
 ## Models
 
-Main session (opus): user discussion, analysis rules, outline decisions, exhibit plan, merging review rounds, top-down diagnosis. Fixer agent (opus): applying a merged review list. Sonnet: evidence-finder, exhibit-maker, section-writer, reviewers in every round, verifier agents (code, data, sources), building the analysis index. Haiku: language checks against a fixed list. Choose the cheapest model whose errors would be caught by a later check. `writing_profile.md` is per document; `project_profile.md` is per project (one file, shared by every document in it).
+Main session (opus): researcher discussion, analysis rules, outline decisions, exhibit plan, merging review rounds, top-down diagnosis. Fixer agent (opus): applying a merged review list. sonnet: evidence-finder, exhibit-maker, section-writer, reviewers in every round, verifier agents (code, data, sources), building the analysis index. haiku: language checks against a fixed list. Choose the cheapest model whose errors would be caught by a later check. `writing_profile.md` is per document; `project_profile.md` is per project (one file, shared by every document in it).
 
 ## Compaction
 
-The user triggers /compact; the main session cannot. Before each compaction point in the table, and whenever context use passes about 60%:
+The researcher triggers /compact; the main session cannot. Before each compaction point in the table, and whenever context use passes about 60%:
 1. update `handoff.md` (phase, decisions made, open questions, next step, key files);
 2. add the day's line to the project JOURNAL;
-3. tell the user it is a good moment to compact.
+3. tell the researcher it is a good moment to compact.
 After compaction, read `handoff.md`, the profile, `analysis_rules.md`, and the last JOURNAL lines before doing anything else.
 
-## When the user is away
+## When the researcher is away
 
-If the user says to continue without them, take the recommended option at each checkpoint and list every such choice under "Decided without the user" in `handoff.md`. The analysis rules still apply; no choice made alone may change what a number is claimed to show.
+If the researcher says to continue without them, take the recommended option at each checkpoint and list every such choice under "Decided without the researcher" in `handoff.md`. The analysis rules still apply; no choice made alone may change what a number is claimed to show.
 
 ## Starting a new document
 
 1. `bash <skills_dir>/research-writing/scripts/init_writing.sh <writing_dir>`
-2. Fill `writing_profile.md` with the user.
+2. Fill `writing_profile.md` with the researcher.
 3. Check or build `analysis_index.md` for the project.
-4. Fill `analysis_rules.md` with the user (phase 0b).
+4. Fill `analysis_rules.md` with the researcher (phase 0b).
 5. Phase 1.
