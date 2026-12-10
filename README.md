@@ -20,76 +20,98 @@ The framework puts a check at each of these points and matches the effort of the
 
 ### The project in time order
 
-Each gate must pass before the next stage starts. Colours mark the rigor level.
+Two words first. A **skill** is a file of instructions Claude Code reads when a task needs it. An **agent** is a separate helper model started for one bounded task (for example the builder writes and runs code, the auditor recomputes results with its own code, the reviewer reports problems in a text, the fixer applies the agreed changes). The full list is in the Agents table below.
 
-```mermaid
-flowchart LR
-    Q["Question<br/>research-question<br/>literature-scout"] --> D["Design<br/>broad: try options,<br/>held-out data choose"]
-    D --> R["Raw data<br/>Slurm download"]
-    R --> G1{"Gate 1<br/>integrity, coverage,<br/>schema, totals"}
-    G1 -->|pass| P["Pilot on ~1%<br/>builder"]
-    P --> G2{"Gate 2<br/>case-reader, auditor<br/>recompute exactly"}
-    G2 -->|pass| F["Full run<br/>Slurm arrays"]
-    F --> G3{"Gate 3<br/>distributions,<br/>overlap with old version"}
-    G3 -->|pass| S["Light spec frozen"]
-    S --> A["Confirmatory analysis<br/>builder"]
-    A --> G4{"Gate 4<br/>auditor: recompute,<br/>leakage"}
-    G4 -->|pass| N["numbers.md"]
-    N --> W["Writing<br/>research-writing"]
-    W --> V["Review rounds 1 to 3<br/>reviewer, fixer"]
-    V --> OUT["Paper"]
-    G1 -->|fail| STOP["Stop the chain,<br/>fix, rerun the gate"]
-    G2 -->|fail| STOP
-    G3 -->|fail| STOP
-    G4 -->|fail| STOP
-
-    classDef strict fill:#fde2e1,stroke:#c0392b
-    classDef broad fill:#e1f0fd,stroke:#2471a3
-    classDef light fill:#eafaf1,stroke:#1e8449
-    class G1,G2,G3,G4,S,A,N,W,V strict
-    class D broad
-    class Q light
-```
-
-### Who does a task (decision tree)
-
-The main session asks these questions for every subtask before dispatching it.
+Read the diagram from top to bottom. A project moves through four stages. Inside the data and analysis stages, a diamond is a gate, a check that must pass before the next step starts. If a gate fails, the work stops, the cause is fixed, and the same gate is run again. Each box names the skill or agent that does the step.
 
 ```mermaid
 flowchart TD
-    T["New subtask"] --> J{"Does it need judgment?"}
-    J -->|no| C{"Heavy computation?"}
-    C -->|yes| SL["Slurm job<br/>arrays, dependency chains"]
-    C -->|no| SC["Script in the main session,<br/>or a haiku agent for mechanical text checks"]
-    J -->|yes| SM{"Smaller than an agent's start-up cost?<br/>one lookup, one file, one table"}
-    SM -->|yes| MAIN["Main session does it"]
-    SM -->|no| RDY{"Is its input ready?"}
-    RDY -->|no| WAIT["Chain it after the job that makes the input.<br/>Dispatch the agent when the data exist"]
-    RDY -->|yes| KIND{"What kind of task?"}
-    KIND -->|"design, interpretation,<br/>merging reviews"| MAIN2["Main session<br/>strongest model"]
-    KIND -->|"code for a frozen spec"| B["builder"]
-    KIND -->|"one factual question, or<br/>number for a claim"| VE["verifier"]
-    KIND -->|"judge real records"| CR["case-reader"]
-    KIND -->|"recompute, check leakage"| AU["auditor"]
-    KIND -->|"find literature"| LS["literature-scout"]
-    KIND -->|"figure or table"| EM["exhibit-maker"]
-    KIND -->|"draft a section"| SW["section-writer"]
-    KIND -->|"review text"| RV["reviewer"]
-    KIND -->|"apply a merged review list"| FX["fixer"]
-    B & VE & CR & AU & LS & EM & SW & RV & FX --> SPLIT{"Can it be split by period,<br/>section, question or file?"}
-    SPLIT -->|yes| PAR["Parallel agents,<br/>at most about 3 judgment agents at once"]
-    SPLIT -->|no| ONE["One agent"]
-    PAR & ONE --> CHK{"Rigor level"}
-    CHK -->|strict| L3["Self-check, then an independent agent,<br/>then main-session acceptance"]
-    CHK -->|broad| L2["Self-check, record choices,<br/>audit only what is frozen"]
-    CHK -->|light| L1["Done once, quick check"]
+    subgraph S1["Stage 1. Question"]
+        Q["Pick a question and read the related work<br/>skill research-question, agent literature-scout"]
+    end
+    subgraph S2["Stage 2. Data"]
+        R["Download the raw data<br/>cluster job"]
+        G1{"Gate 1<br/>Is the raw data complete?"}
+        P["Build the tables on a 1% sample<br/>agent builder"]
+        G2{"Gate 2<br/>Are the sample tables right?"}
+        F["Build the full tables<br/>cluster job arrays"]
+        G3{"Gate 3<br/>Do the full tables look right?"}
+    end
+    subgraph S3["Stage 3. Analysis"]
+        D["Try several designs,<br/>let data kept aside choose one"]
+        S["Write the analysis plan<br/>before seeing any result"]
+        A["Run the planned analysis<br/>agent builder"]
+        G4{"Gate 4<br/>Are the results right?"}
+        N["List every number with the file it came from"]
+    end
+    subgraph S4["Stage 4. Paper"]
+        W["Outline, figures and tables, draft<br/>skill research-writing"]
+        V["Three review rounds<br/>agents reviewer and fixer"]
+        OUT(["Paper"])
+    end
+    Q --> R --> G1
+    G1 -->|yes| P --> G2
+    G2 -->|yes| F --> G3
+    G3 -->|yes| D --> S --> A --> G4
+    G4 -->|yes| N --> W --> V --> OUT
+
+    classDef gate fill:#fde2e1,stroke:#c0392b
+    classDef explore fill:#e1f0fd,stroke:#2471a3
+    class G1,G2,G3,G4 gate
+    class Q,D explore
 ```
+
+What each gate checks (details in `skills/research-data` and `skills/research-analysis`).
+
+| Gate | What is checked |
+|---|---|
+| 1 | Files are intact, the data cover the dates they claim, the fields match the documentation, totals match a public number. |
+| 2 | On the sample, a fixed-seed set of records matches the original source field by field, separately written code gives the same counts, real cases read by the case-reader agent show what the rule gets wrong, and no feature uses information from a later time. |
+| 3 | Counts and distributions by period are plausible and agree with any earlier version on the overlap. |
+| 4 | The auditor agent recomputes the main estimate with separate code, no treatment or outcome information enters a predictor, and every number traces to a result file and the script version that made it. |
+
+Blue boxes are exploration, where trying many options is the point and only the chosen option is checked strictly. Red diamonds are strict checks.
+
+### Who does a task (decision tree)
+
+The main session is the Claude Code conversation the researcher talks to. Before it hands off any piece of work, it asks four questions in this order.
+
+```mermaid
+flowchart TD
+    T["A new piece of work"] --> J{"1. Does it need judgment?<br/>interpreting, choosing, writing,<br/>not only computing"}
+    J -->|no| C{"Is the computation heavy?"}
+    C -->|yes| SL["Cluster job"]
+    C -->|no| SC["A script in the main session"]
+    J -->|yes| SM{"2. Is it smaller than the cost<br/>of starting a helper?<br/>one lookup, one file, one table"}
+    SM -->|yes| MAIN["The main session does it"]
+    SM -->|no| RDY{"3. Does its input exist yet?"}
+    RDY -->|no| WAIT["Schedule it after the job that makes the input.<br/>Start the agent when the input exists"]
+    RDY -->|yes| AG["Choose the agent<br/>from the table below"]
+    AG --> SPLIT{"4. Can it be split by period,<br/>section, question or file?"}
+    SPLIT -->|yes| PAR["Several agents in parallel,<br/>at most about 3 judgment agents at once"]
+    SPLIT -->|no| ONE["One agent"]
+```
+
+| Kind of work | Who does it |
+|---|---|
+| Design, interpretation, merging review reports, talking with the researcher | main session |
+| Code for an analysis plan fixed before results are seen | builder |
+| One factual question, or the source of a number in a draft | verifier |
+| Judging real records (edits, messages) against a rubric | case-reader |
+| Recomputing results, checking for information leaks | auditor |
+| Finding and checking literature | literature-scout |
+| A figure or table from result files | exhibit-maker |
+| Drafting a section from an outline | section-writer |
+| Reviewing a text against one standard | reviewer |
+| Applying an agreed list of review changes | fixer |
+
+How hard the work is checked depends on the stakes. **Strict** (anything that feeds the paper, raw data, sampling). The agent checks itself, a second agent checks independently, then the main session accepts. **Broad** (exploring designs). Choices are recorded and only the chosen option is audited. **Light** (searches, small tasks). Done once with a quick check.
 
 ### What is in the framework (classification tree)
 
 ```mermaid
 mindmap
-  root((CSS research agent skills))
+  root((Computational social science research skills))
     Plan and records
       research-plan
       research-records

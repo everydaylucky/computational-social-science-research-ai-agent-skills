@@ -1,6 +1,6 @@
 ---
 name: research-plan
-description: How the main session plans a research task, decides what runs inline, on a scheduler, or in subagents (which agent, which model, in parallel or not), where the line sits between what it decides alone and what needs the researcher, and how finished work is checked and accepted. Use before dispatching any subagent or heavy job, when planning a multi-step analysis, or when the researcher asks how to split work. Works with research-data (data checks), research-writing (writing), research-records (records).
+description: How the main session plans a research task, decides what runs inline, on a scheduler, or in subagents (which agent, which model, in parallel or not), where the line sits between what it decides alone and what needs the researcher, and how finished work is checked and accepted. Use at the start of any task with more than one step, before dispatching any subagent or heavy job, and when the researcher asks how to split work. Works with research-data (data checks), research-writing (writing), research-records (records).
 ---
 
 # Research plan
