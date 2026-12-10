@@ -12,6 +12,7 @@
 - Large intermediate files:
 
 ## Compute
+- Cluster profile (skills/hpc-slurm/clusters/<name>.md):
 - Scheduler and account: `sbatch --account=<account>`
 - Partitions and limits:
 - Shared filesystem roots that must never be searched recursively:
