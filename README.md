@@ -18,6 +18,8 @@ The framework puts a check at each of these points and matches the effort of the
 
 ## Design in one page
 
+Diagrams of the project timeline, the decision tree for who does a task, and the map of skills and agents are in [docs/diagrams.md](docs/diagrams.md).
+
 | Layer | What it does | Where |
 |---|---|---|
 | Orchestration | Before any work, the main session writes a task graph and asks four questions per subtask. Does it need judgment? Is its input ready? Can it be split? Who checks it? Independent subtasks start together. | `skills/agent-orchestration` |
