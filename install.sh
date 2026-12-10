@@ -3,7 +3,7 @@
 #   ./install.sh --user                 install into ~/.claude
 #   ./install.sh --project <dir>        install into <dir>/.claude
 #   --dry-run   show what would be copied
-#   --force     replace existing items with the same name (a timestamped backup is kept)
+#   --force     replace existing items with the same name (old copies go to <dest>/install_backups/<time>/)
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 dest=""; dry=0; force=0
@@ -25,8 +25,9 @@ install_item() {  # $1 source, $2 target
   local src="$1" tgt="$2"
   if [ -e "$tgt" ]; then
     if [ "$force" -eq 0 ]; then echo "skip (exists): $tgt"; return; fi
-    echo "replace: $tgt (backup ${tgt}_backup_$stamp)"
-    [ "$dry" -eq 1 ] || mv "$tgt" "${tgt}_backup_$stamp"
+    bdir="$dest/install_backups/$stamp/$(basename "$(dirname "$tgt")")"
+    echo "replace: $tgt (old copy in $bdir)"
+    [ "$dry" -eq 1 ] || { mkdir -p "$bdir"; mv "$tgt" "$bdir/"; }
   else
     echo "add: $tgt"
   fi

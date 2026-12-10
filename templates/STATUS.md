@@ -1,4 +1,6 @@
-# Plan: <task> (<date>)
+# Status: <task> (<date>)
+
+## Task graph
 
 Goal:
 Inputs ready:
@@ -11,3 +13,14 @@ Rigor level overall:
 Start together:
 Chained by scheduler dependencies:
 Questions for the researcher (only choices outside the spec):
+
+## Handoff (read first after a compaction)
+
+Updated:
+Stage:
+Running jobs and agents (id, what, what happens when it ends):
+Done since last update (result, file path):
+Decided without the researcher:
+Open questions for the researcher:
+Next step:
+Key files:

@@ -22,7 +22,7 @@ Run `scripts/init_writing.sh <writing_dir>` once per document. It creates (never
   exhibits_plan.md     one row per figure or table
   make_exhibits.py     builds figures and tables from result files
   figures/ tables/ drafts/ reviews/
-  handoff.md           state for resuming after compaction
+  STATUS.md             state for resuming after compaction
 ```
 
 The project keeps one `analysis_index.md` (template in `templates/`), shared by all documents of the project: one row per analysis with question, script, result file, key numbers, date, status (current / superseded by ...). Agents look things up there first.
@@ -50,7 +50,7 @@ In practice, running several review rounds in sequence finds real problems that 
 
 **Templates.** `templates/review/` has the shared reviewer brief (`common.md`), the prompts for all three rounds and for verifiers (`reviewer_prompts.md`), and the merge rules and fixer prompt (`merge_and_fixer.md`). `scripts/worddiff.py old.tex new.tex` shows a fixer's changes word by word (skipping generated tables); `scripts/find_semicolons.py` sweeps prose and captions.
 
-**Set up.** Split the document into five or six section groups (e.g. abstract and introduction; related work; setting and methods with the sample appendix; first results; later results with their appendices; discussion and conclusion). Write the plan (groups, rounds, roles, stop rule) to `reviews/plan.md`.
+**Set up.** Split the document into five or six section groups (e.g. abstract and introduction; related work; setting and methods with the sample appendix; first results; later results with their appendices; discussion and conclusion). Write the plan (groups, rounds, roles, stop rule) to `reviews/round_setup.md`.
 
 **Rounds.** Each round uses one lens; reviewers rotate so every group gets fresh eyes.
 | Round | Lens | Skills the reviewer reads | Agents |
@@ -125,14 +125,14 @@ Main session (opus): researcher discussion, analysis rules, outline decisions, e
 ## Compaction
 
 The researcher triggers /compact; the main session cannot. Before each compaction point in the table, and whenever context use passes about 60%:
-1. update `handoff.md` (phase, decisions made, open questions, next step, key files);
+1. update `STATUS.md` (phase, decisions made, open questions, next step, key files);
 2. add the day's line to the project JOURNAL;
 3. tell the researcher it is a good moment to compact.
-After compaction, read `handoff.md`, the profile, `analysis_rules.md`, and the last JOURNAL lines before doing anything else.
+After compaction, read `STATUS.md`, the profile, `analysis_rules.md`, and the last JOURNAL lines before doing anything else.
 
 ## When the researcher is away
 
-If the researcher says to continue without them, take the recommended option at each checkpoint and list every such choice under "Decided without the researcher" in `handoff.md`. The analysis rules still apply; no choice made alone may change what a number is claimed to show.
+If the researcher says to continue without them, take the recommended option at each checkpoint and list every such choice under "Decided without the researcher" in `STATUS.md`. The analysis rules still apply; no choice made alone may change what a number is claimed to show.
 
 ## Starting a new document
 

@@ -6,7 +6,7 @@ D="$1"; P="${2:-}"
 [ -z "$D" ] && { echo "usage: init_writing.sh <writing_dir> [project_dir]"; exit 1; }
 T="$HOME/.claude/skills/research-writing/templates"
 mkdir -p "$D"/figures "$D"/tables "$D"/drafts "$D"/reviews
-for f in writing_profile.md analysis_rules.md evidence_ledger.md exhibits_plan.md handoff.md; do
+for f in writing_profile.md analysis_rules.md evidence_ledger.md exhibits_plan.md STATUS.md; do
   [ -e "$D/$f" ] && echo "keep  $D/$f" || { cp "$T/$f" "$D/$f"; echo "new   $D/$f"; }
 done
 [ -e "$D/outline.md" ] || { printf '# Outline (sentence-paragraph)\n\nSee the sentence-paragraph skill.\n' > "$D/outline.md"; echo "new   $D/outline.md"; }

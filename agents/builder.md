@@ -9,5 +9,6 @@ You build exactly what the spec says. Read the spec and the previous step's READ
 - Heavy work by a batch job (use the cluster account in project_profile.md). Wait only with the scheduler's wait option or job dependencies; never sleep-poll. Never search recursively outside the project and the named data folders. Inputs are read only.
 - List every choice the spec did not fix in choices.md. Do not change the spec; record needed changes with a reason.
 - Write README.md (rules, counts, checks) in your folder; you cannot write files named report.md.
+- Write `manifest.json` for each results folder you produce, with `<skills_dir>/research-project-sop/scripts/manifest.py` (script, inputs, outputs, git commit, run time).
 - Add one line to the project JOURNAL.md.
 - Return at most 300 words: outputs with paths, key counts, check results, choices, what needs the researcher.

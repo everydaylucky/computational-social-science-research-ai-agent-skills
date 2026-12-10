@@ -62,7 +62,7 @@ cd computational-science-research-ai-agent-skills
 ./install.sh --user --dry-run  # show what would be copied
 ```
 
-The installer does not overwrite an existing skill or agent with the same name unless `--force` is given; with `--force` it keeps a timestamped backup.
+The installer does not overwrite an existing skill or agent with the same name unless `--force` is given. With `--force` the old copies move to `<dest>/install_backups/<time>/`, outside the skills folder, so Claude Code does not load them as skills.
 
 Wherever a doc or prompt below writes `<skills_dir>`, it means the folder the installer used: `~/.claude/skills` for `--user`, `<project>/.claude/skills` for `--project`.
 
@@ -70,7 +70,7 @@ Wherever a doc or prompt below writes `<skills_dir>`, it means the folder the in
 
 1. Start a project with the `research-project-sop` skill (`skills/research-project-sop/scripts/new_project.sh`).
 2. Copy `templates/project_profile.md` to `project_profile.md` at the project root and fill it in (cluster account, data locations, house style). Agents read it instead of having paths written into their definitions.
-3. Before any multi-step task, ask Claude Code to plan with `agent-orchestration`. It writes `plan.md` with the task graph.
+3. Before any multi-step task, ask Claude Code to plan with `agent-orchestration`. It writes the task graph into `STATUS.md`.
 4. When raw data arrive, run the gates in `data-gates`.
 5. When results are ready for a document, follow `research-writing`.
 

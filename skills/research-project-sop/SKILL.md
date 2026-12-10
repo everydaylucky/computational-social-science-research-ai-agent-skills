@@ -21,12 +21,20 @@ Templates are in `templates/`, scripts are in `scripts/` (listed at the end).
 
 ```
 <workspace>/
+  STATUS.md                  one line per running task, each linking to that task's STATUS.md
   JOURNAL.md                 top-level index: one line per day
   DECISIONS.md               decision table (from stage 1 on)
-  Date/YYYY-MM/YYYY-MM-DD/   daily exploration
-      notes.md               that day's notes (can be renamed by topic, e.g. meeting_followup.md)
-      <topic>.py             exploration script
-      <topic>_results/       output of the exploration script
+  refs/                      literature for this paper or project, one file per bib key
+  Date/YYYY-MM/
+      INDEX.md               one line per task folder that month: date, topic, status, link to its STATUS.md
+      YYYY-MM-DD/            daily exploration
+          notes.md               that day's notes (can be renamed by topic, e.g. meeting_followup.md)
+          <topic>/                a task folder
+              STATUS.md               task graph and handoff state for this task
+              scripts/                exploration scripts for this task
+              results/                output of the task's scripts
+              checks/                 this task's independent checks
+              agents/                 agent reports, saved by the main session as <date>_<role>.md
   <project-repo>/            the reproducible part (from stage 1 on), its own git repository
       README.md  config.py  run_all.py  requirements.txt  .gitignore
       pipeline/common/       shared utilities (manifest, logging, IO)
@@ -45,6 +53,8 @@ Templates are in `templates/`, scripts are in `scripts/` (listed at the end).
 
 There is only one dependency direction: exploration scripts may import pipeline functions; the pipeline never imports exploration scripts, and never reads files under `Date/`.
 
+Each paper or project keeps one `STATUS.md` at its root, listing the tasks that are currently running with a link to each task's own `STATUS.md`. Not every day's folder needs a `<topic>/` task folder; use one once a day's work is more than a single note and script, or once an agent is dispatched on it.
+
 ---
 
 ## 2. Four stages
@@ -61,7 +71,7 @@ There is only one dependency direction: exploration scripts may import pipeline 
 
 **Stage 2: results are going into a paper or being handed to someone else**
 - Split into modules by data flow; each script gets the 8-section file header (`templates/script_header.py`).
-- Each module writes a manifest when it finishes running (input files and their sha256, outputs, parameters, git commit, run time); it checks the upstream manifest when it starts.
+- Each module writes a manifest when it finishes running (input files and their sha256, outputs, parameters, git commit, run time), with `scripts/manifest.py` (run `python3 scripts/manifest.py --help`); it checks the upstream manifest when it starts. Every `results/` folder gets a `manifest.json`, written at the end of the job that wrote it.
 - Add `tests/` (invariants) and a check notebook (recompute key numbers with independently written code, then compare against the pipeline).
 - Follow the promotion process in section 4 strictly.
 
@@ -123,7 +133,16 @@ Abandoned exploration is not deleted; it stays in `Date/`. Anything that needs t
 
 ## 6. Decision table `DECISIONS.md`
 
-One row per decision: number, question, decision, date, basis (link to the day and section of the notes), status (decided, open, overturned). When a decision is overturned, keep the original row, change its status, and add a new row with the new decision. Template in `templates/DECISIONS.md`.
+One row per decision: an ID (D01, D02, ...), question, decision, date, basis (link to the day and section of the notes, with a file path), status (decided, open, overturned). When a decision is overturned, keep the original row, change its status, and add a new row with the new decision. Template in `templates/DECISIONS.md`.
+
+### IDs for tracing
+
+Three numbered lists tie a sentence in a paper back to the raw data that supports it:
+- **Decisions**, D01, D02, ... in `DECISIONS.md`, each with a question, the decision, a date, a basis with a file path, and a status; a superseded entry is marked, not deleted.
+- **Analyses**, A01, A02, ... in `analysis_index.md`, one row added when the analysis passes its final check.
+- **Numbers that may enter a paper**, N01, N02, ... in `numbers.md`, each row pointing to the analysis ID that produced it.
+
+JOURNAL lines cite the D, A and N IDs they touch. A sentence in a paper traces its number ID (N) to the analysis ID (A) it points to, to that analysis's manifest, to the raw data the manifest names.
 
 ---
 
@@ -136,6 +155,20 @@ Keep one registry, shared across all of a researcher's projects, for models, dat
 - For any cutoff or window without an external standard (for example "within N days of signup"), write the reasoning into DECISIONS or the script header on the day the data are built.
 - Keys and passwords are never written into the registry itself, only where they are stored.
 - Each project's README should link to this registry.
+
+---
+
+## 6c. Literature and the monthly index
+
+Literature for a paper or project goes into a `refs/` folder at its root, one file per bib key.
+
+At the end of each day, append one line per task folder worked on that day to `Date/YYYY-MM/INDEX.md`: date, topic, status, link to that task folder's `STATUS.md`.
+
+---
+
+## 6d. Conversations and memory
+
+Keep one conversation per workstream. A conversation on a workstream starts by reading that workstream's `STATUS.md`, not by re-deriving context from memory or from scrolling back. Memory holds only preferences and feedback that apply across projects; project facts (paths, decisions, numbers) live in files, not in memory. A memory entry points to the skill section that states the rule, instead of restating the rule itself.
 
 ---
 

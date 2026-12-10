@@ -58,5 +58,6 @@ w "$REPO/requirements.txt" <<'EOF'
 EOF
 WS="$(dirname "$REPO")"
 [ -e "$WS/DECISIONS.md" ] || cp "$SKILL/templates/DECISIONS.md" "$WS/DECISIONS.md"
+mkdir -p "$WS/refs"
 cp -n "$SKILL/templates/script_header.py" "$REPO/pipeline/_header_template.py" 2>/dev/null || true
 echo "skeleton ready: $REPO (run git init there if it is not a repository yet)"

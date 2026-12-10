@@ -12,6 +12,8 @@
 
 **Conclusion / open:** state only what the result supports.
 
+**IDs:** decision ID (D0x) if a decision was made here, analysis ID (A0x) once this analysis passes its final check.
+
 ## To do
 
 - [ ]

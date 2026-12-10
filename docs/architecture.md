@@ -24,7 +24,7 @@ Each arrow that leaves a gate needs that gate's checks table to pass. A failed g
 
 ## Planning a task (agent-orchestration)
 
-The main session writes `plan.md` with subtasks, inputs, outputs, dependencies, executor, model, rigor level and the check that accepts each subtask. Four questions per subtask.
+The main session writes the task graph into `STATUS.md` with subtasks, inputs, outputs, dependencies, executor, model, rigor level and the check that accepts each subtask. Four questions per subtask.
 1. Does it need judgment? If not, it is a script or a scheduler job.
 2. Is its input ready? If not, chain it with dependencies and dispatch the agent when the data exist. An agent never sits waiting.
 3. Can it be split by period, section, question or file? Then split into arrays or parallel agents.
@@ -48,7 +48,7 @@ Matching rigor to stakes is what keeps the framework affordable. Checking every 
 2. At the strict level, an auditor recomputes key numbers with separate code, reads sampled real cases and checks leakage. Each claim is marked confirmed, false or unverified after opening the file.
 3. The main session reads only the summary, the checks table and a diff, spot-checks one or two numbers, and accepts, sends back, or asks the researcher.
 
-The researcher is asked when a result changes a claim, when a choice is outside the spec, or when the same item failed twice. Everything else the main session decides and lists under "Decided without the researcher" in `handoff.md`.
+The researcher is asked when a result changes a claim, when a choice is outside the spec, or when the same item failed twice. Everything else the main session decides and lists under "Decided without the researcher" in `STATUS.md`.
 
 ## Token rules
 
@@ -57,7 +57,7 @@ The researcher is asked when a result changes a claim, when a choice is outside 
 - Do not spawn an agent for a task smaller than its start-up cost. Small lookups stay in the main session.
 - Agents write details to files and return summaries of about 300 words.
 - Reviewer and checker agents get read-only tools.
-- Update `handoff.md` at each milestone so the conversation can be compacted and resumed.
+- Update `STATUS.md` at each milestone so the conversation can be compacted and resumed.
 
 ## Why these rules
 

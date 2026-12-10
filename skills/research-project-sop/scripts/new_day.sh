@@ -14,6 +14,9 @@ if [ ! -f "$WS/JOURNAL.md" ]; then
   head -6 "$SKILL/templates/JOURNAL.md" > "$WS/JOURNAL.md"
 fi
 if ! grep -q "^| $D " "$WS/JOURNAL.md"; then
-  echo "| $D | | | [notes](Date/$M/$D/notes.md) |" >> "$WS/JOURNAL.md"
+  echo "| $D | | | | [notes](Date/$M/$D/notes.md) |" >> "$WS/JOURNAL.md"
+fi
+if [ ! -f "$WS/Date/$M/INDEX.md" ]; then
+  printf '# %s index\n\nOne line per task folder this month: date, topic, status, link to STATUS.md.\n\n| Date | Topic | Status | STATUS.md |\n|---|---|---|---|\n' "$M" > "$WS/Date/$M/INDEX.md"
 fi
 echo "today: $DIR"

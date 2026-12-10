@@ -8,11 +8,11 @@ description: How the main session plans a research task, decides what runs inlin
 The main session (a strong reasoning model) plans, decides and accepts. Subagents do one bounded task each. A batch scheduler (e.g. Slurm) does computation. Sources for the rules: Anthropic, "How we built our multi-agent research system" and "When to use multi-agent systems"; Claude Code docs on subagents, best practices and model configuration; the project's own runs (keep a short internal note of what worked, e.g. in a `skill_design/` folder of the researcher's tools area).
 
 ## 1. Before dispatching: the task graph
-Write `plan.md` in the day folder: subtasks, inputs, outputs, dependencies, and for each subtask its type (table in 2), executor, model, rigor level (section 4), and the check that accepts it. Mark which subtasks are independent; those start together.
+Write the task graph into `STATUS.md` in the task folder: subtasks, inputs, outputs, dependencies, and for each subtask its type (table in 2), executor, model, rigor level (section 4), and the check that accepts it. Mark which subtasks are independent; those start together.
 
 Ask four questions per subtask:
 1. Does it need judgment? If not, it is a script or a scheduled job, not an agent.
-2. Is its input ready? If not, chain it with scheduler dependencies (e.g. `--dependency=afterok:<id>` in Slurm) and dispatch the agent only when the data exist. An agent must never sit waiting.
+2. Is its input ready? If not, chain it with scheduler dependencies (e.g. `--dependency=afterok:<id>` in Slurm) and dispatch the agent only when the data exist. The main session waits for the job itself, through a scheduler dependency or one background wait command, and dispatches the agent after the job has ended. An agent is never dispatched to wait for a job.
 3. Can it be split (by period, section, question, file)? Split into job arrays or parallel agents.
 4. Who checks it? The checker is a different agent with fresh context and, where possible, does not read the executor's code first.
 
@@ -51,16 +51,17 @@ When a prompt or doc needs to point at a skill's scripts, write `<skills_dir>/<s
 | Light | searches, collecting sources, small tools, exploratory looks | do it once, light check that links work or the script runs; no separate reviewer |
 
 ## 5. Accepting finished work (three layers)
-1. Self-check by the executor: spec items ticked, `checks/` written, choices beyond the spec listed.
+1. Self-check by the executor: spec items ticked, `checks/` written, choices beyond the spec listed, `manifest.json` written for any results folder (`scripts/manifest.py` in research-project-sop).
 2. Independent check (strict level only): another agent recomputes key numbers with separate code, reads sampled real cases, checks leakage; findings as severity, location, issue, fix; each claim marked confirmed, false or unverified after opening the file.
 3. Main-session acceptance: read only the summary, the checks table and a word-level or number-level diff; spot-check one or two numbers yourself; then accept, send back, or ask the researcher.
-Go to the researcher when a result changes a claim of the paper, when a choice is outside the spec, or when the same item failed twice. Everything else is decided by the main session and listed under "Decided without the researcher" in handoff.md.
+Go to the researcher when a result changes a claim of the paper, when a choice is outside the spec, or when the same item failed twice. Everything else is decided by the main session and listed under "Decided without the researcher" in STATUS.md.
 
 ## 6. Token rules
 - Wait only with a scheduler's own wait/dependency mechanism (e.g. `sbatch --wait` or job dependencies). Never `sleep` and poll; each wake-up resends the whole context.
 - One agent, one bounded task. Continue an agent with a message instead of starting a new one for the same work.
 - Agents write details to files and return short summaries. The main session reads summaries, not logs.
-- Main session: do not cat large files; use head, tail, grep. Update handoff.md at each milestone and compact the conversation when it grows large.
+- The main session saves each agent's report to `<task>/agents/<date>_<role>.md`.
+- Main session: do not cat large files; use head, tail, grep. Update STATUS.md at each milestone and compact the conversation when it grows large.
 - Reviewer and checker agents get read-only tools.
 - If a usage limit stops agents, resume each after the reset and tell it to check its files before redoing anything.
 

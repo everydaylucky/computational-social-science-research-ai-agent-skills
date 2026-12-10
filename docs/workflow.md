@@ -11,7 +11,7 @@ This walk-through uses a generic study, the effect of a randomized onboarding fe
 - `widen-the-limits` offers angles and field vocabulary.
 
 ## 3. Plan
-- Ask for a plan with `agent-orchestration`. The main session writes `plan.md` from `templates/plan.md`. Independent subtasks (download, literature, code reading) start together.
+- Ask for a plan with `agent-orchestration`. The main session writes the task graph into `STATUS.md` from `templates/STATUS.md`. Independent subtasks (download, literature, code reading) start together.
 
 ## 4. Raw data (gate 1)
 - Download with a scheduler job. Check sizes against the published listing and run decompression tests in parallel, one file per process.
@@ -38,4 +38,4 @@ This walk-through uses a generic study, the effect of a randomized onboarding fe
 - Three rounds with the templates in `skills/research-writing/templates/review/`. The main session merges each round, a `fixer` applies it, and the main session checks the word-level diff with `scripts/worddiff.py`.
 
 ## 10. Wrap up each day
-- A JOURNAL line, decisions in `DECISIONS.md`, `handoff.md` updated, then compact the conversation.
+- A JOURNAL line, decisions in `DECISIONS.md`, `STATUS.md` updated, then compact the conversation.
