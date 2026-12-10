@@ -50,7 +50,7 @@ Each paper has a reading status, from least to most complete. The steps are list
 
 The researcher reads in Zotero and Claude reads the researcher's marks. Run `lit zotero-annotations` at the start of any literature task.
 - Highlight colors mean yellow key finding, red question or disagreement, green method to borrow, blue to cite, purple idea for the researcher's own work.
-- A highlight comment or a Zotero note that starts with `@claude` is a question for Claude. It is collected in `inbox.md`. Answer it from the note and the text with a page, attach the answer in Zotero with `lit zotero-reply <key> "<answer>"`, add it to `answers.md`, and tick the inbox line.
+- A highlight comment or a Zotero note that starts with `@claude` is a question for Claude. It is collected in `inbox.md`. Answer it from the note and the text with a page, attach the answer in Zotero with `lit zotero-reply <key> "<answer>" --ref <ZKEY>` (the `zotero:` key on the inbox line, so the reply quotes the passage and the question, links to the spot in the PDF, and marks the highlight comment answered), add it to `answers.md`, and tick the inbox line.
 - When the researcher's reading and the paper-reader's note disagree, check the text, correct whichever is wrong, and tell the researcher.
 - Topic reviews and related-work drafts cite what the researcher marked yellow or blue, and list the researcher's red questions and purple ideas separately for discussion.
 

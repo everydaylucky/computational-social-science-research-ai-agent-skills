@@ -24,7 +24,7 @@ Commands (run `lit.py <cmd> -h` for options)
   zotero-push           push only (--dry-run shows what would be created; --pdf also uploads PDFs)
   zotero-pull           bring items and attached PDFs from your Zotero library into the library
   zotero-annotations    pull your highlights, comments and notes into notes/<key>.reader.md; @claude comments go to inbox.md
-  zotero-reply KEY TEXT attach an answer to the paper in Zotero (tag claude-reply)
+  zotero-reply KEY TEXT attach an answer to the paper in Zotero (tag claude-reply); --ref ZKEY quotes the question
   zotero-tasks          list items tagged @claude/read or @claude/related into agent/tasks.tsv
   zotero-untag KEY TAG  remove a task tag after the work is done (--add ai/noted)
   cite-sections TEX BIB --project ID   tag cited Zotero items with cited/ID and cited/ID/<section>
@@ -880,10 +880,35 @@ def cmd_zotero_reply(a):
     r = rows[a.key]
     zot = zclient()
     import html
+    esc = lambda s: html.escape(s).replace(chr(10), "<br>")
+    head, ann = "", None
+    if a.ref:  # the annotation or note that asked the question: quote it and link back to it
+        q = zot.item(a.ref)
+        qd = q["data"]
+        if qd["itemType"] == "annotation":
+            ann = q
+            page = qd.get("annotationPageLabel", "?")
+            link = f"zotero://open-pdf/library/items/{qd['parentItem']}?page={page}&annotation={a.ref}"
+            head = (f"<p><b>Your highlight</b> (<a href=\"{link}\">p.{page}, open in the PDF</a>)</p>"
+                    f"<blockquote>{esc((qd.get('annotationText') or '').strip())}</blockquote>"
+                    f"<p><b>Your question</b> {esc((qd.get('annotationComment') or '').strip()[7:].strip())}</p>")
+        else:
+            txt = re.sub(r"<[^>]+>", " ", qd.get("note", "")).strip()
+            head = f"<p><b>Your note</b></p><blockquote>{esc(txt[:600])}</blockquote>"
+        head += "<p><b>Answer</b></p>"
     n = zot.item_template("note")
-    n["note"] = f"<h3>Claude reply ({date.today()})</h3><p>{html.escape(a.text).replace(chr(10), '<br>')}</p>"
+    n["note"] = f"<h3>Claude reply ({date.today()})</h3>{head}<p>{esc(a.text)}</p>"
     n["tags"] = [{"tag": "claude-reply"}]
     zot.create_items([n], parentid=r["zotero"])
+    if ann is not None:  # mark the highlight comment as answered; Claude never edits the researcher's own notes
+        com = (ann["data"].get("annotationComment") or "").rstrip()
+        mark = '[Claude replied, see the "Claude reply" note]'
+        if mark not in com:
+            resp = requests.patch(f"https://api.zotero.org/users/{os.environ['ZOTERO_LIBRARY_ID']}/items/{a.ref}",
+                                  headers={"Zotero-API-Key": os.environ["ZOTERO_API_KEY"], "Zotero-API-Version": "3",
+                                           "If-Unmodified-Since-Version": str(ann["version"])},
+                                  json={"annotationComment": f"{com}\n{mark}"}, timeout=30)
+            print(f"highlight marked as answered: {resp.status_code}")
     print(f"reply attached to {a.key}")
 
 
@@ -1101,7 +1126,7 @@ def main():
     s.add_argument("--pdf", action="store_true"); s.add_argument("--no-pdf", action="store_true")
     s.add_argument("--full", action="store_true"); s.add_argument("--dry-run", action="store_true"); s.set_defaults(f=cmd_zotero_sync)
     s = sp.add_parser("zotero-annotations"); s.add_argument("--full", action="store_true"); s.set_defaults(f=cmd_zotero_annotations)
-    s = sp.add_parser("zotero-reply"); s.add_argument("key"); s.add_argument("text"); s.set_defaults(f=cmd_zotero_reply)
+    s = sp.add_parser("zotero-reply"); s.add_argument("key"); s.add_argument("text"); s.add_argument("--ref", help="Zotero key of the highlight or note that asked (shown as zotero:KEY in inbox.md); the reply quotes it and links to it, and a highlight is marked answered"); s.set_defaults(f=cmd_zotero_reply)
     s = sp.add_parser("zotero-tasks"); s.set_defaults(f=cmd_zotero_tasks)
     s = sp.add_parser("zotero-untag"); s.add_argument("key"); s.add_argument("tag"); s.add_argument("--add"); s.set_defaults(f=cmd_zotero_untag)
     s = sp.add_parser("cite-sections"); s.add_argument("tex"); s.add_argument("bib"); s.add_argument("--project", required=True)

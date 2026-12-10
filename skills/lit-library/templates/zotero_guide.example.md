@@ -50,7 +50,7 @@ The last part of a `cited/` tag names the section of your paper. A paper cited i
    - About one passage. Click the highlight in the annotation pane on the left of the reader, and type your question in its Add comment box, starting with `@claude`. For example, `@claude is this effect comparable with our results?`
    - About the whole paper. Right-click the paper in the list, choose Add Note, and start the first line of the note with `@claude`.
 
-   The answer appears under the paper as a note titled "Claude reply", usually within 5 to 15 minutes.
+   The answer appears under the paper as a note titled "Claude reply", usually within 5 to 15 minutes. For a question on a highlight, the reply quotes the highlighted passage and your question, and its page link opens the PDF at that highlight. Claude also adds the line [Claude replied, see the "Claude reply" note] to the end of your comment, so you can see in the reader which questions have been answered.
 
 5. **Once a week, empty `00 Inbox`.** Drag each paper into a project folder or delete it. Tag the ones you want to read later with `status/to-read`.
 
