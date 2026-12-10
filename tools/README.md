@@ -26,7 +26,7 @@ done
 
 The shell finds a command only if its folder is on the PATH, the list of folders the shell searches. Check with `echo $PATH`. If `~/.local/bin` is missing, add the line `export PATH="$HOME/.local/bin:$PATH"` to `~/.bashrc` and open a new terminal.
 
-`sbrun` needs to know which cluster account to charge for the jobs. Set it once in `~/.bashrc`, for example `export SBRUN_ACCOUNT=myaccount`, or pass `--account` with each job.
+`sbrun` needs to know which cluster account to charge for the jobs. Set it once in `~/.bashrc`, for example `export SBRUN_ACCOUNT=myaccount`, or pass `--account` with each job. If you have several accounts, list them in order of preference with their limits, for example `export SBRUN_ACCOUNT="classA:8h:2,mylab"`. `sbrun` then uses `classA` for a job of at most 8 hours that is not an array, while fewer than 2 of your jobs are queued or running there, and `mylab` otherwise. `SBRUN_GPU_ACCOUNT` sets a separate order for GPU jobs.
 
 Then tell Claude Code to use the tools. Add lines like these to `~/.claude/CLAUDE.md`, the instruction file that Claude Code reads at the start of every session.
 

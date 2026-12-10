@@ -6,17 +6,46 @@
   sbrun "latexmk -pdf main.tex" --dir paper --wait
   sbrun --array 0-9 "python fit.py --fold $SLURM_ARRAY_TASK_ID"
 
-Defaults: account from SBRUN_ACCOUNT, partition standard, 1 CPU, 8G, 1 hour. Logs go to
+Defaults: account from SBRUN_ACCOUNT, partition standard, 1 CPU, 8G, 1 hour.
+SBRUN_ACCOUNT may list several accounts in order of preference, each with optional limits:
+  SBRUN_ACCOUNT="classA:8h:2,classB:8h:2,mylab"
+means: use classA if the job asks for at most 8 hours, is not an array, and fewer than 2 of
+your jobs are already queued or running there; else classB; else mylab. SBRUN_GPU_ACCOUNT
+(same format) is used instead for jobs with --gpus. One squeue call per limited account. Logs go to
 <dir>/slurm_logs/<name>_<jobid>.log. With --wait it uses sbatch --wait (no polling).
 """
 import argparse, os, subprocess, sys, time
+
+
+def hours(t):
+    d, _, hms = t.rpartition("-")
+    parts = [int(x) for x in hms.split(":")]
+    while len(parts) < 3:
+        parts.insert(0, 0)
+    return int(d or 0) * 24 + parts[0] + parts[1] / 60 + parts[2] / 3600
+
+
+def pick_account(spec, time_limit, array):
+    entries = [e.split(":") for e in spec.split(",") if e]
+    for k, e in enumerate(entries):
+        name, maxh, maxjobs = e[0], (e[1] if len(e) > 1 else ""), (e[2] if len(e) > 2 else "")
+        last = k == len(entries) - 1
+        if not last and maxh and (hours(time_limit) > float(maxh.rstrip("h")) or array):
+            continue
+        if not last and maxjobs:
+            q = subprocess.run(["squeue", "-h", "-u", os.environ.get("USER", ""), "-A", name, "-o", "%i"],
+                               capture_output=True, text=True)
+            if len(q.stdout.split()) >= int(maxjobs):
+                continue
+        return name
+    return entries[-1][0]
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("command")
     ap.add_argument("--name", default=None); ap.add_argument("--dir", default=".")
-    ap.add_argument("--account", default=os.environ.get("SBRUN_ACCOUNT"))
+    ap.add_argument("--account", default=None)
     ap.add_argument("--partition", default="standard"); ap.add_argument("--cpus", type=int, default=1)
     ap.add_argument("--mem", default="8G"); ap.add_argument("--time", default="1:00:00")
     ap.add_argument("--gpus", type=int, default=0); ap.add_argument("--array")
@@ -24,8 +53,13 @@ def main():
     ap.add_argument("--wait", action="store_true"); ap.add_argument("--tail", type=int, default=30)
     ap.add_argument("--after", help="job id this job waits for (afterok)")
     a = ap.parse_args()
+    a.account_given = a.account is not None
+    a.account = a.account or os.environ.get("SBRUN_ACCOUNT")
+    if a.gpus and not a.account_given and os.environ.get("SBRUN_GPU_ACCOUNT"):
+        a.account = os.environ["SBRUN_GPU_ACCOUNT"]
     if not a.account:
         sys.exit("set --account or the SBRUN_ACCOUNT environment variable")
+    a.account = pick_account(a.account, a.time, a.array)
     d = os.path.realpath(a.dir)
     name = a.name or a.command.split()[0].split("/")[-1].replace(".", "_")[:30]
     logs = os.path.join(d, "slurm_logs"); os.makedirs(logs, exist_ok=True)
