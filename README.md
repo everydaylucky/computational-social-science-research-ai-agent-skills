@@ -102,6 +102,10 @@ Claude Code also tags each paper by topic, by method, and by the section of your
 
 If you use a university computing cluster with Slurm, a small job can check Zotero every few minutes, so questions are answered while no Claude Code session is open. Without a cluster, Claude Code answers them the next time you ask it to check. `skills/lit-library/references/zotero-design.md` explains the design. `skills/lit-library/references/setup.md` explains the setup, which needs a free Zotero API key (a code that lets a program use your Zotero library) and three Python packages.
 
+## Command-line tools
+
+The `tools` folder holds five small commands that Claude Code can call instead of writing a new script each time. `peek` shows a data file, `texsec` finds one section of a LaTeX paper or Markdown file with its line numbers, `sbrun` runs a cluster job, `track` shows what the researcher changed in a project since Claude's last edit, and `claude-usage` adds up token use. `tools/README.md` explains how to install them and how `track` works.
+
 ## Install
 
 You need Claude Code installed first (see Anthropic's Claude Code documentation). The commands below are typed into a terminal, the text window for typing commands (Terminal on a Mac, PowerShell or Windows Terminal on Windows).

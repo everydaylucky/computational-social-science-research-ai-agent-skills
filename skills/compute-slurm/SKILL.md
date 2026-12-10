@@ -11,6 +11,8 @@ General rules for any shared Slurm cluster. Replace the placeholders below (`<ac
 
 This skill holds rules that hold on any Slurm cluster. Facts about one cluster (host names, partitions, storage paths, purge rules, transfer hosts) live in `clusters/<name>.md`. If project_profile.md names a cluster, read its profile as well. When it is missing, copy `clusters/TEMPLATE.md`, fill it from the center's documentation, and keep personal settings such as the account in project_profile.md. Profiles in this repository: `clusters/greatlakes.md`.
 
+Personal notes (your accounts, job sizes that worked, waiting times, failures and their fixes) go in `~/.claude/personal/slurm.md`, outside this repository, so reinstalling the skills does not overwrite them. Give it one heading per topic. Read its outline with `texsec ~/.claude/personal/slurm.md` (from the `tools` folder of this repository) and then only the section you need, and add each new failure or working pattern to its section with the date.
+
 ## Hard rules (do NOT violate)
 
 1. **Never compute on login nodes.** Login nodes are shared and for editing, compiling, submitting jobs, and light monitoring ONLY. Any real work (model fits, bootstraps, large data processing, notebooks, ML) goes through the scheduler:
