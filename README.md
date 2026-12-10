@@ -1,0 +1,89 @@
+# Computational Social Science Research AI Skills
+
+An agent framework for doing computational social science research with Claude Code. It covers the whole path of an empirical project, from the research question through raw data checks, measurement, analysis, writing and review. One main session plans and decides, specialised subagents do bounded tasks, and a cluster scheduler does the computation.
+
+The framework grew out of a real research project in which Claude Code agents downloaded and checked platform data, rebuilt measures, ran randomized-experiment analyses on a Slurm cluster, and drafted and reviewed a full conference paper over many rounds. Every rule in it was written after something went wrong or went well in that project.
+
+## What problem it addresses
+
+Language-model agents can write analysis code and prose quickly. In research the costly failures are different.
+- A measure that does not capture what it claims to capture, in one group more than in another.
+- Raw data that are incomplete, duplicated or newer than the file name says.
+- Information from after the outcome leaking into a predictor.
+- Analysis choices made after seeing the results and not recorded.
+- A paper whose numbers no longer match its tables, or whose claims are stronger than the comparison allows.
+- Token costs that grow because agents wait, poll, or repeat work.
+
+The framework puts a check at each of these points and matches the effort of the check to the stakes.
+
+## Design in one page
+
+| Layer | What it does | Where |
+|---|---|---|
+| Orchestration | Before any work, the main session writes a task graph and asks four questions per subtask. Does it need judgment? Is its input ready? Can it be split? Who checks it? Independent subtasks start together. | `skills/agent-orchestration` |
+| Rigor levels | Strict for paper text, raw data and frozen confirmatory analyses. Broad for analysis design, where several options are tried and held-out data choose. Light for searches and small tools. | `skills/agent-orchestration` |
+| Data gates | Four gates. Raw data integrity and coverage, a pilot on a small sample with real cases and independent recomputation, the full run, and the analysis audit. A failed gate stops the chain. | `skills/data-gates` |
+| Records | Exploration in dated folders, confirmed methods in a pipeline, a decisions log and a journal, backups before edits. Nothing lives only in the chat. | `skills/research-project-sop`, `skills/paper-portfolio` |
+| Ideas and design | Developing a question, searching literature, checking claims of novelty. | `skills/research-idea-development`, `skills/widen-the-limits` |
+| Writing | Analysis rules fixed before results, an evidence ledger that ties every number to a result file, a sentence-level outline, exhibits built by script, drafting by section. | `skills/research-writing`, `skills/structured-writing`, `skills/sentence-paragraph`, `skills/natural-writing`, `skills/logic-rebuild` |
+| Review | Three review rounds, each with one lens (structure and logic, sentences and words, readers and consistency), merged by the main session and applied by a fixer agent. | `skills/research-writing`, `skills/critical-review`, `skills/review-hci` |
+| Compute | Slurm etiquette and hard rules for shared clusters (no polling, dependency chains, arrays). | `skills/hpc-slurm` |
+
+### Agents
+
+| Agent | Task | Default model |
+|---|---|---|
+| `builder` | Writes and runs code for a frozen spec, pilot first, then full run, with a self-check | sonnet |
+| `auditor` | Recomputes key numbers with separate code, checks leakage and test-set use, marks each claim confirmed, false or unverified | sonnet |
+| `verifier` | Answers one factual question from the source (paper, documentation, code, API) with a citation | sonnet |
+| `case-reader` | Reads a fixed-seed sample of real records and judges each against a rubric, for precision and recall of a rule-based measure | sonnet |
+| `literature-scout` | Searches related work, checks that each reference exists and says what it is cited for | sonnet |
+| `evidence-finder` | Finds the number and source for each claim in a draft | sonnet |
+| `exhibit-maker` | Builds figures and tables from result files by script | sonnet |
+| `section-writer` | Drafts one section from the outline and evidence rows | sonnet |
+| `reviewer` | Reviews against one named standard and reports without editing | sonnet |
+| `fixer` | Applies a merged review list, backs up first, changes only flagged sentences | opus |
+
+The main session (the strongest model) keeps the decisions that need the whole context. It writes specs, interprets results, merges reviews and talks with the researcher.
+
+### Token economy
+
+Multi-agent work costs many times the tokens of a single agent, and each subagent has a fixed start-up cost. The framework therefore spawns agents only for parallel, high-value work, gives each one bounded task with a short return format, waits for computation through scheduler dependencies instead of polling, and keeps details in files rather than in the conversation. See `docs/architecture.md`.
+
+## Install
+
+```bash
+git clone https://github.com/everydaylucky/computational-science-research-ai-agent-skills.git
+cd computational-science-research-ai-agent-skills
+./install.sh --user            # into ~/.claude (all projects)
+./install.sh --project <dir>   # into <dir>/.claude (one project)
+./install.sh --user --dry-run  # show what would be copied
+```
+
+The installer does not overwrite an existing skill or agent with the same name unless `--force` is given; with `--force` it keeps a timestamped backup.
+
+## First use
+
+1. Start a project with the `research-project-sop` skill (`skills/research-project-sop/scripts/new_project.sh`).
+2. Fill `templates/project_profile.md` (cluster account, data locations, house style). Agents read it instead of having paths written into their definitions.
+3. Before any multi-step task, ask Claude Code to plan with `agent-orchestration`. It writes `plan.md` with the task graph.
+4. When raw data arrive, run the gates in `data-gates`.
+5. When results are ready for a document, follow `research-writing`.
+
+`docs/workflow.md` walks through a full project.
+
+## Default house style
+
+The writing skills carry one default style (no em dashes, no colon constructions, no metaphors, no defensive caveats, numbers only from result files). Change it in `skills/natural-writing/SKILL.md` Part A and in `skills/research-writing/templates/review/common.md`.
+
+## Status and roadmap
+
+This is an early release from one research group. It has been used on one large project. `docs/roadmap.md` lists what we plan to test, including how often each gate catches a real error and what the agents cost per project.
+
+## Related work and sources
+
+`docs/sources.md` lists the public material the design draws on (Anthropic's write-ups on multi-agent systems, Claude Code documentation, data-validation practice, pre-registration templates and other research-skill collections).
+
+## License
+
+MIT. See `LICENSE`.
