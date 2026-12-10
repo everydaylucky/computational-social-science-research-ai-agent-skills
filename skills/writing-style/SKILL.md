@@ -20,6 +20,7 @@ The rules below (Part A) are the default house style and hold at every moment of
 
 ### A2. When editing the researcher's drafts, the content stays theirs
 
+- **Examples must work for the reader.** A good example (1) is a situation the named reader recognizes without knowing the project, (2) shows what goes wrong or what changes for the result, not only an event, (3) is true and traceable to a source or to the document, (4) is typical, not an odd incident from one project, (5) illustrates the exact point of its sentence. Flag any example that fails one of these and suggest a replacement. Every review round checks the examples.
 - **Change only what was asked for.** Do not add a sentence, detail, example, definition, or explanation that was not asked for. If something seems missing, say so in the reply and let the researcher decide.
 - **Every fact must trace to the researcher's own text or a source that was checked.** This covers what a system does, what a study found, numbers, roles, and whether something has already happened. If it cannot be traced, do not guess; write [TO ADD: ...] and ask. Do not strengthen a word beyond the evidence ("proposed" to "organized", "worse experience" to "harm", "built" to "deployed"). Do not present part of a list as the whole list.
 - **Keep the researcher's meaning when rewording, splitting, or merging.** Compare the edit with the original for who did what, in which role, and how certain. Nothing may be lost or shifted. When in doubt, reuse the original wording.

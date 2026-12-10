@@ -2,6 +2,6 @@
 
 | Level | Tasks | What is required |
 |---|---|---|
-| Strict | paper text and edits; raw-data checks and sampling (research-data); frozen confirmatory analyses; numbers that go into a paper | research-data passes, independent recomputation, auditor, three review rounds for text |
+| Strict | paper text and edits; any text other people will read (README, documentation, reports, emails, slides), which gets multi-round agent review (structure and logic, sentences and machine-made language, a cold read by a reader with little background) before it is shown or published; raw-data checks and sampling (research-data); frozen confirmatory analyses; numbers that go into a paper | research-data passes, independent recomputation, auditor, three review rounds for text |
 | Broad | analysis design, sample splits, measurement ideas | think widely, try several options, let held-out data choose; record choices; no audit of each try |
 | Light | searches, collecting sources, small tools, exploratory looks | do it once, light check that links work or the script runs; no separate reviewer |

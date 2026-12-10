@@ -1,213 +1,125 @@
 # Computational Social Science Research AI Skills
 
-An agent framework for doing computational social science research with Claude Code. It covers the whole path of an empirical project, from the research question through raw data checks, measurement, analysis, writing and review. One main session plans and decides, specialised subagents do bounded tasks, and a cluster scheduler does the computation.
+This repository helps an AI assistant called Claude Code carry out a computational social science project, from the research question to a reviewed paper. Claude Code is made by Anthropic, the company behind the Claude chat assistant. Unlike a chat window, it runs on your own computer, where it can read and write files and run analysis code, for example in R or Python. The repository gives it a set of instruction files, one for each part of a research project, that say how to do the step and how to check it before moving on. Every decision, data source and number it produces is written to a file, so you can check its work afterwards.
 
-The framework grew out of a real research project in which Claude Code agents downloaded and checked platform data, rebuilt measures, ran randomized-experiment analyses on a Slurm cluster, and drafted and reviewed a full conference paper over many rounds. Every rule in it was written after something went wrong or went well in that project.
+This page uses three terms.
 
-## What problem it addresses
+- A **skill** is one of these instruction files. Claude Code reads a skill by itself when your request matches what the skill is for. You do not need to type its name.
+- An **agent** is a helper. When a task has one clear goal, such as running an analysis script or checking a draft, Claude Code can start a separate copy of Claude with short instructions for that task alone. The agent does the task and reports back. You do not start agents yourself.
+- A **cluster** is a shared group of computers at a university, used for computations too large for a laptop. A program called Slurm decides whose computation, called a job, runs next. You need a cluster only for data too large for your own computer, such as millions of records. A survey with a few thousand respondents runs on a laptop, and you can skip everything about clusters.
 
-Language-model agents can write analysis code and prose quickly. In research the costly failures are different.
-- A measure that does not capture what it claims to capture, in one group more than in another.
-- Raw data that are incomplete, duplicated or newer than the file name says.
-- Information from after the outcome leaking into a predictor.
-- Analysis choices made after seeing the results and not recorded.
-- A paper whose numbers no longer match its tables, or whose claims are stronger than the comparison allows.
-- Token costs that grow because agents wait, poll, or repeat work.
+## Why it is needed
 
-The framework puts a check at each of these points and matches the effort of the check to the stakes.
+An AI assistant can make the same kinds of errors a person makes. Because it works quickly through many steps, you cannot watch every step, and an error can pass unnoticed. For that reason each step here comes with its own check. The checks are built for these five mistakes.
 
-## The framework in three diagrams
+- **A measure that counts the wrong thing.** Suppose "asked for help" is measured by posts on a help forum. People who asked by private message are missed, and if one group prefers private messages, the comparison between groups is biased.
+- **Data that stop early.** If a downloaded dataset ends two months before the study period ends, the last two months look as if people left the platform.
+- **A predictor that uses later information.** A model that predicts which students will drop out may, by mistake, include grades recorded after they dropped out. It looks accurate on past data and fails when it is used to predict.
+- **An analysis chosen after seeing the results.** If an assistant tries ten definitions of the outcome and reports the one with a significant result, the significant result can be due to chance alone and will often fail to appear in new data.
+- **A paper that no longer matches its results.** After an analysis is rerun, a number in the text can still show the old value while the table shows the new one.
 
-### The project in time order
+If a check fails, the work stops until the cause is fixed.
 
-Two words first. A **skill** is a file of instructions Claude Code reads when a task needs it. An **agent** is a separate helper model started for one bounded task (for example the builder writes and runs code, the auditor recomputes results with its own code, the reviewer reports problems in a text, the fixer applies the agreed changes). The full list is in the Agents table below.
+## How a project runs
 
-Read the diagram from top to bottom. A project moves through four stages. Inside the data and analysis stages, a diamond is a gate, a check that must pass before the next step starts. If a gate fails, the work stops, the cause is fixed, and the same gate is run again. Each box names the skill or agent that does the step.
+A project moves through four stages. The tree shows the steps in order and the four checks. The name in brackets is the skill used at that stage.
 
-```mermaid
-flowchart TD
-    subgraph S1["Stage 1. Question"]
-        Q["Pick a question and read the related work<br/>skill research-question, agent literature-scout"]
-    end
-    subgraph S2["Stage 2. Data"]
-        R["Download the raw data<br/>cluster job"]
-        G1{"Gate 1<br/>Is the raw data complete?"}
-        P["Build the tables on a 1% sample<br/>agent builder"]
-        G2{"Gate 2<br/>Are the sample tables right?"}
-        F["Build the full tables<br/>cluster job arrays"]
-        G3{"Gate 3<br/>Do the full tables look right?"}
-    end
-    subgraph S3["Stage 3. Analysis"]
-        D["Try several designs,<br/>let data kept aside choose one"]
-        S["Write the analysis plan<br/>before seeing any result"]
-        A["Run the planned analysis<br/>agent builder"]
-        G4{"Gate 4<br/>Are the results right?"}
-        N["List every number with the file it came from"]
-    end
-    subgraph S4["Stage 4. Paper"]
-        W["Outline, figures and tables, draft<br/>skill research-writing"]
-        V["Three review rounds<br/>agents reviewer and fixer"]
-        OUT(["Paper"])
-    end
-    Q --> R --> G1
-    G1 -->|yes| P --> G2
-    G2 -->|yes| F --> G3
-    G3 -->|yes| D --> S --> A --> G4
-    G4 -->|yes| N --> W --> V --> OUT
-
-    classDef gate fill:#fde2e1,stroke:#c0392b
-    classDef explore fill:#e1f0fd,stroke:#2471a3
-    class G1,G2,G3,G4 gate
-    class Q,D explore
+```text
+Research project
+|
+|-- 1. Question                      (research-question)
+|       Sharpen the question and find related work
+|
+|-- 2. Data                          (research-data)
+|       Download the raw data
+|       [Check 1] Is the raw data complete and correct?
+|       Build the analysis tables on a 1% sample
+|       [Check 2] Do the sample tables match the original records?
+|       Build the full tables
+|       [Check 3] Do the full tables look plausible?
+|
+|-- 3. Analysis                      (research-analysis)
+|       Compare several designs on data kept aside for this
+|       Write down the chosen plan before seeing any result
+|       Run the planned analysis
+|       [Check 4] Does separately written code give the same results?
+|
+`-- 4. Paper                         (research-writing, research-review, writing-style)
+        Outline, figures and tables, draft
+        Three rounds of review
 ```
 
-What each gate checks (details in `skills/research-data` and `skills/research-analysis`).
+In stage 3, the designs are compared on a part of the data kept aside for this purpose, and a rule written down beforehand picks one. The choice therefore follows the rule and not the result you hope to see.
 
-| Gate | What is checked |
+Three more skills are used at every stage. `research-plan` decides who does each piece of work. `research-records` keeps notes, decisions and backups. `compute-slurm` is used only when jobs run on a cluster, so that they run in the right order and do not overload the shared computers.
+
+## Who does the work
+
+Claude Code, in the conversation you have with it, plans the work and makes the decisions that depend on more than one task, such as which design to use or what a result means. It hands tasks with one clear goal to agents, and several agents can work at the same time. The agents follow the skills too. For example, the agent that recomputes results follows the checks in `research-analysis`.
+
+| Task | Who does it |
 |---|---|
-| 1 | Files are intact, the data cover the dates they claim, the fields match the documentation, totals match a public number. |
-| 2 | On the sample, a fixed-seed set of records matches the original source field by field, separately written code gives the same counts, real cases read by the case-reader agent show what the rule gets wrong, and no feature uses information from a later time. |
-| 3 | Counts and distributions by period are plausible and agree with any earlier version on the overlap. |
-| 4 | The auditor agent recomputes the main estimate with separate code, no treatment or outcome information enters a predictor, and every number traces to a result file and the script version that made it. |
+| Choose the design and interpret the results | Claude Code, in your conversation |
+| Combine the reports of several reviewers into one list of changes, and ask you about decisions | Claude Code, in your conversation |
+| Write and run code for an analysis plan that was fixed before the results | agent `builder` |
+| Recompute the results with separately written code | agent `auditor` |
+| Check that no predictor uses information from after the date of the prediction | agent `auditor` |
+| Read a random sample of real records to see whether a measure counts the right thing | agent `case-reader` |
+| Answer one factual question from a source, or find where a number in a draft comes from | agent `verifier` |
+| Find related work and check that each reference exists | agent `literature-scout` |
+| Make a figure or table from result files | agent `exhibit-maker` |
+| Draft one section of a paper from an outline | agent `section-writer` |
+| Review a text against one standard and report problems | agent `reviewer` |
+| Apply an agreed list of changes to a text | agent `fixer` |
 
-Blue boxes are exploration, where trying many options is the point and only the chosen option is checked strictly. Red diamonds are strict checks.
+Some decisions stay with you. Claude Code asks you before it changes what the paper claims or changes the analysis plan after seeing results. It also asks before it publishes anything and before it moves or deletes a file.
 
-### Who does a task (decision tree)
+## The skills
 
-The main session is the Claude Code conversation the researcher talks to. Before it hands off any piece of work, it asks four questions in this order.
+The table lists all nine skills and when each one is used. They come written. You can read them, and you can edit them if your field works differently.
 
-```mermaid
-flowchart TD
-    T["A new piece of work"] --> J{"1. Does it need judgment?<br/>interpreting, choosing, writing,<br/>not only computing"}
-    J -->|no| C{"Is the computation heavy?"}
-    C -->|yes| SL["Cluster job"]
-    C -->|no| SC["A script in the main session"]
-    J -->|yes| SM{"2. Is it smaller than the cost<br/>of starting a helper?<br/>one lookup, one file, one table"}
-    SM -->|yes| MAIN["The main session does it"]
-    SM -->|no| RDY{"3. Does its input exist yet?"}
-    RDY -->|no| WAIT["Schedule it after the job that makes the input.<br/>Start the agent when the input exists"]
-    RDY -->|yes| AG["Choose the agent<br/>from the table below"]
-    AG --> SPLIT{"4. Can it be split by period,<br/>section, question or file?"}
-    SPLIT -->|yes| PAR["Several agents in parallel,<br/>at most about 3 judgment agents at once"]
-    SPLIT -->|no| ONE["One agent"]
-```
-
-| Kind of work | Who does it |
+| Skill | When it is used |
 |---|---|
-| Design, interpretation, merging review reports, talking with the researcher | main session |
-| Code for an analysis plan fixed before results are seen | builder |
-| One factual question, or the source of a number in a draft | verifier |
-| Judging real records (edits, messages) against a rubric | case-reader |
-| Recomputing results, checking for information leaks | auditor |
-| Finding and checking literature | literature-scout |
-| A figure or table from result files | exhibit-maker |
-| Drafting a section from an outline | section-writer |
-| Reviewing a text against one standard | reviewer |
-| Applying an agreed list of review changes | fixer |
-
-How hard the work is checked depends on the stakes. **Strict** (anything that feeds the paper, raw data, sampling). The agent checks itself, a second agent checks independently, then the main session accepts. **Broad** (exploring designs). Choices are recorded and only the chosen option is audited. **Light** (searches, small tasks). Done once with a quick check.
-
-### What is in the framework (classification tree)
-
-```mermaid
-mindmap
-  root((Computational social science research skills))
-    Plan and records
-      research-plan
-      research-records
-      compute-slurm
-    Question
-      research-question
-      literature-scout
-    Data and analysis
-      research-data
-      research-analysis
-      builder
-      case-reader
-      auditor
-      verifier
-    Writing
-      research-writing
-      writing-style
-      exhibit-maker
-      section-writer
-    Review
-      research-review
-      reviewer
-      fixer
-```
-
-## Design in one page
-
-
-| Skill | What it does | Where |
-|---|---|---|
-| research-plan | The main session writes a task graph and asks four questions per subtask. Does it need judgment? Is its input ready? Can it be split? Who checks it? Independent subtasks start together; rigor is matched to stakes (strict, broad, light). | `skills/research-plan` |
-| research-records | Exploration in dated folders, confirmed methods in a pipeline, a decisions log and a journal, backups before edits, a multi-paper hub registry, and a cost ledger. Nothing lives only in the chat. | `skills/research-records` |
-| research-question | Developing a question, widening angles and vocabulary, searching literature, checking claims of novelty. | `skills/research-question` |
-| research-data | Four gates. Raw data integrity and coverage, a pilot on a small sample with real cases and independent recomputation, the full run, and measurement audits. A failed gate stops the chain. | `skills/research-data` |
-| research-analysis | Freezing a light spec before results are seen, what each comparison can show, the gate 4 audit, and analysis and number IDs. | `skills/research-analysis` |
-| research-writing | Analysis rules fixed before results, an evidence ledger that ties every number to a result file, a narrative outline, exhibits built by script, drafting by section. | `skills/research-writing` |
-| writing-style | Plain, direct, human language with a layered check an agent can run and report on. | `skills/writing-style` |
-| research-review | Top-down critique, logic rebuilding, HCI-submission review, and the multi-round review of a full document, merged by the main session and applied by a fixer agent. | `skills/research-review` |
-| compute-slurm | Slurm etiquette and hard rules for shared clusters (no polling, dependency chains, arrays). | `skills/compute-slurm` |
-
-### Agents
-
-| Agent | Task | Default model |
-|---|---|---|
-| `builder` | Writes and runs code for a frozen spec, pilot first, then full run, with a self-check | sonnet |
-| `auditor` | Recomputes key numbers with separate code, checks leakage and test-set use, marks each claim confirmed, false or unverified | sonnet |
-| `verifier` | Answers one factual question from the source (paper, documentation, code, API) with a citation, or finds the number and source for each claim in a draft | sonnet |
-| `case-reader` | Reads a fixed-seed sample of real records and judges each against a rubric, for precision and recall of a rule-based measure | sonnet |
-| `literature-scout` | Searches related work, checks that each reference exists and says what it is cited for | sonnet |
-| `exhibit-maker` | Builds figures and tables from result files by script | sonnet |
-| `section-writer` | Drafts one section from the outline and evidence rows | sonnet |
-| `reviewer` | Reviews against one named standard and reports without editing | sonnet |
-| `fixer` | Applies a merged review list, backs up first, changes only flagged sentences | opus |
-
-The main session (the strongest model) keeps the decisions that need the whole context. It writes specs, interprets results, merges reviews and talks with the researcher.
-
-### Token economy
-
-Multi-agent work costs many times the tokens of a single agent, and each subagent has a fixed start-up cost. The framework therefore spawns agents only for parallel, high-value work, gives each one bounded task with a short return format, waits for computation through scheduler dependencies instead of polling, and keeps details in files rather than in the conversation. `skills/research-records/scripts/cost_ledger.py` turns session transcripts and Slurm job records into a per-task cost table. See `docs/architecture.md`.
+| `research-plan` | At the start of any task with more than one step. It splits the work, decides what runs on a cluster and which agents to start, and sets how strictly each result is checked. |
+| `research-records` | Throughout. It keeps dated notes, a log of decisions, backups before edits, and a record of which script and data made each result file. |
+| `research-question` | When a question or study design is still being shaped, or when a text needs new angles or wording. |
+| `research-data` | When raw data arrive and before any table is used. It runs checks 1 to 3. |
+| `research-analysis` | Before an analysis is run or cited. It asks what each comparison can show, fixes the plan in advance and runs check 4. |
+| `research-writing` | When results go into a paper or report. Every number in the text must come from a result file. |
+| `research-review` | When a draft is ready. Several agents review it in rounds, and each round looks at one thing, such as the logic or the wording. |
+| `writing-style` | For the wording of any text. It gives rules for plain, direct sentences and a check an agent can run. |
+| `compute-slurm` | For jobs on a cluster that uses Slurm. |
 
 ## Install
+
+You need Claude Code installed first (see Anthropic's Claude Code documentation). The commands below are typed into a terminal, the text window for typing commands (Terminal on a Mac, PowerShell or Windows Terminal on Windows).
 
 ```bash
 git clone https://github.com/everydaylucky/computational-social-science-research-ai-agent-skills.git
 cd computational-social-science-research-ai-agent-skills
-./install.sh --user            # into ~/.claude (all projects)
-./install.sh --project <dir>   # into <dir>/.claude (one project)
-./install.sh --user --dry-run  # show what would be copied
+./install.sh --user            # for all your projects
+./install.sh --project <dir>   # for one project folder only
+./install.sh --user --dry-run  # show what would be copied, copy nothing
 ```
 
-The installer does not overwrite an existing skill or agent with the same name unless `--force` is given. With `--force` the old copies move to `<dest>/install_backups/<time>/`, outside the skills folder, so Claude Code does not load them as skills.
-
-Wherever a doc or prompt below writes `<skills_dir>`, it means the folder the installer used: `~/.claude/skills` for `--user`, `<project>/.claude/skills` for `--project`.
+The installer does not replace a skill or agent you already have with the same name unless you add `--force`. With `--force`, the old copies are moved to a backup folder.
 
 ## First use
 
-1. Start a project with the `research-records` skill (`skills/research-records/scripts/new_project.sh`).
-2. Copy `templates/project_profile.md` to `project_profile.md` at the project root and fill it in (cluster account, data locations, house style). Agents read it instead of having paths written into their definitions.
-3. Before any multi-step task, ask Claude Code to plan with `research-plan`. It writes the task graph into `STATUS.md`.
-4. When raw data arrive, run the gates in `research-data`.
-5. When results are ready for a document, follow `research-writing`.
+1. Copy `templates/project_profile.md` into your project folder and fill it in. It tells Claude Code where your data are and how you want text written, and, if you use a cluster, which account to use.
+2. Start Claude Code in the project folder and describe the task in your own words, for example "Plan an analysis of whether users who saw the new sign-up page came back more often in their first month." Claude Code makes a plan and saves it in a file named `STATUS.md`. It then starts agents where the plan needs them.
+3. After each step, read its short report. It says what was done, which agents worked on it and which decisions it needs from you.
 
-`docs/workflow.md` walks through a full project.
+`docs/workflow.md` follows one example project from start to finish.
 
-## Default house style
+## Cost
 
-The writing skills carry one default style (no em dashes, no colon constructions, no metaphors, no defensive caveats, numbers only from result files). Change it in `skills/writing-style/SKILL.md` Part A and in `skills/research-writing/templates/review/common.md`.
+Using Claude Code needs a paid Claude plan or an Anthropic API account. Its use is measured in tokens, which are small pieces of text that the model reads and writes. Each agent has to read its own instructions and files, so several agents use more tokens than one assistant working alone. The plan therefore starts agents only when work can run in parallel or needs an independent check. The script `skills/research-records/scripts/cost_ledger.py` reports how many tokens, cluster hours and minutes each task used, so you can see which steps cost the most.
 
-## Status and roadmap
+## Status
 
-This is an early release from one research group. It has been used on one large project. `docs/roadmap.md` lists what we plan to test, including how often each gate catches a real error and what the agents cost per project.
+This is an early version. It has been used on one large project, a study of an online platform that went from raw data to a full conference paper. `docs/roadmap.md` lists what we plan to measure next, such as how often each check catches a real error.
 
-## Related work and sources
+## Sources and license
 
-`docs/sources.md` lists the public material the design draws on (Anthropic's write-ups on multi-agent systems, Claude Code documentation, data-validation practice, pre-registration templates and other research-skill collections).
-
-## License
-
-MIT. See `LICENSE`.
+`docs/sources.md` lists the public material the design draws on. The writing rules (for example no em dashes or en dashes, no metaphors, and numbers only from result files) can be changed in `skills/writing-style/SKILL.md`. The license is MIT (see `LICENSE`).
