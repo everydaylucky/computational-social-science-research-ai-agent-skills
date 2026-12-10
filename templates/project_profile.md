@@ -18,7 +18,7 @@
 
 ## Style
 - Language:
-- House style rules (default in skills/natural-writing Part A):
+- House style rules (default in the natural-writing skill, Part A):
 - Banned words or constructions:
 
 ## Standing decisions

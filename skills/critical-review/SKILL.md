@@ -7,9 +7,9 @@ description: "Use when the user asks to critique, reflect on, or find logic prob
 
 This skill is for reviewing a draft, not producing one. Its job is to find what is wrong and why, at the right level, before any rewriting. The natural-writing skill still governs any text produced afterward.
 
-## Default house style
+## House style
 
-This skill assumes the writer's default house style: no em dashes, no colon constructions. These are configurable defaults; the user can state different hard rules at the start of a project (see natural-writing Part A).
+House style is set by the natural-writing skill, Part A; this skill follows it without restating it.
 
 ## Core stance
 

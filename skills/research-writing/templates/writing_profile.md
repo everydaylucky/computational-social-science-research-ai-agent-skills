@@ -23,8 +23,8 @@
 - Style for figures (palette, fonts):
 
 ## Style rules
-- Read ~/.claude/skills/natural-writing/SKILL.md (hard rules apply).
-- Read the "Writing for readers" part of ~/.claude/skills/research-writing/SKILL.md (summary with answers only, subsection titles, clickable cross-references, key answers in bold, tables with every cell bordered, tables written into the main file for Overleaf).
+- Read the natural-writing skill (hard rules apply).
+- Read the "Writing for readers" part of the research-writing skill (summary with answers only, subsection titles, clickable cross-references, key answers in bold, tables with every cell bordered, tables written into the main file for Overleaf).
 - Project-specific rules:
 
 ## Environment limits

@@ -22,20 +22,26 @@ Do not spawn an agent for a task smaller than its own startup cost (tens of thou
 | Task | Executor | Model | Parallel |
 |---|---|---|---|
 | Computation (download, parse, permutation, training) | scheduled job; arrays, xargs -P, dependency chains | none | yes, split |
-| Write and run code for a frozen spec | `builder` agent | mid-tier; a stronger model if the design is hard | independent analyses in parallel |
-| One factual question (paper, web page, code, API) | `verifier` agent | mid-tier | one per question, together |
-| Read real cases and judge them | `case-reader` agent | mid-tier; a lighter model if the rubric is mechanical | by stratum |
-| Independent recomputation, leakage audit | `auditor` agent | mid-tier | alongside the next step |
-| Literature search and citation check | `literature-scout` agent | mid-tier | by topic |
-| Design, spec, interpretation, merging reviews | main session | strongest available | no |
-| Draft a section | `section-writer` | mid-tier | sections together |
-| Review text | `reviewer` | mid-tier | groups together |
-| Edit the paper from a merged list | `fixer` | strongest available | one file at a time |
-| Mechanical text checks (semicolons, numbers vs tables, terms) | scripts or a light model | light | yes |
+| Write and run code for a frozen spec | `builder` agent | sonnet; opus if the design is hard | independent analyses in parallel |
+| One factual question (paper, web page, code, API) | `verifier` agent | sonnet | one per question, together |
+| Read real cases and judge them | `case-reader` agent | sonnet; haiku if the rubric is mechanical | by stratum |
+| Independent recomputation, leakage audit | `auditor` agent | sonnet | alongside the next step |
+| Literature search and citation check | `literature-scout` agent | sonnet | by topic |
+| Design, spec, interpretation, merging reviews | main session | opus | no |
+| Draft a section | `section-writer` | sonnet | sections together |
+| Review text | `reviewer` | sonnet | groups together |
+| Edit the paper from a merged list | `fixer` | opus | one file at a time |
+| Mechanical text checks (semicolons, numbers vs tables, terms) | scripts or a light model | haiku | yes |
 At most about 3 judgment agents active at once; computation parallelism goes to the scheduler.
+
+These are defaults, matching each agent's `model:` field in its definition; substitute another model of the same tier (e.g. a different provider's equivalent) if the project uses one.
 
 ## 3. Briefing a subagent (keep prompts short; the agent definition holds the standing rules)
 Give: the one task; exact paths of inputs, specs and the previous step's README; the deliverables (files, folder); what counts as done; the rigor level; the return format (at most about 300 words, numbers with file paths, choices the spec did not fix, what needs the researcher's decision). Do not paste conversation history. Do not ask it to read whole transcripts or large logs.
+
+When a prompt or doc needs to point at a skill's scripts, write `<skills_dir>/<skill>/scripts/<file>` rather than a literal path. `<skills_dir>` is the folder the installer used: `~/.claude/skills` for `--user`, `<project>/.claude/skills` for `--project`. To refer to a skill's rules rather than run a script, name the skill ("the natural-writing skill, Part A") instead of giving a path.
+
+`project_profile.md` is defined once per project: a copy of `templates/project_profile.md` kept at the project root (cluster account, data locations, house style, standing decisions). Give a subagent that path instead of writing those facts into its prompt or definition.
 
 ## 4. Rigor levels (match effort to stakes)
 | Level | Tasks | What is required |

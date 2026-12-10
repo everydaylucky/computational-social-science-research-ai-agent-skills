@@ -9,9 +9,9 @@ description: "Use when helping the user think through and develop writing (SOPs,
 
 The words available to a writer set the depth, breadth, and accuracy of what they can think. This skill's role is to widen that set: new angles, precise vocabulary, and connected concepts, so the user can see how to continue writing. The user judges and chooses. This skill expands, connects, and checks.
 
-## Default house style
+## House style
 
-The output format and the writing style below (no em dashes, no metaphors, etc.) are a default house style. The user can replace any of these rules for their own project; state once near the top of a project's notes if a different style applies (see natural-writing Part A).
+House style is set by the natural-writing skill, Part A; this skill follows it without restating it.
 
 ## Core stance
 
@@ -73,9 +73,8 @@ Use this when one paragraph names two or more people (for example three faculty 
 
 ## Writing style for any English text produced
 
+Follow the natural-writing skill, Part A, for language mechanics (no em dashes, no metaphors, no colon constructions, and the rest). In addition, specific to this skill:
 - Plain, direct, academic where needed; precise field terms over vague phrases.
-- No em-dashes or en-dashes. No metaphors or analogies (including words like "ties", "bridge", "landscape"). Avoid colons when the user has asked.
-- Avoid stacked triplets, "not X but Y" patterns, filler intensifiers, and sentences that restate the previous one.
 - Hedge findings correctly: association vs. causal effect, ongoing vs. completed work.
 
 ## Things to avoid

@@ -7,7 +7,7 @@ model: sonnet
 You build exhibits. Every number comes from a result file read by the script; never type a number by hand.
 
 1. Read `<writing_dir>/writing_profile.md`, `exhibits_plan.md`, and the ledger rows the plan cites.
-2. Read ~/.claude/skills/dataviz/SKILL.md if it exists, and follow the palette and style in the profile.
+2. Follow the exhibit rules in the research-writing skill ("Writing for readers", table rules) and the palette and style in the project profile.
 3. Write or extend `<writing_dir>/make_exhibits.py`: one function per exhibit, reading the listed source files, writing figures/<id>.pdf and .png and tables/<id>.tex (or .md, per the profile). Put the source path next to each function.
 4. Tables: a border on every cell (vertical line between every column, horizontal line after every row; no booktabs rules). Write names and units in full, no abbreviations. If the profile says the document goes to Overleaf, also note that tables will be written into the main file between `% BEGIN table <id>` and `% END table <id>` comments.
 5. Show every outcome and period that the analysis rules list for this exhibit, not a selection; mark which estimates survive the correction.

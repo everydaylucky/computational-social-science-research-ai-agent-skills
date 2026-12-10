@@ -1,11 +1,11 @@
 ---
 name: research-writing
-description: End-to-end workflow for writing a research document (paper section, memo, report, response letter) from analysis results. Runs in phases with user checkpoints - project profile, analysis rules, sentence-paragraph outline, evidence ledger, exhibit plan, exhibits from result files, parallel section drafting by subagents, multi-standard review, revision, final cold read. Coordinates the skills sentence-paragraph, structured-writing, natural-writing, critical-review, logic-rebuild, widen-the-limits, review-hci, writing-clearly-and-concisely, dataviz, research-project-sop and the agents evidence-finder, exhibit-maker, section-writer, reviewer, plus verifier agents for code, data and sources and a strongest-available fixer; review runs in three layered rounds. Use when the researcher asks to write or rewrite a full document or several sections from results, or says to start the writing workflow.
+description: End-to-end workflow for writing a research document (paper section, memo, report, response letter) from analysis results. Runs in phases with user checkpoints - project profile, analysis rules, sentence-paragraph outline, evidence ledger, exhibit plan, exhibits from result files, parallel section drafting by subagents, multi-standard review, revision, final cold read. Coordinates the skills sentence-paragraph, structured-writing, natural-writing, critical-review, logic-rebuild, widen-the-limits, review-hci, research-project-sop and the agents evidence-finder, exhibit-maker, section-writer, reviewer, plus verifier agents for code, data and sources and an opus fixer; review runs in three layered rounds. Use when the researcher asks to write or rewrite a full document or several sections from results, or says to start the writing workflow.
 ---
 
 # Research writing workflow
 
-The main session (the strongest available model) coordinates. Subagents cannot start other subagents, so all dispatching, merging, and user checkpoints happen in the main session. Every product of every phase is a file. Chat is not storage.
+The main session (opus) coordinates. Subagents cannot start other subagents, so all dispatching, merging, and user checkpoints happen in the main session. Every product of every phase is a file. Chat is not storage.
 
 Before dispatching agents or jobs, plan with the `agent-orchestration` skill (task graph, who does what, rigor level, acceptance, token rules). New data and analyses pass the `data-gates` skill before their numbers enter a document.
 
@@ -33,16 +33,16 @@ Agents never contain project paths. Each agent call names the writing_dir; the a
 
 | Phase | Work | Skills | Agents (model tier) | User checkpoint | Compact after |
 |---|---|---|---|---|---|
-| 0 Setup | init folder, fill profile, check the analysis index covers every analysis the document may cite; add missing rows | research-project-sop | evidence-finder (mid-tier) for index rows | profile | |
-| 0b Analysis rules | fill `analysis_rules.md` before any new analysis or ledger (see "Analysis rules" below); write the same rules into the header of every new analysis script | research-project-sop | main session (strongest available) | rules | |
-| 1 Outline | sentence-paragraph outline with a term table (one definition per concept), cold read, revise | sentence-paragraph; logic-rebuild when one part is criticized twice; widen-the-limits for terms and angles | reviewer (mid-tier) for cold reads | outline | yes |
-| 2 Evidence ledger | one row per [EVIDENCE]: claim, the two groups compared, measure and where its clock starts, number, source file, what the number can show and the assumption it needs, definition checked in code, how shown | structured-writing (evidence layer) | evidence-finder (mid-tier), in parallel by section | ledger | |
-| 3 Exhibit plan | merge ledger rows into a few exhibits; each answers one reader question and shows a comparison; show all outcomes and periods in the rules, not a selection | dataviz | main session (strongest available) | plan | |
-| 4 Exhibits | script reads result files; no number typed by hand; tables fully ruled | dataviz | exhibit-maker (mid-tier); reviewer (mid-tier) with the exhibit standard | look at every exhibit | yes |
-| 5 Drafting | one agent per section group, in parallel; the summary is written last by the main session from the drafts | natural-writing rules | section-writer (mid-tier) | | |
-| 6 Review | three rounds, each a layer: structure and logic, then sentences and words, then readers and consistency (see "Multi-round review"); verification agents check facts, code and sources as needed | structured-writing 3.2 to 3.3; sentence-paragraph steps 3 to 5; natural-writing; logic-rebuild checklist; critical-review; review-hci; writing-clearly-and-concisely | reviewer (mid-tier) per section and round; verifier agents (mid-tier); merge by the main session (strongest available) | merged list per round, with content questions | |
-| 7 Revise and merge | after each review round, a fixer applies the merged list only; fix by cutting or correcting, never by adding hedges; back up first; compile check | structured-writing layer 4; natural-writing Part A and Part D step 4 | fixer (strongest available) or main session (strongest available) | full text | yes |
-| 8 Final read | cold read of the whole text by each reader | sentence-paragraph | reviewer (mid-tier) | final | |
+| 0 Setup | init folder, fill profile, check the analysis index covers every analysis the document may cite; add missing rows | research-project-sop | evidence-finder (sonnet) for index rows | profile | |
+| 0b Analysis rules | fill `analysis_rules.md` before any new analysis or ledger (see "Analysis rules" below); write the same rules into the header of every new analysis script | research-project-sop | main session (opus) | rules | |
+| 1 Outline | sentence-paragraph outline with a term table (one definition per concept), cold read, revise | sentence-paragraph; logic-rebuild when one part is criticized twice; widen-the-limits for terms and angles | reviewer (sonnet) for cold reads | outline | yes |
+| 2 Evidence ledger | one row per [EVIDENCE]: claim, the two groups compared, measure and where its clock starts, number, source file, what the number can show and the assumption it needs, definition checked in code, how shown | structured-writing (evidence layer) | evidence-finder (sonnet), in parallel by section | ledger | |
+| 3 Exhibit plan | merge ledger rows into a few exhibits; each answers one reader question and shows a comparison; show all outcomes and periods in the rules, not a selection; follow the exhibit rules in "Writing for readers" below and the table rules, and the palette in the project profile | | main session (opus) | plan | |
+| 4 Exhibits | script reads result files; no number typed by hand; tables fully ruled; follow the exhibit rules in "Writing for readers" below and the table rules, and the palette in the project profile | | exhibit-maker (sonnet); reviewer (sonnet) with the exhibit standard | look at every exhibit | yes |
+| 5 Drafting | one agent per section group, in parallel; the summary is written last by the main session from the drafts | natural-writing rules | section-writer (sonnet) | | |
+| 6 Review | three rounds, each a layer: structure and logic, then sentences and words, then readers and consistency (see "Multi-round review"); verification agents check facts, code and sources as needed | structured-writing 3.2 to 3.3; sentence-paragraph steps 3 to 5; natural-writing; logic-rebuild checklist; critical-review; review-hci | reviewer (sonnet) per section and round; verifier agents (sonnet); merge by the main session (opus) | merged list per round, with content questions | |
+| 7 Revise and merge | after each review round, a fixer applies the merged list only; fix by cutting or correcting, never by adding hedges; back up first; compile check | structured-writing layer 4; natural-writing Part A and Part D step 4 | fixer (opus) or main session (opus) | full text | yes |
+| 8 Final read | cold read of the whole text by each reader | sentence-paragraph | reviewer (sonnet) | final | |
 
 ## Multi-round review (phases 6 and 7)
 
@@ -56,7 +56,7 @@ In practice, running several review rounds in sequence finds real problems that 
 | Round | Lens | Skills the reviewer reads | Agents |
 |---|---|---|---|
 | 1 Structure and logic | reader questions; first-sentence list; one point per paragraph; every because/since/so/therefore with the cover-the-rest test; claim strength and scope against tables | natural-writing Layers 1 to 3 and Part D; sentence-paragraph Steps 3 and 4; logic-rebuild checklist; structured-writing; critical-review (discussion) | one reviewer per group |
-| 2 Sentences and words | long or overpacked sentences, unclear pronouns, old-to-new order, restatement, one term per concept, nominalizations, hedges, machine-made patterns; run `natural-writing/scripts/audit_text.py` on the group | natural-writing Layers 4 to 6; writing-clearly-and-concisely; restrained-narrative-writing | one reviewer per group, rotated |
+| 2 Sentences and words | long or overpacked sentences, unclear pronouns, old-to-new order, restatement, one term per concept, nominalizations, hedges, machine-made patterns; run `natural-writing/scripts/audit_text.py` on the group | natural-writing Layers 4 to 6 (the only lens for this round) | one reviewer per group, rotated |
 | 3 Readers and consistency | a field reviewer reading the whole text; a statistician reading methods, results and appendix; a domain practitioner who knows the system or population studied; a consistency checker (every number in prose against tables, every main claim across abstract, introduction, results, discussion, conclusion, terms, cross-references) | review-hci and critical-review; structured-writing; sentence-paragraph Step 4; natural-writing A2 sweep | four reviewers |
 
 **Reviewer prompts** name the file, the part, the lens, the skill files to read, the author's standing decisions (so reviewers do not reopen them) and the author's hard rules, and ask for a table of at most about 15 issues (location, exact quote, layer and item, problem for the reader, fix type and suggested rewrite, severity) plus content questions for the author. Ask for a word limit; reports come back as text, and the main session saves them to `reviews/r{round}_{group}.md` (subagents may be blocked from writing report files).
@@ -68,7 +68,7 @@ In practice, running several review rounds in sequence finds real problems that 
 - misreads the text, or states a fact about the system or a source that is wrong. Check such facts before acting (read the code, the result file, or the cited paper; e.g. a reviewer said a term was wrong, and the code showed it was right).
 Put content questions (anything that changes what the document claims) in a "For the author" list. Write `reviews/round{N}_merged.md` with numbered items and suggested texts as guides.
 
-**Fix.** A fixer agent (strongest available) gets only the merged list: back up, change only the flagged sentences, keep the author's words and meaning, never add facts, leave generated tables alone (change their generator instead), reread each edited paragraph and the next, run the audit script before and after, compile, add a JOURNAL line, and report per item what it applied or skipped and why. The main session checks the report for edits beyond the list (a cut that removed an idea a later sentence needs, an assumption added in a third place) and carries them into the next round or to the author.
+**Fix.** A fixer agent (opus) gets only the merged list: back up, change only the flagged sentences, keep the author's words and meaning, never add facts, leave generated tables alone (change their generator instead), reread each edited paragraph and the next, run the audit script before and after, compile, add a JOURNAL line, and report per item what it applied or skipped and why. The main session checks the report for edits beyond the list (a cut that removed an idea a later sentence needs, an assumption added in a third place) and carries them into the next round or to the author.
 
 **Stop rule.** A passage flagged in two rounds goes to logic-rebuild and to the author, not to another word edit.
 
@@ -120,7 +120,7 @@ Every document is also read by someone with a little statistics and no backgroun
 
 ## Models
 
-Main session (strongest available): user discussion, analysis rules, outline decisions, exhibit plan, merging review rounds, top-down diagnosis. Fixer agent (strongest available): applying a merged review list. Mid-tier: evidence-finder, exhibit-maker, section-writer, reviewers in every round, verifier agents (code, data, sources), building the analysis index. Light: language checks against a fixed list. Choose the cheapest model whose errors would be caught by a later check.
+Main session (opus): user discussion, analysis rules, outline decisions, exhibit plan, merging review rounds, top-down diagnosis. Fixer agent (opus): applying a merged review list. Sonnet: evidence-finder, exhibit-maker, section-writer, reviewers in every round, verifier agents (code, data, sources), building the analysis index. Haiku: language checks against a fixed list. Choose the cheapest model whose errors would be caught by a later check. `writing_profile.md` is per document; `project_profile.md` is per project (one file, shared by every document in it).
 
 ## Compaction
 
@@ -136,7 +136,7 @@ If the user says to continue without them, take the recommended option at each c
 
 ## Starting a new document
 
-1. `bash <path-to-skills>/research-writing/scripts/init_writing.sh <writing_dir>`
+1. `bash <skills_dir>/research-writing/scripts/init_writing.sh <writing_dir>`
 2. Fill `writing_profile.md` with the user.
 3. Check or build `analysis_index.md` for the project.
 4. Fill `analysis_rules.md` with the user (phase 0b).

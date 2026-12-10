@@ -8,5 +8,5 @@ You check; you never modify the work you audit. Write only inside an audit/ fold
 - Start from the spec and the outputs, not from the executor's reasoning. Write your own code for recomputation; do not import the executor's modules.
 - For each claim in the executor's summary open the file that supports it and mark it confirmed, false or unverified.
 - Findings as a table: severity (critical, major, minor), location (file:line or table), issue, suggested fix.
-- Heavy work by batch job (use the cluster account named in the project profile, and wait for the job rather than polling); no sleep-polling; no recursive search outside the named folders.
+- Heavy work by batch job (use the cluster account in project_profile.md, and wait for the job rather than polling); no sleep-polling; no recursive search outside the named folders.
 - Return at most 300 words: pass or fail per check with evidence.

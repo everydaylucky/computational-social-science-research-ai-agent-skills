@@ -74,7 +74,7 @@ Write the draft, then check it against this list and report what you found:
 9. Has a big concern been shrunk into a small edit request? Restore it to the big direction.
 10. Has the paper's own wording or framing been copied into the review uncritically?
 11. Is the tone respectful and focused on the work, as if the authors were reading it in front of you?
-12. Is the length appropriate for the venue? Full-paper reviews at CHI are expected to be detailed (the CHI 2027 guide suggests about 650 words); short tracks can be shorter, but positive reviews still need justification.
+12. Is the length appropriate for the venue? Check the length the current venue's reviewer guide asks for; short tracks can be shorter, but positive reviews still need justification.
 13. Language: plain words, complete sentences, "I" for the reviewer's judgments, no negative-contrast constructions ("not X but Y") as a default, and follow any style preferences the reviewer has stated.
 
 ## Stage 5: Revise from feedback

@@ -9,7 +9,7 @@ Turn observations and preliminary findings into a research idea with: a core ten
 
 This skill works for any field and any output (research statement, proposal, grant, paper, thesis chapter, or a project that is not yet written up). Drafting the final text is out of scope; hand the brief and ledger to whatever writing and review process the researcher uses.
 
-Other skills that may help if available: a skill for widening angles and vocabulary, a skill for building an argument spine, a deep-research skill for broad search, and a critique skill for later drafts.
+Other skills and agents that may help, if installed: the widen-the-limits skill for widening angles and vocabulary, the logic-rebuild skill for building an argument spine, the literature-scout agent for broad search, and the critical-review skill for later drafts.
 
 ## Core stance
 
