@@ -23,8 +23,8 @@
 - Style for figures (palette, fonts):
 
 ## Style rules
-- Read the natural-writing skill (hard rules apply).
-- Read the "Writing for readers" part of the research-writing skill (summary with answers only, subsection titles, clickable cross-references, key answers in bold, booktabs rules between groups and a thin light grey rule between rows whose cells wrap, long text columns ragged-right, tables written into the main file for Overleaf).
+- Read the writing-style skill (hard rules apply).
+- Read `references/writing-for-readers.md` in the research-writing skill (summary with answers only, subsection titles, clickable cross-references, key answers in bold, booktabs rules between groups and a thin light grey rule between rows whose cells wrap, long text columns ragged-right, tables written into the main file for Overleaf).
 - Project-specific rules:
 
 ## Environment limits

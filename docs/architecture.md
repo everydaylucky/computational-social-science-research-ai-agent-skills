@@ -22,7 +22,7 @@ review round 1 ─► fix ─► round 2 ─► fix ─► round 3 ─► fix �
 
 Each arrow that leaves a gate needs that gate's checks table to pass. A failed gate stops the chain. Later scheduler jobs use `afterok` (a Slurm dependency that runs a job only if the previous job succeeded), and no agent is dispatched past it.
 
-## Planning a task (agent-orchestration)
+## Planning a task (research-plan)
 
 The main session writes the task graph into `STATUS.md` with subtasks, inputs, outputs, dependencies, executor, model, rigor level and the check that accepts each subtask. Four questions per subtask.
 1. Does it need judgment? If not, it is a script or a scheduler job.
@@ -36,7 +36,7 @@ At most about 3 judgment agents run at once. Computation parallelism goes to the
 
 | Level | Applies to | Required |
 |---|---|---|
-| Strict | paper text and edits; raw-data checks and sampling (data-gates); frozen confirmatory analyses; numbers that go into a paper | data-gates passes, independent recomputation, auditor, three review rounds for text |
+| Strict | paper text and edits; raw-data checks and sampling (research-data); frozen confirmatory analyses; numbers that go into a paper | research-data passes, independent recomputation, auditor, three review rounds for text |
 | Broad | analysis design, sample splits, measurement ideas | think widely, try several options, let held-out data choose; record choices; no audit of each try |
 | Light | searches, collecting sources, small tools, exploratory looks | do it once, light check that links work or the script runs; no separate reviewer |
 
@@ -65,7 +65,7 @@ Each rule records an event from the project the framework came from. The pattern
 
 | What happened | Rule it produced |
 |---|---|
-| A rule-based measure counted actions as reactions to an event, and sampled real cases showed that many were unrelated to it, which reading the cases caught before the measure went into a paper | the measurement audit in `data-gates` |
+| A rule-based measure counted actions as reactions to an event, and sampled real cases showed that many were unrelated to it, which reading the cases caught before the measure went into a paper | the measurement audit in `research-data` |
 | A sequential integrity check over many compressed files was slow, and parallel checks one file per process were fast | the parallel rule of gate 1 |
 | A fixer agent doing a global word replacement produced a sentence that read backwards | the word-level diff check after every fix |
 | Reviewers repeatedly proposed punctuation and wording the researcher had banned, and reopened decisions already made | the "standing decisions" and "hard rules" sections of the review template |

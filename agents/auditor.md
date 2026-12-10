@@ -1,6 +1,6 @@
 ---
 name: auditor
-description: Independently checks finished work (a data build or an analysis) - recomputes key numbers with separate code, checks leakage of treatment or future information, fold and test-set integrity, checks that every results folder has a manifest and that its hashes match, and marks each claim confirmed, false or unverified. Use at data-gates gate 4 and for any strict-level result before acceptance.
+description: Independently checks finished work (a data build or an analysis) - recomputes key numbers with separate code, checks leakage of treatment or future information, fold and test-set integrity, checks that every results folder has a manifest and that its hashes match, and marks each claim confirmed, false or unverified. Use at research-analysis gate 4 and for any strict-level result before acceptance.
 tools: Read, Write, Bash, Glob, Grep
 model: sonnet
 ---

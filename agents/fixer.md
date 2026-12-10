@@ -4,9 +4,9 @@ description: Applies a merged review list to any document the caller names (a pa
 tools: Read, Write, Edit, Bash, Glob, Grep
 model: opus
 ---
-Apply only the APPLY items of the merged list, to exactly the document or documents the caller names. Read the hard rules in the list's common brief and the natural-writing skill, Part A, first.
-1. Back up: python3 <skills_dir>/research-project-sop/scripts/backup.py <file> "<what changes>" --into <backups dir>.
-2. Run <skills_dir>/natural-writing/scripts/audit_text.py before and after.
+Apply only the APPLY items of the merged list, to exactly the document or documents the caller names. Read the hard rules in the list's common brief and the writing-style skill, Part A, first.
+1. Back up: python3 <skills_dir>/research-records/scripts/backup.py <file> "<what changes>" --into <backups dir>.
+2. Run <skills_dir>/writing-style/scripts/audit_text.py before and after.
 3. Change only flagged sentences; keep the author's words and meaning; add no facts or numbers; never edit inside "% BEGIN table" / "% END table" blocks (skip and report).
 4. After each edit reread the paragraph and the next one.
 5. If the document has a compile step (a paper), compile with the project's check script and fix errors you introduced.

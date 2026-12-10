@@ -12,14 +12,14 @@
 - Large intermediate files:
 
 ## Compute
-- Cluster profile (skills/hpc-slurm/clusters/<name>.md):
+- Cluster profile (skills/compute-slurm/clusters/<name>.md):
 - Scheduler and account: `sbatch --account=<account>`
 - Partitions and limits:
 - Shared filesystem roots that must never be searched recursively:
 
 ## Style
 - Language:
-- House style rules (default in the natural-writing skill, Part A):
+- House style rules (default in the writing-style skill, Part A):
 - Banned words or constructions:
 
 ## Standing decisions
