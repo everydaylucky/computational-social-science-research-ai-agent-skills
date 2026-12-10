@@ -58,7 +58,7 @@ claude mcp add zotero -s user -- ~/.local/bin/zotero-mcp-run
 
 ## 4. First sync
 
-First copy `templates/note.md`, `templates/summary_zh.md` and `templates/vocab.example.md` into the library as `notes/_TEMPLATE.md`, `notes/_TEMPLATE_zh.md` and `vocab.md`, and edit the tag list in `vocab.md` to fit your field. Then run these commands.
+First copy `templates/note.md`, `templates/summary.md` and `templates/vocab.example.md` into the library as `notes/_TEMPLATE.md`, `notes/_TEMPLATE_summary.md` and `vocab.md`, and edit the tag list in `vocab.md` to fit your field. Then run these commands.
 
 ```bash
 lit zotero-pull --no-pdf        # copy Zotero entries into the catalog
@@ -78,4 +78,4 @@ A run with nothing to do takes a few seconds of one CPU. Claude is called only w
 
 ## 6. A guide inside Zotero (optional)
 
-`templates/zotero_guide_zh.example.md` is a guide in Chinese for the person who reads in Zotero. It explains the folders, the tags, the highlight colors and how to ask `@claude`. Translate or edit it, create a folder named `000 README` in Zotero (the name sorts it to the top of the folder list), and paste the guide into a standalone note in that folder.
+`templates/zotero_guide.example.md` is a guide for the person who reads in Zotero. It explains the folders, the tags, the highlight colors and how to ask `@claude`. Edit it to fit your library, create a folder named `000 README` in Zotero (the name sorts it to the top of the folder list), and paste the guide into a standalone note in that folder.

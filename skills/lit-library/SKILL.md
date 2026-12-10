@@ -21,7 +21,7 @@ Terms used here. A DOI is the permanent identifier printed on most published pap
 | `inbox.md` | questions the researcher asked in Zotero, ticked when answered | `lit zotero-annotations`, then whoever answered |
 | `reviews/<topic>.md` | topic reviews built from notes only | section-writer agent |
 | `notes/<key>.md` | one note per paper from `notes/_TEMPLATE.md`, with a page for every number | paper-reader agent, one per paper |
-| `notes/<key>.zh.md` | a plain-language summary for the researcher, written from the note (template `notes/_TEMPLATE_zh.md`) | paper-reader agent |
+| `notes/<key>.summary.md` | a plain-language summary for the researcher, written from the note (template `notes/_TEMPLATE_summary.md`) | paper-reader agent |
 | `notes/<key>.reader.md` | the researcher's highlights, comments and notes from Zotero, with pages | `lit zotero-annotations` |
 | `text/<key>.txt` | the PDF text, extracted once, with `[[page N]]` markers | `lit text` |
 | `abstracts/<key>.txt` | abstracts from OpenAlex or Zotero | lit |
@@ -42,7 +42,7 @@ Each paper has a reading status, from least to most complete. The steps are list
 
 ## Reading a paper
 
-- One agent reads one paper, once, from `text/<key>.txt` (not the PDF), and writes `notes/<key>.md` from the template. In the same run it writes the summary `notes/<key>.zh.md` from that note, so the text is read only once. Use the `paper-reader` agent. Several readers can run at the same time, one per paper.
+- One agent reads one paper, once, from `text/<key>.txt` (not the PDF), and writes `notes/<key>.md` from the template. In the same run it writes the summary `notes/<key>.summary.md` from that note, so the text is read only once. Use the `paper-reader` agent. Several readers can run at the same time, one per paper.
 - Every number in a note carries its page. The citation line is checked against the first page. A claim the reader did not find in the text is not written.
 - A note that is later found wrong is corrected in place, with a dated line at the bottom saying what changed.
 

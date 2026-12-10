@@ -709,7 +709,7 @@ def zclient():
 def note_html(r):
     import html
     parts = []
-    for suffix, label in [(".md", "lit-library note"), (".zh.md", "中文读者版总结")]:
+    for suffix, label in [(".md", "Note"), (".summary.md", "Reader's summary")]:
         f = p("notes", r["key"] + suffix)
         if f.exists():
             parts.append(f"<h2>{label} ({r['key']})</h2><pre>{html.escape(f.read_text())}</pre>")

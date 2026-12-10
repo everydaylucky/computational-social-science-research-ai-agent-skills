@@ -26,10 +26,12 @@ fi
 $LIT zotero-pull --no-pdf | tail -1
 $LIT zotero-annotations | tail -1
 $LIT zotero-tasks | tail -1
+$LIT classify-export --limit 30 --name new | tail -1
 open_q=$(grep -c '^- \[ \]' $LIT_LIBRARY/inbox.md 2>/dev/null || true)
+untagged=$(($(wc -l < $A/new_in.tsv) - 1))
 tasks=$(($(wc -l < $LIT_LIBRARY/agent/tasks.tsv) - 1))
-echo "open questions ${open_q:-0}, tasks $tasks"
-if [ "${open_q:-0}" -gt 0 ] || [ "$tasks" -gt 0 ]; then
+echo "open questions ${open_q:-0}, tasks $tasks, untagged papers $untagged"
+if [ "${open_q:-0}" -gt 0 ] || [ "$tasks" -gt 0 ] || [ "$untagged" -gt 0 ]; then
   cd $LIT_LIBRARY
   timeout 25m claude -p "$(cat $A/prompt.md)" --model sonnet --max-turns 80 \
     --permission-mode acceptEdits \
