@@ -11,7 +11,7 @@ Before dispatching agents or jobs, plan with the research-plan skill (task graph
 
 ## Files
 
-Run `scripts/init_writing.sh <writing_dir>` once per document. It creates (never overwrites): `writing_profile.md`, `analysis_rules.md` (from the research-analysis skill, phase 0b), `outline.md` (narrative outline), `evidence_ledger.md`, `exhibits_plan.md`, `make_exhibits.py`, `figures/ tables/ drafts/ reviews/`, `STATUS.md` (state for resuming after compaction).
+Run `scripts/init_writing.sh <writing_dir>` once per document. It creates (never overwrites): `writing_profile.md`, `analysis_rules.md` (from the research-analysis skill, phase 0b), `outline.md` (narrative outline), `evidence_ledger.md`, `exhibits_plan.md`, `figures/ tables/ drafts/ reviews/`, `STATUS.md` (state for resuming after compaction). The script does not create `make_exhibits.py`. The exhibit-maker agent writes it in phase 4.
 
 The project keeps one `analysis_index.md` (research-analysis skill template), shared by all documents of the project: one row per analysis with question, script, result file, key numbers, date, status (current / superseded by ...). Agents look things up there first.
 
@@ -38,9 +38,17 @@ Phases 6 and 7 (the multi-round review, its templates, and the fixer protocol) a
 
 Analysis rules (what each comparison can show, assumption testing, outcomes/periods/groups/corrections fixed in advance, reporting everything in the rules, multiple-comparison correction, direct tests of differences, definitions read from code) are written with the research-analysis skill before any new analysis or ledger, and copied into the header of every new analysis script. `analysis_rules.md` and `analysis_index.md` are templates of the research-analysis skill; `scripts/init_writing.sh` fetches them from there if present.
 
+## Exhibit plan (phase 3)
+
+Before the exhibit plan, write the shortest chain of evidence that lets the reader see the central observation, the decisive comparison, its uncertainty, and any boundary that changes the conclusion. Results that are not on the chain go to the appendix with a pointer. Never move a result to the appendix if it changes the direction, size or scope of the main claim. Mark each exhibit's `class` in `exhibits_plan.md` (core finding, needed support, qualification, robustness, heterogeneity, provenance and process detail, second route to the same claim, boundary case). The class sets the default place, main text or appendix.
+
 ## Writing for readers, rules, and models
 
 The standing rules for numbers, agents, stop conditions, backups, and which model tier does which phase are in `references/writing-for-readers.md`. Verification agents (code, data, sources, numbers) are briefed as in `references/verification-agents.md`.
+
+## Reporting checklist (phase 8)
+
+For an observational paper, fill `reporting_checklist.md` (research-analysis skill, step 9b) against the final text, marking each item reported with its section and line, partly reported, not applicable, or missing.
 
 ## Compaction and continuity
 
@@ -60,7 +68,7 @@ If the researcher says to continue without them, take the recommended option at 
 
 | File | Read when |
 |---|---|
-| `references/narrative-outline.md` | Phase 1 (and phase 8 cold read): building or repairing the sentence-and-paragraph outline |
+| `references/narrative-outline.md` | Phase 1 (and phase 8 cold read): building or repairing the sentence-and-paragraph outline, writing the discussion, and the phase 8 claim location map |
 | `references/logic-layers.md` | Phase 2 and whenever a claim, connective, or evidence row needs a logic check |
 | `references/writing-for-readers.md` | Phases 3, 4, and throughout: exhibit and table rules, the standing numbered rules, and model choice |
 | `references/verification-agents.md` | Briefing a code, data, source, or number verifier in any phase |

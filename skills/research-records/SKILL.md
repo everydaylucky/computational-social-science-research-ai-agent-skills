@@ -34,6 +34,9 @@ What it records, the three commands, and where outputs go are in `references/cos
 ## 8. Managing several papers from one hub
 The three-layer hub structure (hub, papers/<id>, shortcuts to the real repo, Overleaf clone and data) and its rules (one id per paper, one Overleaf project per paper, large files never in $HOME) are in `references/portfolio-layout.md`. Day-to-day operations (finding a paper's files, starting a new paper, renaming, migrating old folders, checking status, preparing a release) are in `references/portfolio-operations.md`. Overleaf-specific rules are in `references/overleaf.md`.
 
+## 9. Code is never only on the cluster
+Every folder that holds a project's code, notes or paper is either a git repository pushed to a remote, or inside a folder covered by an automatic off-machine backup named in the project profile. At session start, read the backup status file named in the profile and tell the researcher if any line is older than two days or not marked as pushed. When a project folder is created outside the covered folders, add it to the backup's list of roots the same day and check the backup's coverage report. Data stay out of the backup, but the scripts that make them are in it. Fields for the backup (script, schedule, status file, coverage report, roots) are in `templates/project_profile.md`.
+
 ## Details
 | File | Read when |
 |---|---|

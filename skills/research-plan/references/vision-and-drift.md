@@ -11,7 +11,7 @@ Read it at session start (the handoff points to it first), before planning, befo
 5. **Drift log**: date, what narrowed or which number was set by hand, what was done about it.
 
 ## 2. Data inventory (projects that model or analyze data)
-`data_inventory.md` (in the day folder that created it, linked from the map): one row per family of data with what it holds, where it lives, coverage years and known gaps. Every modeling or analysis spec copies its features section from it. Update it the day a new source is built.
+`data_inventory.md` (in the day folder that created it, linked from the map): one row per family of data with what it holds, where it lives, coverage years and known gaps, and its state. The states are named (we know it exists) / documented (official documentation read) / access confirmed (we can download or query it) / tested (passed research-data gate 1). A row named but not yet tested cannot be treated as pass. Every modeling or analysis spec copies its features section from it. Update it the day a new source is built.
 
 ## 3. Three checkpoints (short written answers in the spec or STATUS.md)
 **Before dispatching** a task or writing a spec:
@@ -24,6 +24,8 @@ Read it at session start (the handoff points to it first), before planning, befo
 - Read in the code the features, windows and sample actually used; compare with the inventory and the spec.
 - Note what was not tried and whether the result holds under another specification.
 - Ask whether it changes the map (a pillar finished, a new workstream, a claim affected).
+
+**At every stage gate** (data build, pilot, full run, analysis, draft): before the next stage starts, write one line in STATUS.md naming the north-star point and the pillar this stage serves, and one line on whether its result changes either. This line is written even in autonomous runs.
 
 **Map review** every few accepted results and at the end of each session:
 - Update statuses; start the next workstream for any open pillar that has none running (compute permitting).

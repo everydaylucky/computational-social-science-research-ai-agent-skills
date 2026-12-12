@@ -3,9 +3,9 @@
 Changes after seeing results: add a DECISIONS entry (what changed, why, how many times the rules have changed). -->
 
 ## Comparisons
-| id | question | how the data were produced | what the data show directly | any further step and the assumption it needs | does our own data contradict the assumption? | used? |
-|---|---|---|---|---|---|---|
-| C1 | | | | | | yes / no (report only the direct result) |
+| id | question | how the data were produced | design type | the one identifying assumption and why it holds here | claim type (causal / associational / descriptive) | what the data show directly | any further step and the assumption it needs | does our own data contradict the assumption? | used? |
+|---|---|---|---|---|---|---|---|---|---|
+| C1 | | | | | | | | | yes / no (report only the direct result) |
 
 ## Outcomes (follow an existing standard: name it)
 - Standard followed:
@@ -17,6 +17,8 @@ Changes after seeing results: add a DECISIONS entry (what changed, why, how many
 ## Groups
 - Groups compared within each comparison:
 - Subgroups (fixed in advance), and the test of the difference between them:
+- Target population, the frame the data were drawn from, and the gap between them (who is in the target population but not in the data):
+- Generalization the sample supports (statistical, from a probability sample of the frame; otherwise limited to the units studied):
 
 ## Multiple comparisons
 - Families and correction (e.g. Benjamini-Hochberg over ...):

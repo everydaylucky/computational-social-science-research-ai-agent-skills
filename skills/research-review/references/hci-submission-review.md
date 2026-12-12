@@ -76,6 +76,10 @@ Write the draft, then check it against this list and report what you found:
 
 When the reviewer gives feedback, first state your understanding of it, what problem it reveals, and any trade-off, then revise. It is fine to revise only the affected paragraph first and merge it back after approval.
 
+## Revisions: a matrix for response letters
+
+For a revision, build a table with one row per reviewer comment. Each row gives the comment ID, what changed, where (section and line in the new version), and whether a sentence moved to the response letter only. A re-review checks each row against the new version.
+
 ## Stage 6: Final version
 
 Give the complete review in the reviewer's language. Translate to the venue language after approval. Write confidential comments to the committee separately: one or two sentences on confidence, presentation format, conflicts, or concerns such as suspected prior publication or anonymity breaches. Leave the field empty if there is nothing to report.

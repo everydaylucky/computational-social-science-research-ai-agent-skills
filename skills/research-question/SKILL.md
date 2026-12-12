@@ -15,6 +15,8 @@ Produces: `brief.md` (core tension, why now, theory lens, options and their cost
 - Do not anchor on the researcher's past projects or earlier drafts as the source of new options.
 - Ask questions rather than asserting a research gap or a cause that was not checked.
 - If the same part is criticized twice, the problem is one level higher; go back a step rather than patch it with more text.
+- When the starting point is a dataset or a method ("we have these logs"), first ask which unresolved question about the phenomenon it helps answer. If none can be named, start from intake.
+- A search that found nothing is recorded as "not found in <databases, queries, date>", never as "no study has".
 
 ## Steps, in order
 
@@ -24,7 +26,7 @@ Produces: `brief.md` (core tension, why now, theory lens, options and their cost
 4. **Why now.** What changed recently and how it changes the problem, with each claim's evidence status marked.
 5. **Perspectives, then broad search.** Write reader questions before searching; search broadly only after the tension is set.
 6. **Theory lens and comparable options.** Find a distinction that separates options; state who bears each option's cost. GATE: the researcher confirms the options.
-7. **Idea review.** A fresh idea-critic subagent checks confounds, novelty, question-plan match, mechanism status, scope, costs. GATE: the researcher decides how to respond.
+7. **Idea review.** A fresh idea-critic subagent checks confounds, novelty, question-plan match, mechanism status, scope, costs, and the twelve distinctions. GATE: the researcher decides how to respond.
 8. **Verify and hand off.** Verify every source, finalize `brief.md` and `evidence.md`, keep the bibliography in sync.
 
 Full steps, the roles table, the research-type table, search and verification rules, handoff file formats, the taste profile, subagent prompt templates, a worked example, and things to avoid are in `references/process.md`.

@@ -62,6 +62,14 @@ Only after the researcher agrees with the outline:
 - write the target text sentence by sentence from the outline, adding nothing the outline does not contain;
 - check language with the writing-style skill.
 
+## Discussion structure
+
+The discussion moves from the findings outward, in four moves. The anchor states the central advance in one judgment, with at most one number. The position says, for each cited work, whether the result confirms, extends, qualifies or conflicts with it, and no citation list only decorates. The interpretation works at three levels kept apart, namely what the design establishes, the explanation the evidence favors with the rival explanations named, and open implications that need a new test. The bound gives, for each limitation, the claim it affects, the untested condition, what it changes, what still holds, and the test that would settle it. Future work names the open question it resolves.
+
+## Claim location map (phase 8, final read)
+
+List where each main claim appears (title, abstract, introduction, result heading, caption, discussion, conclusion) and the job it does there (introduce, demonstrate, interpret or synthesize). Delete or shorten any appearance that adds no new evidence, boundary or interpretation. This map also shows whether the paper's macro points are carried from start to end.
+
 ## Output format
 
 - Save the outline as a file in the project (with a version line and the backup path of the previous version), and show the researcher the changed paragraphs and the first-sentence list.

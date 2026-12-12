@@ -40,6 +40,8 @@ The rules below (Part A) are the default house style and hold at every moment of
 - **No defensive caveats in the main text** ("may need help", "the data cannot tell", "only a test can tell"). State the finding at the strength the evidence supports. Real limitations go once, in the limitations section; process notes go in the appendix or methods.
 - **No hedge connectors** ("consistent with", "suggests that"). Put the evidence in the sentence or state the inference as a claim and give its support.
 - **Front sections report results, not checks.** Robustness and placebo checks belong in the results or the appendix.
+- **The verb may not outrun the design, the sample or the interval.** Causal verbs (increases, reduces, causes, leads to, the effect of) are used only for comparisons whose `analysis_rules.md` row says causal. Population words ("editors", "newcomers") are used only for what the sample covers, otherwise "the newcomers in our sample". An interval that includes zero is never written as "no effect" (it stays in the table, with no caveat added for it).
+- **Before writing "shows", "establishes", "cannot", "must" or a causal verb, name the design feature that licenses it** (randomized assignment, a defended assumption, a logical exclusion). The claim type in `analysis_rules.md` sets the ceiling for the verb, and naming the design feature is the sentence-level check that a strong or causal sentence must also pass. If none can be named, write the claim one level lower by changing its scope, not by adding "may". Do not stack qualifiers. "May not" means possibly not, "cannot" means impossible, and "need not" (not "must not") means not required.
 
 ## How to use the layer lists
 

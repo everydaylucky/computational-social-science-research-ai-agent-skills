@@ -21,6 +21,14 @@ One checklist per common design. Each item is a check to run on the project's ow
 - Other events at the same time that affect only one group.
 - Cluster standard errors at the level at which treatment is assigned. With few clusters, use a method suited to few clusters.
 
+## Interrupted time series
+- Model the trend before the change over many periods, check the residuals for autocorrelation, and name every other event at the same date.
+- Report the change in level and the change in slope separately, with a placebo date before the real one.
+
+## Fixed effects and panel comparisons
+- Fixed effects remove confounders that do not change over time. Name the confounders that do change over time and could move with treatment timing, and check each one where data allow.
+- Do not add controls measured after treatment.
+
 ## Instrumental variables
 - First-stage strength. Report the first-stage estimate and its F statistic. A weak first stage biases the estimate toward the ordinary regression and makes the usual intervals wrong. Use weak-instrument-robust inference when the first stage is weak.
 - Exclusion. List every path from the instrument to the outcome other than through the treatment, and check each one with the data where possible (for example, the instrument against outcomes the treatment cannot affect).
@@ -37,15 +45,22 @@ One checklist per common design. Each item is a check to run on the project's ow
 - The estimate applies to units near the cutoff only.
 - Discrete running variables and heaping at round values need separate checks.
 
+## Synthetic control
+- Report the fit before treatment (RMSPE, root mean squared prediction error) and the donor weights.
+- Inference comes from placebo runs on each donor unit. Report where the treated unit falls in that distribution, and drop each donor in turn (leave-one-out).
+
 ## Matching and weighting
 - State every confounder, why it is a confounder, and that it is measured before treatment. No variable measured after treatment enters the matching.
 - Overlap. Plot the propensity score by group, report how many units are dropped or trimmed, and describe them.
 - Balance after matching or weighting, as standardized mean differences for every covariate, not only p values.
 - Extreme weights. Report the largest weights and the effective sample size.
-- Sensitivity to an unmeasured confounder. Report how strong it would have to be to remove the result.
+- Draw the assumed causal graph (DAG) for the comparison. Do not adjust for a variable that the treatment or the outcome causes, such as a collider or a mediator. A collider is a variable caused by both the treatment and the outcome. A mediator is caused by the treatment and in turn affects the outcome. Adjusting for either biases the estimate. List each adjusted variable with its arrow.
+- Sensitivity to an unmeasured confounder. Report how strong it would have to be to remove the result, using an E-value or a similar bound (how strongly an unmeasured confounder would have to be related to both treatment and outcome to remove the estimate).
 - The result rests on no unmeasured confounding. Name the result accordingly in the rules (a comparison that needs a named assumption).
 
 ## Prediction and learned measures
+- Before training, write the promotion rule. It names the primary metric, the baseline it must beat (a published model if one exists, then a simple one), the groups whose metric may not fall, and the threshold below which the model is not used. Write it before the first validation result is seen.
+- Start from a published open-source model when one fits the task (see research-data, choosing a measure). A model built for the project must beat it on held-out data from the project.
 - Split before anything else. The test set is touched once, for the final number. Model choice, features and thresholds are chosen on training or validation data only.
 - Split by the unit that matters (user, page, time). Use time-based splits when the model will be applied to later data. Related records stay in the same fold.
 - Leakage. Every feature uses only information available at the time the prediction claims to describe. Treatment and outcome information never enter features or selection. Preprocessing (scaling, imputation, vocabulary) is fit on training data only.

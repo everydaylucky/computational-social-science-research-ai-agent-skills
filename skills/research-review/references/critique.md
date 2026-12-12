@@ -63,6 +63,7 @@ Reply in the researcher's language, briefly:
 3. Two or three options for fixing at that layer, with one recommendation and the reason.
 4. Facts to confirm with the researcher, marked as [TO CONFIRM], instead of guessed.
 5. Sentences you added in earlier rounds that should be deleted, listed separately and named as yours.
+6. For each problem, give the location, what the text says (quoted), what it does to the claim, how sure the reviewer is, and one feasible fix. Keep "not reported" apart from "not done".
 
 ## Step 6. Apply the confirmed fix
 

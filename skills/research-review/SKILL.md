@@ -23,6 +23,7 @@ Produces: a layer-by-layer diagnosis of a draft with confirmed fixes applied onl
 | A passage's logic needs rebuilding, or has been criticized twice for logic, including a passage not yet written | Rebuild from propositions in independent branches, compare, fix the concepts, map back without rewriting | `references/rebuilding-the-logic.md` |
 | Reviewing a CHI/CSCW/UIST/TEI/IUI/DIS submission | Staged review: full summary, locate the paper and the reviewer's intuition, rating and directions, outline, draft and self-critique, revise, final version | `references/hci-submission-review.md` |
 | A full research document is going through review rounds (research-writing phases 6 and 7) | Three layered rounds (structure and logic; sentences and words; readers and consistency), merge, fix, stop rule | `references/multi-round-review.md`, `templates/review/` |
+| Before submission, stress-testing the paper's headline claims | Three agents (counter-evidence, citation support, inference) check the title, abstract and conclusion claims against their evidence; each claim that fails is rewritten at the strength the evidence supports | `references/claim-stress-test.md` |
 
 ## Process, in order (for a single draft or passage)
 
@@ -42,6 +43,7 @@ For the multi-round review of a whole document, follow `references/multi-round-r
 | `references/rebuilding-the-logic.md` | A passage's logic needs rebuilding from scratch, including unwritten passages |
 | `references/hci-submission-review.md` | Reviewing a CHI/CSCW/UIST/TEI/IUI/DIS submission |
 | `references/multi-round-review.md` | Running the three review rounds on a full research document, merging reports, and briefing the fixer |
+| `references/claim-stress-test.md` | Stress-testing the title, abstract and conclusion claims before submission |
 | `templates/review/common.md` | The shared reviewer brief every round-1/2/3 prompt starts from |
 | `templates/review/reviewer_prompts.md` | The per-round reviewer prompts |
 | `templates/review/merge_and_fixer.md` | Merge rules and the fixer prompt |

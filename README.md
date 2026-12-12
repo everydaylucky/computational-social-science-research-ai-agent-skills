@@ -22,7 +22,7 @@ If a check fails, the work stops until the cause is fixed.
 
 ## How a project runs
 
-A project moves through four stages. The tree shows the steps in order and the four checks. The name in brackets is the skill used at that stage.
+A project moves through four stages. The tree shows the steps in order and the four checks. The skill files call these four checks gates, and their result files carry the same name (`checks/gate1.tsv` to `checks/gate4.tsv`). The name in brackets is the skill used at that stage, and the table under [The skills](#the-skills) explains each name.
 
 ```text
 Research project
@@ -33,6 +33,7 @@ Research project
 |-- 2. Data                          (research-data)
 |       Download the raw data
 |       [Check 1] Is the raw data complete and correct?
+|       Choose measures: published models first, a source for every keyword
 |       Build the analysis tables on a 1% sample
 |       [Check 2] Do the sample tables match the original records?
 |       Build the full tables
@@ -47,6 +48,7 @@ Research project
 `-- 4. Paper                         (research-writing, research-review, writing-style)
         Outline, figures and tables, draft
         Three rounds of review
+        Stress test of the headline claims, release checklist
 ```
 
 In stage 3, the designs are compared on a part of the data kept aside for this purpose, and a rule written down beforehand picks one. The choice therefore follows the rule and not the result you hope to see.
@@ -81,11 +83,11 @@ The table lists all ten skills and when each one is used. They come written. You
 
 | Skill | When it is used |
 |---|---|
-| `research-plan` | At the start of any task with more than one step. It splits the work, decides what runs on a cluster and which agents to start, and sets how strictly each result is checked. It also keeps a one-page research map (the researcher's vision, pillars and workstreams, drift log) and a data inventory, with checkpoints that stop work from narrowing onto one question or one hand-picked window. |
-| `research-records` | Throughout. It keeps dated notes, a log of decisions, backups before edits, and a record of which script and data made each result file. |
+| `research-plan` | At the start of any task with more than one step. It splits the work, decides what runs on a cluster and which agents to start, and sets how strictly each result is checked. It also keeps a one-page research map with the researcher's vision, the pillars and workstreams, and a drift log (each defined with an example in docs/workflow.md, step 1), and a data inventory, with checkpoints that stop work from narrowing onto one question or one hand-picked window. |
+| `research-records` | Throughout. It keeps dated notes, a log of decisions, backups before edits, and a record of which script and data made each result file. It also makes sure no code exists only on the cluster. Every project folder is in a pushed git repository or an automatic off-machine backup. |
 | `research-question` | When a question or study design is still being shaped, or when a text needs new angles or wording. |
-| `research-data` | When raw data arrive and before any table is used. It runs checks 1 to 3. |
-| `research-analysis` | Before an analysis is run or cited. It asks what each comparison can show, fixes the plan in advance and runs check 4. |
+| `research-data` | When raw data arrive and before any table is used. It runs checks 1 to 3 and chooses measures. It takes a published, validated model first, and gives a source link for every keyword in a rule made for the project. |
+| `research-analysis` | Before an analysis is run or cited. It asks what each comparison can show, records the design and the claim it allows, fixes the plan in advance, runs check 4, and fills a reporting checklist for observational studies. |
 | `research-writing` | When results go into a paper or report. Every number in the text must come from a result file. |
 | `research-review` | When a draft is ready. Several agents review it in rounds, and each round looks at one thing, such as the logic or the wording. |
 | `writing-style` | For the wording of any text. It gives rules for plain, direct sentences and a check an agent can run. |

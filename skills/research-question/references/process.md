@@ -58,6 +58,7 @@ GATE: confirm the goal and the reader.
 4. Mechanism status. Is each proposed mechanism a finding, an author's interpretation, or our hypothesis?
 5. Scope. Is the study realistic for the time and resources available?
 6. Costs. Are the costs of each option stated, and for whom?
+7. Twelve distinctions. Check the idea against each pair in this list. Interest ≠ topic; topic ≠ research problem; research problem ≠ research question; research gap ≠ few studies (what knowledge does the shortage cost?); novelty ≠ nobody studied it; interesting ≠ important; important ≠ answerable; available source ≠ valid evidence; correlation ≠ mechanism; advanced method ≠ strong contribution; feasible study ≠ worthwhile project; AI judgment ≠ researcher judgment.
 GATE: the researcher decides how to respond to each point.
 
 **Step 8. Verify and hand off.** Verify every source used (status table below). Finalize brief.md and evidence.md, keep the bibliography in sync, and check that cited keys, ledger keys, and bibliography keys match exactly.
@@ -125,7 +126,7 @@ Then learn the researcher's own taste:
 
 ## Subagent prompt templates
 
-**Idea critic.** "You are reviewing a research idea as a skeptical [field] reviewer. You have not seen how it was developed. Files: brief.md and evidence.md. Apply these checks: [paste checks 1 to 6]. Respect the taste profile in brief.md. For each problem return: check number; location in the brief; the problem in one sentence; why a reviewer would object; one possible fix. Do not rewrite the idea. Do not add claims without a source."
+**Idea critic.** "You are reviewing a research idea as a skeptical [field] reviewer. You have not seen how it was developed. Files: brief.md and evidence.md. Apply these checks: [paste checks 1 to 7]. Respect the taste profile in brief.md. For each problem return: check number; location in the brief; the problem in one sentence; why a reviewer would object; one possible fix. Do not rewrite the idea. Do not add claims without a source."
 
 **Verifier.** "For each entry in evidence.md, open the source and mark it supported, partly supported, not supported, or could not open. Quote at most one short phrase per source. Note any hedge that our wording drops. Do not judge the argument."
 

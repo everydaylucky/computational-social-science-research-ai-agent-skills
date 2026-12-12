@@ -10,10 +10,11 @@ Every document is also read by someone with a little statistics and no backgroun
 - Give an intuitive reading for a key number (for example "out of 1,000 people"), and explain significance in plain words when it matters (what p and q mean; that precision differs between measures; that not significant is not the same as no effect).
 - Structure: a short summary with the answers only; a subsection title over every part; details reached by clickable cross-references to the subsection (never "Section N", never "see the appendix" without a link); key answers in bold.
 - Tables separate rows clearly: booktabs rules between groups and a thin light grey rule between rows whose cells wrap; long text columns ragged-right. For LaTeX documents meant for Overleaf, tables are written into the main file between `% BEGIN table <id>` and `% END table <id>` comments, so only the main file and the figures folder need uploading; the exhibit script remains the source.
+- Every table states, in its title or notes, the population, the period and where its clock starts, the analysis set and the unit; keeps missing apart from zero; gives numerator and denominator wherever a percentage appears, so it can be recomputed; names the uncertainty shown (95% interval, standard error) in words, never by stars alone; and prints one metric at one precision everywhere in the document. Figures with several panels use one axis range across panels unless the caption says why not. Bars start at zero, and every figure reads in greyscale.
 
 ## Rules
 
-1. Numbers in the text come only from the ledger. Ledger numbers come only from result files listed in the analysis index. Missing means [MISSING], never a guess.
+1. Numbers in the text come only from the ledger. Ledger numbers come only from result files listed in the analysis index. Missing means [MISSING], never a guess. The exhibit script also writes `numbers.tex`, one LaTeX macro per row of `numbers.md`, and prose uses the macros. LaTeX macro names cannot contain digits, so each name is `Num` followed by the ledger ID with every digit spelled out. For example, N01 becomes `\NumNZeroOne` (`\newcommand{\NumNZeroOne}{4.2}`), and N12 becomes `\NumNOneTwo`. A number typed by hand into the text fails the final consistency check.
 2. A number shown alone does not support a claim. Every ledger row names the two groups compared; prefer an exhibit with the comparison over a sentence with one percentage.
 3. Mark each row with what it can show (randomized comparison, comparison that needs a named assumption, or descriptive). Descriptive rows never get causal verbs. Rows whose assumption the data contradict are not used.
 4. Agents get only what they need: the profile, the analysis rules, their section of the outline, their ledger rows, the exhibit ids. This keeps them accurate and cheap.
@@ -23,6 +24,7 @@ Every document is also read by someone with a little statistics and no backgroun
 8. If new results change the story, go back to the outline: write the new logic chain, confirm it with the researcher, and only then rewrite text. Do not patch the old story.
 9. One definition and one name per concept across the whole document. When a new definition replaces an old one, the old numbers stay in the notes and leave the text; mark their ledger rows superseded.
 10. Back up before editing any file the researcher has seen (research-records naming), and add a line to the project JOURNAL. Record every decision and every reversal in DECISIONS.
+11. Every sentence added in a revision triggers a deletion check on its paragraph. Name the job of the new sentence, find any sentence that already does it, replace or merge before appending, and reread the paragraph. For sentences added because of a reviewer, ask whether the sentence tells the reader what was found or mainly tells a reviewer why an objection fails. The second kind goes to the appendix or the response letter.
 
 ## Models
 

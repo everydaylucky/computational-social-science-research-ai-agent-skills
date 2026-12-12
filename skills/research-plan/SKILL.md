@@ -35,8 +35,10 @@ Every plan states this boundary explicitly and the main session records which si
 | | A new analysis direction outside the spec |
 | | The same check failing twice |
 
+In autonomous runs, after four stages accepted in a row without the researcher, write a full summary checkpoint in STATUS.md (decisions made alone, numbers that changed, pillars touched) before the next stage, so the researcher can review in one place. This does not pause the work. It only writes the record.
+
 ## 5. Stage gate
-Every stage (data build, pilot, full run, analysis, draft) ends with a `checks/*.tsv` file (check, value, expected, pass). The next stage does not start, and no agent is dispatched into it, until that file shows every row passing.
+Every stage (data build, pilot, full run, analysis, draft) ends with a `checks/*.tsv` file (check, value, expected, pass). The next stage does not start, and no agent is dispatched into it, until that file shows every row passing. The scheduler chain itself enforces the gate. The job that reads a `checks/*.tsv` exits non-zero when any row fails, and later jobs depend on it with `afterok`. A gate that only prints a warning is not a gate.
 
 ## 6. Accepting finished work
 Three layers: the executor's own self-check against the spec and its checks files; for strict-rigor work, an independent agent that recomputes key numbers or reads sampled cases; then the main session reading the summary and the checks table, spot-checking a number or two, and accepting, sending back, or escalating under the decision boundary above. Full detail in `references/acceptance.md`.

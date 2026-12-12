@@ -13,6 +13,7 @@ Write it before confirmatory results are seen and freeze it. It contains these f
 - What data were already looked at (none, partly, fully).
 - Sample and exclusions.
 - Definitions with the code that makes them.
+- Measures and models. For each, give the published source with link and version, or, for a rule made for this project, the source link of each keyword or pattern and the audit that validated it.
 - Windows.
 - Primary outcome.
 - Secondary family and correction.

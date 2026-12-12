@@ -25,5 +25,8 @@ Literature for a paper or project goes into a `refs/` folder at its root, one fi
 
 At the end of each day, append one line per task folder worked on that day to `Date/YYYY-MM/INDEX.md`: date, topic, status, link to that task folder's `STATUS.md`.
 
+## Editing a skill
+Skills are edited in the source repository and installed with `install.sh`. A backup left in an installed skill folder is moved out after the edit. Before any skill edit, diff the installed copy against the repository.
+
 ## Conversations and memory
 Keep one conversation per workstream. A conversation on a workstream starts by reading that workstream's `STATUS.md`, not by re-deriving context from memory or from scrolling back. Memory holds only preferences and feedback that apply across projects; project facts (paths, decisions, numbers) live in files, not in memory. A memory entry points to the skill section that states the rule, instead of restating the rule itself.

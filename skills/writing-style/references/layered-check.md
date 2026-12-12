@@ -103,7 +103,7 @@ Done when. every key term has one name and a first-use definition, and no patter
 
 ## Layer 6. Final scan
 
-1. Run `python3 <skills_dir>/writing-style/scripts/audit_text.py <file>` (add `--tex` for LaTeX if the suffix is not .tex). It lists sentences with connectives, hedges, more than 35 words, no verb, colons in prose, or dashes, and words used only once (candidates for undefined terms or synonym switches). It only flags; judge each against the layers above.
+1. Run `python3 <skills_dir>/writing-style/scripts/audit_text.py <file>` (add `--tex` for LaTeX if the suffix is not .tex). It lists sentences with connectives, hedges, more than 35 words, no verb, colons in prose, or dashes, causal verbs, generalization words, and "no effect"/"not significant" wording, and words used only once (candidates for undefined terms or synonym switches). It also counts self-reference variants ("this study" / "this paper" / ...) and statistics printed more than once. It only flags; judge each against the layers above. Read the contexts of the minority forms before changing anything. Equal counts may name different quantities.
 2. Check all of Part A once more (A1 hard rules, A2 fidelity to the researcher's draft, A3 no vague or defensive wording), because fixes made in Layers 2 to 5 can introduce new violations.
 3. List every [TO ADD: ...] placeholder that is still open. Do not delete it and do not fill it by guessing; report it to the researcher.
 4. Read the whole text once as the Layer 1 reader, start to end, without stopping to edit. Note any place where you had to reread. Each such place goes back to the layer where its problem lies.

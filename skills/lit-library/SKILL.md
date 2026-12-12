@@ -28,6 +28,7 @@ Terms used here. A DOI is the permanent identifier printed on most published pap
 | `pdf/<key>.pdf` | a working copy, legal sources only | lit |
 | `searches/` | every search run and its cached results | `lit search` |
 | `vocab.md` | the allowed `topic/` and `method/` tags | the researcher |
+| `measures.md` | one row per keyword list, lexicon, codebook or published model used as a measure in any project, with the paper or page that justifies it, its key, and the projects that use it | whoever adds the measure |
 | `agent/` | the background watcher (see below), its tasks and logs | lit and the watcher |
 
 Each paper has a reading status, from least to most complete. The steps are listed (metadata only), abstract, pdf, text, noted, and verified (citation checked against the first page, recorded with `lit tag <key> --verified`).
@@ -74,7 +75,8 @@ A Slurm job checks Zotero every few minutes and starts Claude only when there is
 ## Citations going into a paper
 
 - A paper is cited only when its note exists and the claim it supports is in the note with a page.
-- Run `lit verify <refs.bib>` before submission. It checks each entry against Crossref for title, year and DOI. `doi_points_elsewhere` means the DOI belongs to another work. `year_differs` is often the online-first year and needs a look. `not_found` is normal for web pages, software and arXiv preprints.
+- Before submission, for each citation that carries a claim, check that the note's quoted passage supports the claim at the same population, measure, direction and strength. A registered DOI is not evidence of support.
+- Run `lit verify <refs.bib>` before submission. It checks each entry against Crossref for title, year and DOI. `doi_points_elsewhere` means the DOI belongs to another work. `year_differs` is often the online-first year and needs a look. `not_found` is normal for web pages, software and arXiv preprints. `lit verify` does not check for retractions or corrections. Look up each cited work by hand on Crossref (its "updated-by" or "update-to" record) or on the publisher's page, and check that a preprint has not since been published, so the published version is cited instead. Label reviews and preprints as such in the note.
 - `lit import-bib <refs.bib> --project <id>` fills metadata for library papers that a project already cites.
 
 ## Rules that keep reading cheap
