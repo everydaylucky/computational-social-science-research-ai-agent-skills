@@ -19,7 +19,7 @@ from pathlib import Path
 
 import yaml
 
-DEFAULT_HUB = Path(os.environ.get("PAPER_HUB", Path.home() / "research_hub"))
+DEFAULT_HUB = Path(os.environ.get("PAPER_HUB", Path.home() / "2026_summer" / "wikipedia_research"))
 REQUIRED = ["title", "venue", "status", "repo", "overleaf"]
 
 

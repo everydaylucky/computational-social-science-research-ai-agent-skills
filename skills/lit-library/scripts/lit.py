@@ -716,6 +716,19 @@ def note_html(r):
     return "".join(parts)
 
 
+def project_collections():
+    """Project id -> Zotero collection key, from $LIT_LIBRARY/zotero_collections.tsv (project<TAB>key).
+    Papers of a listed project go to that folder instead of a new top-level "lit: <project>" folder."""
+    f = LIB / "zotero_collections.tsv"
+    out = {}
+    if f.exists():
+        for line in f.read_text().splitlines():
+            if line.strip() and not line.startswith("#"):
+                proj, key = line.split("\t")[:2]
+                out[proj.strip()] = key.strip()
+    return out
+
+
 def cmd_zotero_push(a):
     """Send library papers to Zotero: one item per paper (or link to an existing item with the same DOI),
     tags for topics, a collection per project, the notes as a child note (updated when they change), optionally the PDF."""
@@ -756,7 +769,12 @@ def cmd_zotero_push(a):
         if a.dry_run:
             continue
         for proj in [x for x in (r.get("projects") or "").split(",") if x]:
-            name = f"lit: {proj}"
+            mapped = project_collections().get(proj)
+            if mapped:  # the researcher's own folder, e.g. 01 Projects/<paper>/not cited yet
+                name = proj
+                colkeys.setdefault(name, {"key": mapped})
+            else:
+                name = f"lit: {proj}"
             if name not in colkeys:
                 found = [c for c in zot.everything(zot.collections()) if c["data"]["name"] == name]
                 if not found:
@@ -765,7 +783,7 @@ def cmd_zotero_push(a):
                 colkeys[name] = found[0]
             item = zot.item(r["zotero"])
             if colkeys[name]["key"] not in item["data"].get("collections", []):
-                zot.addto_collection(colkeys[name], item)
+                zot.addto_collection(colkeys[name]["key"], item)
         body = note_html(r)
         if body:
             h = hashlib.sha1(body.encode()).hexdigest()
@@ -961,6 +979,10 @@ SECTION_SLUGS = [("intro", r"intro"), ("related-work", r"related|prior work|lite
                  ("discussion", r"discuss|implication|limitation|future"), ("conclusion", r"conclu")]
 
 
+SECTION_LABELS = {"intro": "Introduction", "related-work": "Related Work", "methods": "Methods", "results": "Results",
+                  "discussion": "Discussion", "conclusion": "Conclusion", "appendix": "Appendix"}
+
+
 def section_slug(title):
     t = title.lower()
     for slug, rx in SECTION_SLUGS:
@@ -978,11 +1000,14 @@ def cmd_cite_sections(a):
     uses = {}
     in_app = False
     sec = "intro"
+    order = {"intro": "Introduction"}  # section slug -> folder label, in order of first appearance
     for m in re.finditer(r"\\(appendix)\b|\\section\*?\{([^}]*)\}|\\cite[a-zA-Z]*\*?(?:\[[^\]]*\])*\{([^}]*)\}", tex):
         if m.group(1):
             in_app = True
+            order.setdefault("appendix", "Appendix")
         elif m.group(2) is not None:
             sec = "appendix" if in_app else section_slug(m.group(2))
+            order.setdefault(sec, SECTION_LABELS.get(sec, m.group(2).strip()))
         else:
             for k in m.group(3).split(","):
                 uses.setdefault(k.strip(), set()).add(sec)
@@ -991,6 +1016,7 @@ def cmd_cite_sections(a):
     by_doi = {(i["data"].get("DOI") or "").lower(): i for i in items if i["data"].get("DOI")}
     by_t = {norm(i["data"].get("title"))[:60]: i for i in items}
     tagged = missing = 0
+    found = {}
     for k, secs in sorted(uses.items()):
         f = bib.get(k, {})
         it = by_doi.get((f.get("doi") or "").lower()) or by_t.get(norm(f.get("title", ""))[:60])
@@ -1000,6 +1026,9 @@ def cmd_cite_sections(a):
                 print(f"not in Zotero: {k}  {f.get('title', '')[:70]}")
             continue
         want = {f"cited/{a.project}"} | {f"cited/{a.project}/{x}" for x in secs}
+        found[it["key"]] = secs
+        if a.dry_run:
+            continue
         it = zot.item(it["key"])
         old = [t["tag"] for t in it["data"]["tags"]]
         keep = [t for t in old if not t.startswith(f"cited/{a.project}/")]
@@ -1011,6 +1040,47 @@ def cmd_cite_sections(a):
                            json={"tags": [{"tag": t} for t in new]}, timeout=30)
             tagged += 1
     print(f"{a.project}: {len(uses)} cited keys, {tagged} Zotero items tagged, {missing} cited works not in Zotero (use -v to list)")
+    # items that carry cited/<project> tags but are no longer cited lose them
+    hdr = lambda v: {"Zotero-API-Key": os.environ["ZOTERO_API_KEY"], "Zotero-API-Version": "3", "If-Unmodified-Since-Version": str(v)}
+    url = lambda k: f"https://api.zotero.org/users/{os.environ['ZOTERO_LIBRARY_ID']}/items/{k}"
+    stale = [i for i in items if i["key"] not in found and any(t["tag"].startswith(f"cited/{a.project}") for t in i["data"]["tags"])]
+    for i in stale:
+        print(f"no longer cited: {i['data'].get('title', '')[:70]}")
+        if not a.dry_run:
+            tags = [t for t in i["data"]["tags"] if not t["tag"].startswith(f"cited/{a.project}")]
+            requests.patch(url(i["key"]), headers=hdr(i["version"]), json={"tags": tags}, timeout=30)
+    if not a.folders:
+        return
+    # folders: <root>/cited holds every cited item, <root>/cited/<n Section> the items cited in that section
+    cols = zot.everything(zot.collections())
+    kids = lambda p: {c["data"]["name"]: c["key"] for c in cols if c["data"]["parentCollection"] == p}
+    def ensure(name, parent):
+        k = kids(parent).get(name)
+        if k:
+            return k
+        if a.dry_run:
+            print(f"would create folder {name}")
+            return f"NEW:{name}"
+        r = zot.create_collections([{"name": name, "parentCollection": parent}])
+        k = r["successful"]["0"]["key"]
+        cols.append({"key": k, "data": {"name": name, "parentCollection": parent}})
+        return k
+    cited = ensure("cited", a.folders)
+    secs_used = [s for s in order if any(s in v for v in found.values())]
+    sec_key = {s: ensure(f"{n + 1} {order[s]}", cited) for n, s in enumerate(secs_used)}
+    managed = {cited} | set(sec_key.values()) | {c["key"] for c in cols if c["data"]["parentCollection"] == cited}
+    moved = 0
+    for i in items:
+        want = ({cited} | {sec_key[s] for s in found[i["key"]]}) if i["key"] in found else set()
+        cur = set(i["data"]["collections"])
+        new = (cur - managed) | want
+        if new != cur:
+            moved += 1
+            if not a.dry_run:
+                it = zot.item(i["key"])
+                cur2 = set(it["data"]["collections"])
+                requests.patch(url(i["key"]), headers=hdr(it["version"]), json={"collections": sorted((cur2 - managed) | want)}, timeout=30)
+    print(f"folders: {len(sec_key)} section folders under cited/, {moved} items {'would change' if a.dry_run else 'changed'}")
 
 
 def cmd_classify_export(a):
@@ -1130,6 +1200,7 @@ def main():
     s = sp.add_parser("zotero-tasks"); s.set_defaults(f=cmd_zotero_tasks)
     s = sp.add_parser("zotero-untag"); s.add_argument("key"); s.add_argument("tag"); s.add_argument("--add"); s.set_defaults(f=cmd_zotero_untag)
     s = sp.add_parser("cite-sections"); s.add_argument("tex"); s.add_argument("bib"); s.add_argument("--project", required=True)
+    s.add_argument("--folders", help="Zotero key of the paper's project folder; keeps <folder>/cited/<n Section> in step with the tex"); s.add_argument("--dry-run", action="store_true")
     s.add_argument("-v", "--verbose", action="store_true"); s.set_defaults(f=cmd_cite_sections)
     s = sp.add_parser("classify-export"); s.add_argument("--limit", type=int, default=0)
     s.add_argument("--name", default="classify", help="file prefix in agent/ (default classify)"); s.set_defaults(f=cmd_classify_export)
