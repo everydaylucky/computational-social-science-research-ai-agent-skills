@@ -29,6 +29,9 @@ Each gate writes `checks/gate<N>.tsv` (check, value, expected, pass) and a line 
 - Only after gate 2 passes. Parallel scheduled jobs with dependency chains.
 - Distributions and counts by period; compare with the previous version on the overlap and report agreement rates; investigate any break.
 
+## Between gates 3 and 4: exploration
+Describing the data, finding breaks and unusual episodes, and building descriptive figures follow the `research-explore` skill. Patterns found there are questions, tested later on data not used to find them.
+
 ## Gate 4. Analysis
 - A light spec frozen before results are seen, see the research-analysis skill (light spec section). Changes after freezing are recorded with the reason and how many changes there have been.
 - Independent recomputation of the primary estimate by an auditor agent with separate code.
