@@ -14,7 +14,7 @@ To check any claim, follow one path down: paper number N (in numbers.md) to the 
 Directory conventions (workspace, Date/, the project repository) are in `references/project-layout.md`. The four stages a project grows through, and the signal to move to the next one, are in `references/stages.md`.
 
 ## 2. Daily workflow
-Start, work and wrap-up steps are in `references/daily-workflow.md`; run `scripts/new_day.sh [workspace]` at the start of a day.
+At the start of a session read the project's `research_map.md` (research-plan step 0) before its handoff and JOURNAL; at wrap-up update the map's statuses and drift log. Start, work and wrap-up steps are in `references/daily-workflow.md`; run `scripts/new_day.sh [workspace]` at the start of a day.
 
 ## 3. Promoting an exploratory analysis into the pipeline
 Steps and the rule against changing definitions after seeing results are in `references/promotion.md`; create the stage-1 skeleton with `scripts/new_project.sh <repo path>`.

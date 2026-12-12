@@ -81,7 +81,7 @@ The table lists all ten skills and when each one is used. They come written. You
 
 | Skill | When it is used |
 |---|---|
-| `research-plan` | At the start of any task with more than one step. It splits the work, decides what runs on a cluster and which agents to start, and sets how strictly each result is checked. |
+| `research-plan` | At the start of any task with more than one step. It splits the work, decides what runs on a cluster and which agents to start, and sets how strictly each result is checked. It also keeps a one-page research map (the researcher's vision, pillars and workstreams, drift log) and a data inventory, with checkpoints that stop work from narrowing onto one question or one hand-picked window. |
 | `research-records` | Throughout. It keeps dated notes, a log of decisions, backups before edits, and a record of which script and data made each result file. |
 | `research-question` | When a question or study design is still being shaped, or when a text needs new angles or wording. |
 | `research-data` | When raw data arrive and before any table is used. It runs checks 1 to 3. |

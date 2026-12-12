@@ -1,11 +1,14 @@
 ---
 name: research-plan
-description: How the main session plans a research task, decides what runs inline, on a scheduler, or in subagents (which agent, which model, in parallel or not), where the line sits between what it decides alone and what needs the researcher, and how finished work is checked and accepted. Use at the start of any task with more than one step, before dispatching any subagent or heavy job, and when the researcher asks how to split work. Works with research-data (data checks), research-writing (writing), research-records (records).
+description: How the main session plans a research task, decides what runs inline, on a scheduler, or in subagents (which agent, which model, in parallel or not), where the line sits between what it decides alone and what needs the researcher, and how finished work is checked and accepted. Use at the start of any task with more than one step, before dispatching any subagent or heavy job, and when the researcher asks how to split work. Keeps the project's research map, data inventory and drift checkpoints so work does not narrow onto one point. Works with research-data (data checks), research-writing (writing), research-records (records).
 ---
 
 # Research plan
 
 The main session (a strong reasoning model) plans, decides and accepts. Subagents do one bounded task each. A batch scheduler (e.g. Slurm) does computation.
+
+## 0. Research map, data inventory, drift checkpoints
+Every project keeps `research_map.md` at its root (north star in the researcher's words, principles, pillars and workstreams with status, decisions waiting, drift log) and, if it models data, a data inventory. Read the map at session start and before planning. Three checkpoints, answered in writing in the spec or STATUS.md: before dispatching (which map row; which inventory rows are used or left out; every window, threshold, horizon or k is data-defined or swept, never one hand-picked value except a labeled pilot; at least two angles on any outcome); when accepting (read in the code which features, windows and sample were used); and a map review every few results and at the end of each session (update statuses, start a workstream for any idle pillar, log drift, tell the researcher in one line which pillar lags). Details, templates and the signs of drift are in `references/vision-and-drift.md`.
 
 ## 1. Before dispatching: the task graph
 Write the task graph into `STATUS.md` in the task folder: subtasks, inputs, outputs, dependencies, and for each subtask its type, executor, model, rigor level, and the check that accepts it. Mark which subtasks are independent; those start together.
@@ -47,6 +50,7 @@ After strict checks pass: register the result in the project's analysis_index.md
 ## Details
 | File | Read when |
 |---|---|
+| `references/vision-and-drift.md` | starting a session, planning, dispatching, accepting a result, or noticing work narrowing onto one point |
 | `references/task-types.md` | choosing an executor, model, or parallelism for a subtask |
 | `references/rigor-levels.md` | deciding how much checking a subtask needs |
 | `references/briefing.md` | writing a subagent prompt that names a skill's scripts or the project profile |
