@@ -6,11 +6,11 @@
 - Researcher wakes: <HH:MM>
 - Heartbeat: every <45 to 60> minutes, cron id <id>
 
-## North star
-<copied from research_map.md, the researcher's own words>
+## Project goal
+<copied from the Project goal section of research_map.md, the researcher's own words and date>
 
 ## Work queue
-| Pillar | Workstream | Map row | Data used / left out | Next step | Done when | Executor |
+| Research area | Workstream | Map row | Data used / left out | Next step | Done when | Executor |
 |---|---|---|---|---|---|---|
 
 ## Decision boundary tonight
@@ -22,7 +22,7 @@
   - fixing leakage or bugs found by an audit.
 - Parked for the morning report:
   - anything that changes a claim;
-  - spec changes after results were seen;
+  - changes to `analysis_rules.md` after results were seen;
   - new analysis directions outside the map;
   - publishing;
   - moving or deleting real files;

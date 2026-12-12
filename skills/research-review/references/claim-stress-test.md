@@ -8,7 +8,7 @@ Before submission, and again before a camera-ready or major revision is sent out
 
 ## Steps
 
-1. Take the claims in the title, abstract and conclusion, verbatim, with their evidence (the ledger row, the table, the figure).
+1. Take the claims in the title, abstract and conclusion, verbatim, with their evidence (the evidence ledger row in `evidence_ledger.md`, the table, the figure).
 2. Run three separate agents on these claims, one lens each:
    - **Counter-evidence.** Published findings that point the other way, read from the lit library, never recalled from memory.
    - **Citation support.** Does each cited source support the claim at the stated population, measure, direction and size.

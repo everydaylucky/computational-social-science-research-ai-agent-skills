@@ -64,7 +64,7 @@ Only after the researcher agrees with the outline:
 
 ## Discussion structure
 
-The discussion moves from the findings outward, in four moves. The anchor states the central advance in one judgment, with at most one number. The position says, for each cited work, whether the result confirms, extends, qualifies or conflicts with it, and no citation list only decorates. The interpretation works at three levels kept apart, namely what the design establishes, the explanation the evidence favors with the rival explanations named, and open implications that need a new test. The bound gives, for each limitation, the claim it affects, the untested condition, what it changes, what still holds, and the test that would settle it. Future work names the open question it resolves.
+The discussion moves from the findings outward, in four moves. The first move states the central advance in one judgment, with at most one number. The second move says, for each cited work, whether the result confirms, extends, qualifies or conflicts with it, and no citation list only decorates. The third move interprets at three levels kept apart, namely what the design establishes, the explanation the evidence favors with the rival explanations named, and open implications that need a new test. The fourth move gives, for each limitation, the claim it affects, the untested condition, what it changes, what still holds, and the test that would settle it. Future work names the open question it resolves.
 
 ## Claim location map (phase 8, final read)
 

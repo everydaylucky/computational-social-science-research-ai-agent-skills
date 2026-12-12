@@ -6,8 +6,8 @@ Usage:
   registry.py count REGISTRY.tsv
 
 Every id ever checked is appended to REGISTRY.tsv.ledger (never rewritten). check fails if an id in the
-ledger is missing from the registry, so failed or inconvenient rows cannot be deleted; the evaluator
-counts trials from the ledger.
+trial ledger is missing from the registry, so failed or inconvenient rows cannot be deleted; the evaluator
+counts trials from the trial ledger.
 
 check rejects a row when: a required field is empty; the id repeats; status is not one of
 proposed/built/scored/kept/dropped/failed; source is not lit:<key>:<page>, data:<file>:<where> or new;

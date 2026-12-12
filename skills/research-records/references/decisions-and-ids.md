@@ -9,6 +9,8 @@ Three numbered lists tie a sentence in a paper back to the raw data that support
 - **Analyses**, A01, A02, ... in `analysis_index.md`, one row added when the analysis passes its final check.
 - **Numbers that may enter a paper**, N01, N02, ... in `numbers.md`, each row pointing to the analysis ID that produced it.
 
+Templates for `analysis_index.md` and `numbers.md` are in research-analysis `templates/`.
+
 JOURNAL lines cite the D, A and N IDs they touch. A sentence in a paper traces its number ID (N) to the analysis ID (A) it points to, to that analysis's manifest, to the raw data the manifest names. This is the same chain as the review path in SKILL.md.
 
 ## Shared resources registry

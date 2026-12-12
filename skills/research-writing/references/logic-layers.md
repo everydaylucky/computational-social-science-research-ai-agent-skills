@@ -1,4 +1,4 @@
-# Logic layers (organize, generate, check, revise)
+# Logic stages (organize, generate, check, revise)
 
 Fix the logic first, then write the words. Check from large scale to small. Revise by cutting and correcting, not by adding.
 
@@ -6,11 +6,11 @@ Division of work: this process handles logic, evidence and process. The writing-
 
 The order of the narrative (the reader's questions, what each paragraph answers, how paragraphs connect) is fixed first with the narrative outline (`narrative-outline.md`), before this process's logic chain and evidence check.
 
-Short text with no argument (a one-line reply, a notice) can skip straight to steps 3.5 and 3.6 of the third layer.
+Short text with no argument (a one-line reply, a notice) can skip straight to steps 3.5 and 3.6 of Stage 3.
 
 ---
 
-## Layer 1: Organize (no sentences yet)
+## Stage 1: Organize (no sentences yet)
 
 1. **Purpose and reader.** Write down: who reads this text, and what they should know, believe, or do after reading it; what the reader already knows and does not know. Anything the reader does not know but that a later part of the text needs, must be stated.
 2. **Core conclusion.** State the final point in one or two sentences. If you cannot state it, the thinking is not finished; stop and think, or ask the researcher, before writing.
@@ -22,7 +22,7 @@ Short text with no argument (a one-line reply, a notice) can skip straight to st
 4. **Support.** A fact needs its source (file, table, page, original text); a rule needs its reason (why set it this way, and whether there is a precedent or citation); an inference needs the premises it uses. A step with no support found: find the support, or remove the step from the chain. Do not keep writing past a gap.
 5. **Scope.** The objects, range, and conditions the conclusion applies to. State each once, in its place.
 
-**Checkpoint:** write the logic chain in the language the researcher is most comfortable reading, and show it to the researcher. Only move to Layer 2 after the researcher confirms it. If the researcher says "hold off on writing," stop here.
+**Checkpoint:** write the logic chain in the language the researcher is most comfortable reading, and show it to the researcher. Only move to Stage 2 after the researcher confirms it. If the researcher says "hold off on writing," stop here.
 
 Template (usable as is):
 
@@ -41,7 +41,7 @@ Scope:
 
 ---
 
-## Layer 2: Generate
+## Stage 2: Generate
 
 1. **Logic draft.** First write it in the plainest, most familiar language, short sentences, one step per sentence, aimed at a reader with no background.
 2. **Final text.** Match each sentence of the final text to the logic draft, in the target register. **Add nothing that is not in the logic draft**: no added explanation, interpretation, outlook, or hedge. The same holds for translation: every sentence of the translation should map to a sentence in the source.
@@ -54,7 +54,7 @@ Scope:
 
 ---
 
-## Layer 3: Check (large scale first; do not check small things until the large scale passes)
+## Stage 3: Check (large scale first; do not check small things until the large scale passes)
 
 **3.1 Structure.** Which step of the logic chain does each paragraph correspond to? Is there a paragraph that matches no step (cut it)? Is there a step with no paragraph (add it)?
 
@@ -80,13 +80,13 @@ Scope:
 
 ---
 
-## Layer 4: Revise and cut
+## Stage 4: Revise and cut
 
 1. **Deletion test.** For each sentence: what would the reader lose by deleting it? If nothing, delete it.
 2. **Fix the sentence itself; do not add a nearby qualifier.** Rewrite a problem sentence until it holds up, or delete it. Do not patch it with "may," "should be read with caution," "for reference only," or similar.
 3. **Keep only qualifiers that carry information.** Keep a qualifier that states a specific limit and its effect; delete one that is only a gesture of caution.
 4. **Shortening must keep the premises intact.** For every cut, check whether a later passage still uses the term, number, or reason that was removed. If it does, keep it, or revise the later passage together with the cut.
-5. **Return to the logic chain.** If a conclusion, rule, or piece of support changed, go back to Layer 1, update the logic chain, and run the check again.
+5. **Return to the logic chain.** If a conclusion, rule, or piece of support changed, go back to Stage 1, update the logic chain, and run the check again.
 6. **Record.** Write down what changed and why in the revision log; back up important files on a timestamped schedule before editing them (see the research-records skill).
 
 ---

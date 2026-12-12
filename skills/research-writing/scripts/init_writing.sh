@@ -1,5 +1,5 @@
 #!/bin/bash
-# Create a writing folder from the research-writing templates. Never overwrites existing files.
+# Create a writing_dir from the research-writing templates. Never overwrites existing files.
 # Usage: init_writing.sh <writing_dir> [project_dir_for_analysis_index]
 set -e
 D="$1"; P="${2:-}"

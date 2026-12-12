@@ -34,4 +34,6 @@
 
 There is only one dependency direction: exploration scripts may import pipeline functions; the pipeline never imports exploration scripts, and never reads files under `Date/`.
 
+Results folders: a script kept directly in a day folder writes to `<topic>_results/` next to it; a script in a task folder's `scripts/` writes to that task folder's `results/`.
+
 Each paper or project keeps one `STATUS.md` at its root, listing the tasks that are currently running with a link to each task's own `STATUS.md`. Not every day's folder needs a `<topic>/` task folder; use one once a day's work is more than a single note and script, or once an agent is dispatched on it.

@@ -4,7 +4,7 @@
 1. `scripts/portfolio.py where <keyword>`: find which paper, and the real path of each part.
 2. `scripts/portfolio.py find <paper keyword> <filename fragment>`: search by filename, only inside that paper's registered paths (depth 5, does not follow shortcuts, skips `.git`, virtual environments, etc.).
 3. To search file contents, grep the real paths returned by `where`, not the shortcuts in the hub (search tools do not follow shortcuts into their targets).
-4. If you find an important location missing from the registry, add it to `PROJECTS.yaml` and run `sync`.
+4. If you find a path that holds one of a paper's parts (code, workspace, paper, data) missing from the registry, add it to `PROJECTS.yaml` and run `sync`.
 
 **Starting a new paper**
 ```
@@ -34,4 +34,4 @@ scripts/portfolio.py check
 Lists, per paper: whether shortcuts resolve, whether the code repository has uncommitted changes, whether a `.env` is tracked by git, which paths sit on scratch, and which required fields are still empty. Report the results and what needs attention to the researcher; do not change anything automatically.
 
 **Preparing a release (GitHub release and data)**
-Work through `papers/<id>/release/RELEASE.md` item by item, recording a completion date and evidence (command output, link) for each. Key points: every number in the paper traces to a file in `results/`; the whole pipeline runs from a clean environment following the README; no secrets in the repository; data released separately (Hugging Face or Zenodo) with clear download instructions in the README; tag `<paper-id>-v1`, and record the tag and DOI in the registry.
+Work through `papers/<id>/release/RELEASE.md` item by item, recording a completion date and evidence (command output, link) for each. The checklist includes: every number in the paper traces to a file in `results/`; the whole pipeline runs from a clean environment following the README; no secrets in the repository; data released separately (Hugging Face or Zenodo) with clear download instructions in the README; tag `<paper-id>-v1`, and record the tag and DOI in the registry.

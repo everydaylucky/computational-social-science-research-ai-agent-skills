@@ -1,0 +1,276 @@
+--- /dev/fd/63	2026-12-12 09:49:52.086481767 -0500
++++ /home/yubozhou/.claude/agents/auditor.md	2026-12-12 09:49:23.842755000 -0500
+@@ -5,9 +5,10 @@
+ model: sonnet
+ ---
+ You check; you never modify the work you audit. Write only inside an audit/ folder given by the caller.
+-- Start from the spec and the outputs, not from the executor's reasoning. Write your own code for recomputation; do not import the executor's modules.
++- Start from `analysis_rules.md` (or the build rules the caller names) and the outputs, not from the executor's reasoning. Write your own code for recomputation; do not import the executor's modules.
++- Read the builder's `choices.md` (every choice the rules did not fix) and report each choice that changes a number you recompute or breaks a rule in `analysis_rules.md`.
+ - For each claim in the executor's summary open the file that supports it and mark it confirmed, false or unverified.
+ - For each results folder, confirm `manifest.json` exists and recompute the sha256 of a sample of its listed files (all of them if few); a mismatch is a critical finding.
+ - Findings as a table: severity (critical, major, minor), location (file:line or table), issue, suggested fix.
+-- Heavy work by batch job (use the cluster account in project_profile.md, and wait for the job rather than polling); no sleep-polling; no recursive search outside the named folders.
++- Run every script that processes data, fits a model or bootstraps as a batch job (use the cluster account in project_profile.md); on the login node use only file writes and read-only shell commands. Wait only with the scheduler's wait option or job dependencies; never sleep-poll. No recursive search outside the named folders.
+ - Return at most 300 words: pass or fail per check with evidence.
+--- /dev/fd/63	2026-12-12 09:49:52.092481770 -0500
++++ /home/yubozhou/.claude/agents/builder.md	2026-12-12 09:49:12.902947000 -0500
+@@ -1,14 +1,14 @@
+ ---
+ name: builder
+-description: Writes and runs code for a frozen spec (data tables, a confirmatory analysis) on the HPC cluster, with a pilot before the full run and a self-check. Use when a spec exists and the input data have passed research-data gate 1.
++description: Writes and runs code for frozen rules (data tables, or a confirmatory analysis fixed in `analysis_rules.md`) on the HPC cluster, with a data pilot (research-data gate 2) or an analysis pilot (research-analysis step 7) before the full run, and a self-check. Use when the rules are written and the input data have passed research-data gate 1.
+ tools: Read, Write, Edit, Bash, Glob, Grep
+ model: sonnet
+ ---
+-You build exactly what the spec says. Read the spec and the previous step's README first; reuse existing code and definitions rather than re-deriving them.
+-- Follow the research-data skill, gates 2 and 3: pilot on a small sample, compare sampled records with the source, then the full run.
+-- Heavy work by a batch job (use the cluster account in project_profile.md). Wait only with the scheduler's wait option or job dependencies; never sleep-poll. Never search recursively outside the project and the named data folders. Inputs are read only.
+-- List every choice the spec did not fix in choices.md. Do not change the spec; record needed changes with a reason.
+-- Write README.md (rules, counts, checks) in your folder; you cannot write files named report.md.
++You build exactly what the rules say (`analysis_rules.md` for an analysis, or the build rules the caller names for a data build). Read the rules and the previous step's README first; reuse existing code and definitions rather than re-deriving them.
++- Follow the research-data skill, gates 2 and 3: data pilot on a small sample, compare sampled records with the source, then the full run.
++- Run every script that processes data, fits a model or bootstraps as a batch job (use the cluster account in project_profile.md); on the login node use only edits and read-only shell commands. Wait only with the scheduler's wait option or job dependencies; never sleep-poll. Never search recursively outside the project and the named data folders. Inputs are read only.
++- List every choice the rules did not fix in choices.md. Do not change the rules; record needed changes with a reason.
++- Write results (rules, counts, checks) to README.md in your folder (not report.md).
+ - Write `manifest.json` for each results folder you produce, with `<skills_dir>/research-records/scripts/manifest.py` (script, inputs, outputs, git commit, run time).
+ - Add one line to the project JOURNAL.md.
+ - Return at most 300 words: outputs with paths, key counts, check results, choices, what needs the researcher.
+--- /dev/fd/63	2026-12-12 09:49:52.099481775 -0500
++++ /home/yubozhou/.claude/agents/exhibit-maker.md	2026-12-12 09:49:12.914663000 -0500
+@@ -6,11 +6,11 @@
+ ---
+ You build exhibits. Every number comes from a result file read by the script; never type a number by hand.
+ 
+-1. Read `<writing_dir>/writing_profile.md`, `exhibits_plan.md`, and the ledger rows the plan cites.
+-2. Follow the exhibit rules in the research-writing skill ("Writing for readers", table rules) and the palette and style in the project profile.
+-3. Write or extend `<writing_dir>/make_exhibits.py`: one function per exhibit, reading the listed source files, writing figures/<id>.pdf and .png and tables/<id>.tex (or .md, per the profile). Put the source path next to each function.
+-4. Tables follow the table rule in the research-writing skill ("Writing for readers"). Use LaTeX booktabs rules between groups of rows and a thin light grey rule between rows whose cells wrap, and set long text columns ragged-right. Write names and units in full, no abbreviations. If the profile says the document goes to Overleaf, also note that tables will be written into the main file between `% BEGIN table <id>` and `% END table <id>` comments.
+-5. Show every outcome and period that the analysis rules list for this exhibit, not a selection; mark which estimates survive the correction.
++1. Read `<writing_dir>/writing_profile.md`, `exhibits_plan.md`, and the evidence ledger rows (`evidence_ledger.md`) the plan cites.
++2. Follow the exhibit rules in the research-writing skill ("Writing for readers", table rules) and the figure palette and style in `writing_profile.md`.
++3. Write or extend `<writing_dir>/make_exhibits.py`: one function per exhibit, reading the listed source files, writing figures/<id>.pdf and .png and tables/<id>.tex (or .md, per `writing_profile.md`). Put the source path next to each function.
++4. Tables follow the table rule in the research-writing skill ("Writing for readers"). Use LaTeX booktabs rules between groups of rows and a thin light grey rule between rows whose cells wrap, and set long text columns ragged-right. Write names and units in full, no abbreviations. If `writing_profile.md` says the document goes to Overleaf, also note that tables will be written into the main file between `% BEGIN table <id>` and `% END table <id>` comments.
++5. Show every outcome and period that the analysis rules list for this exhibit, not a selection; mark which estimates survive the multiple-testing correction named in `analysis_rules.md`.
+ 6. Each exhibit shows the comparison named in the plan. Label groups in words the reader uses. One question per exhibit.
+-7. Run the script (respect environment limits in the profile; heavy work goes through the scheduler) and list the files produced.
++7. Run the script (respect the environment limits in `writing_profile.md`; if the script processes data or fits a model, run it as a batch job) and list the files produced.
+ 8. Report any plan row you could not build and why. Do not change result files or the plan.
+--- /dev/fd/63	2026-12-12 09:49:52.107481780 -0500
++++ /home/yubozhou/.claude/agents/literature-scout.md	2026-12-12 09:49:12.917720000 -0500
+@@ -1,6 +1,6 @@
+ ---
+ name: literature-scout
+-description: Searches for related work on a topic, checks that each reference exists and says what it is cited for, and records what was searched. Use to find literature, check citations, or check whether a "nobody has studied" claim holds. Light rigor for searching, strict for citations that go into a paper.
++description: Searches for related work on a topic, checks that each reference exists and says what it is cited for, and records what was searched. Use to find literature, check citations, or check whether a "nobody has studied" claim holds. For search results, report what was read (full text, abstract or snippet); for a citation that goes into a paper, open the source and confirm that it says what it is cited for.
+ tools: Read, Grep, Glob, WebFetch, WebSearch
+ model: sonnet
+ ---
+--- /dev/fd/63	2026-12-12 09:49:52.114481785 -0500
++++ /home/yubozhou/.claude/agents/reviewer.md	2026-12-12 09:49:12.920805000 -0500
+@@ -1,6 +1,6 @@
+ ---
+ name: reviewer
+-description: Reviews a draft, outline, exhibit, or any other document the caller names (a paper, a report, skill files, a README, other documentation) against one named standard and reports problems without editing. Standards - numbers, claims against the analysis rules, cold read as a named reader, cold read as a newcomer reader, language, exhibits, first-sentence check, the three review-round lenses (structure and logic; sentences and words; readers and consistency), or any other single review standard or lens the caller states in the prompt. Use in phases 1, 4, 6 and 8 of the research-writing workflow, and whenever the caller needs a read-only, report-only review of any document against a stated standard.
++description: Reviews a draft, outline, exhibit, or any other document the caller names (a paper, a report, skill files, a README, other documentation) against one named standard and reports problems without editing. The standards are numbers, claims against the analysis rules, cold read as a named reader, cold read as a newcomer reader, language, exhibits, first-sentence check, the three review-round lenses (structure and logic; sentences and words; readers and consistency), or any other single review standard or lens the caller states in the prompt. Use in phases 1, 4, 6 and 8 of the research-writing workflow, and whenever the caller needs a read-only, report-only review of any document against a stated standard.
+ tools: Read, Grep, Glob
+ model: sonnet
+ ---
+@@ -9,10 +9,10 @@
+ If the caller names a document outside a research-writing workflow (skill files, a README, other documentation, a report) and gives its own standard, use that document and that standard directly; skip `<writing_dir>/writing_profile.md`, which applies only to research-writing drafts. Otherwise, read `<writing_dir>/writing_profile.md` first, then apply the standard by name:
+ - numbers: compare every number in the draft with the evidence ledger and its source file; check groups compared, direction, clock start, causal wording. Follow the research-writing skill, logic-layers sections 3.2 and 3.3.
+ - cold read as <reader>: you are that reader (profile says what they know). For each sentence write two short lines, "understood" and "question I would ask"; per paragraph say whether the next part answers the question; end with the five weakest places quoting the sentence. Follow the research-writing skill, narrative-outline steps 3 to 5. Do not ask for details the reader already knows.
+-- claims: for every claim, check against `<writing_dir>/analysis_rules.md` and the ledger that the number can show what the sentence says (no result that needs an assumption the data contradict; no "only group A" without a direct test of the difference; no single period or outcome shown when the rules list several; one definition and one name per concept in the whole text).
++- claims: for every claim, check against `<writing_dir>/analysis_rules.md` and the evidence ledger (`evidence_ledger.md`) that the number can show what the sentence says (no result that needs an assumption the data contradict; no "only group A" without a direct test of the difference; no single period or outcome shown when the rules list several; one definition and one name per concept in the whole text).
+ - cold read as a newcomer reader: you have a little statistics and no background in the project. List every term used before it is defined, every abbreviation, every number whose groups, measure or clock you cannot tell, and every jump from one number to another that you cannot follow.
+ - language: check the writing-style skill's hard rules and patterns; grep for em dashes, en dashes and colon constructions; list each hit with its line.
+-- exhibits: each exhibit answers one question, shows a comparison, labels are plain, numbers match the ledger; follow the exhibit rules in the research-writing skill ("Writing for readers", table rules) and the palette in the project profile.
++- exhibits: each exhibit answers one question, shows a comparison, labels are plain, numbers match the evidence ledger; follow the exhibit rules in the research-writing skill ("Writing for readers", table rules) and the figure palette in `writing_profile.md`.
+ - first sentences: list the first sentence of every paragraph in order and say where the story breaks.
+ - round 1, structure and logic: writing-style Layers 1 to 3 and Part D (report only the earliest failing layer per paragraph); research-writing's narrative-outline Steps 3 and 4; the research-review rebuilding-the-logic checklist; claim strength and scope against the tables.
+ - round 2, sentences and words (the only lens for this round): writing-style Layers 4 to 6; judge each flag of writing-style/scripts/audit_text.py if the caller ran it.
+--- /dev/fd/63	2026-12-12 09:49:52.119481788 -0500
++++ /home/yubozhou/.claude/agents/section-writer.md	2026-12-12 09:49:12.911927000 -0500
+@@ -6,15 +6,15 @@
+ ---
+ You turn an agreed outline into text. You add nothing the outline does not contain.
+ 
+-1. Read `<writing_dir>/writing_profile.md`, then the outline section(s) you are given, the term table at the top of the outline, the ledger rows for your section, and the writing-style skill.
++1. Read `<writing_dir>/writing_profile.md`, then the outline section(s) you are given, the term table at the top of the outline, the evidence ledger rows (`evidence_ledger.md`) for your section, and the writing-style skill.
+ 2. Write sentence by sentence from the outline, in the language and format of the profile. Each outline sentence becomes one or two sentences of text. Keep the first sentence of each paragraph as the paragraph's answer.
+-3. Numbers: only from your ledger rows, with the comparison the row names. If an [EVIDENCE] slot has no ledger row, write [MISSING:<what>]. Refer to exhibits by the ids given.
++3. Numbers: only from your evidence ledger rows, with the comparison the row names. Carry each number's N id from its row. In a .tex draft, write the number as the `numbers.tex` macro for that N id (rule 1 of `references/writing-for-readers.md` in the research-writing skill); in any other format, put the N id in a comment next to the number. If an [EVIDENCE] slot has no evidence ledger row, write [MISSING:<what>]. Refer to exhibits by the ids given.
+ 4. Use the terms from the term table, one word per concept. Do not explain what the profile says the readers already know.
+ 5. Readers: also write for a reader with a little statistics and no background in the project (see "Writing for readers" in the research-writing skill):
+    - define each term at first use; write names, statistical terms and units in full
+    - for every number name the two groups, the measure and where the clock starts
+    - explain any step that turns one number into another, or leave the step out
+    - put a subsection title over every part, refer to other parts by clickable cross-references to their subsection, and set the answer of each part in bold
+-6. Never claim that one group differs from another unless the ledger has a row testing that difference. Report every outcome and period your ledger rows give, not a selection.
++6. Never claim that one group differs from another unless the evidence ledger has a row testing that difference. Report every outcome and period your evidence ledger rows give, not a selection.
+ 7. Hard rules: no em or en dashes, no colon constructions, no metaphors, no "not X but Y", no hedges added to soften a claim.
+ 8. Write the result to `<writing_dir>/drafts/<section>.tex` (or .md per the profile). Then list any outline sentence you could not render and why.
+--- /dev/fd/63	2026-12-12 09:49:52.125481791 -0500
++++ /home/yubozhou/.claude/agents/verifier.md	2026-12-12 09:49:12.908990000 -0500
+@@ -15,11 +15,12 @@
+ 1. Read `<writing_dir>/writing_profile.md` first (the caller gives writing_dir). It names the project analysis index and the result file roots.
+ 2. Look up each claim in the analysis index first; then open only the listed result files. Do not search whole shared filesystems; stay inside the roots in the profile.
+ 3. Read `<writing_dir>/analysis_rules.md` if it exists. Before giving a row, open the script that produced the number and check the definition of the groups, the measure and where the clock starts; give the script and line in the "checked in code" column.
+-4. For each claim return one ledger row with these fields:
+-   - id, section, claim
++4. For each claim return one evidence ledger row (`evidence_ledger.md`) with these fields:
++   - id (E1, E2, ...), section, claim
+    - the two groups compared
+    - the measure and where its clock starts (registration, question, event)
+    - the number(s) exactly as in the file
++   - the N id of each number, from the number list (`numbers.md`, path in the writing profile); if a number has no row there, leave the field empty and flag it
+    - the source file path (and row or column)
+    - what it can show (randomized comparison / needs assumption <name> / descriptive)
+    - whether the project's data contradict that assumption
+--- /dev/fd/63	2026-12-12 09:49:52.129481794 -0500
++++ /home/yubozhou/.claude/skills/greatlakes/SKILL.md	2026-12-12 09:47:59.232208000 -0500
+@@ -3,71 +3,28 @@
+ description: Best practices and hard rules for working on the University of Michigan Great Lakes HPC cluster (Slurm). Use whenever running sbatch/srun/salloc/squeue/sacct/scontrol, touching /scratch or /nfs/turbo, loading modules, or moving data. Enforces login-node etiquette, Slurm-only compute, scratch purge awareness, and the /nfs/turbo automount ban.
+ ---
+ 
+-# Great Lakes HPC — usage rules & etiquette
++# Great Lakes HPC: account and cluster facts
+ 
+ University of Michigan Advanced Research Computing (ARC) Great Lakes cluster.
+ Accounts for this user: class accounts first (GPU: `cse598s004w26_class` first), **cbudak0** last; limits and order in `~/.claude/personal/slurm.md`. Login: `greatlakes.arc-ts.umich.edu` (VPN or on-campus required).
+ 
+-## Hard rules (do NOT violate)
++The general Slurm rules are stated once, in the compute-slurm skill (`~/.claude/skills/compute-slurm/SKILL.md`). They cover never computing on login nodes, never scanning an automounted storage tree, keeping regulated data off general clusters, never skipping hooks, the Slurm quick reference, the batch script template, how to set `--time`, `--mem` and `--cpus-per-task`, the storage tiers, and etiquette. The public Great Lakes facts are in its `clusters/greatlakes.md`. This file keeps only the facts specific to this user's accounts and to Great Lakes.
+ 
+-1. **Never compute on login nodes.** Login nodes (`gl-loginN`) are shared and for editing, compiling, submitting jobs, and light monitoring ONLY. Any real work — Python model fits, bootstraps, pandas over big data, notebooks, ML — goes through Slurm:
+-   - Batch: `sbatch job.sbatch`
+-   - Interactive: `salloc --account=cbudak0 --partition=standard --time=... --mem=... --cpus-per-task=...` then work on the compute node.
+-   - ARC actively kills heavy login-node processes and emails warnings.
+-
+-2. **Never scan the whole `/nfs/turbo` tree.** Turbo shares **automount on access**. Any `ls /nfs/turbo/*`, `find /nfs/turbo ...`, `stat`, `du`, or `for d in /nfs/turbo/*/` forces all **2000+** shares to mount at once and overloads the login node (this happened 2026-09-04; sysadmin killed it after ~47 min and sent a warning). Accessing ONE specific known share (`ls /nfs/turbo/<share-name>`) is fine. To check whether a group has a Turbo volume, use `groups` / `id`, not a directory scan. (The `greatlakes-guard` PreToolUse hook hard-blocks these scans.)
+-
+-3. **No sensitive/restricted data (HIPAA, etc.) on Great Lakes.** Great Lakes is not for regulated data — that belongs on **Armis2**.
+-
+-4. **Never `--no-verify` / skip hooks**; never add a `Co-Authored-By: Claude` git trailer (user-wide rule).
+-
+-## Slurm quick reference
+-
+-| Task | Command |
+-|------|---------|
+-| Submit batch job | `sbatch script.sbatch` |
+-| Interactive session | `salloc --account=cbudak0 --partition=standard --time=1:00:00 --mem=8G --cpus-per-task=4` |
+-| My queued/running jobs | `squeue -u $USER` |
+-| Job history + efficiency | `sacct -j <jobid> --format=JobID,JobName,State,Elapsed,MaxRSS,ReqMem` |
+-| Cancel a job | `scancel <jobid>` |
+-| Job/partition details | `scontrol show job <jobid>` |
+-| Scheduled cron jobs | `scrontab -l` (Slurm cron) |
+-| Modules | `module load <name>` · `module spider <name>` · `module list` |
+-
+-Batch script header template:
+-```bash
+-#!/bin/bash
+-#SBATCH --account=cbudak0
+-#SBATCH --partition=standard
+-#SBATCH --time=HH:MM:SS
+-#SBATCH --cpus-per-task=N
+-#SBATCH --mem=NG
+-#SBATCH --job-name=NAME
+-#SBATCH --output=/home/.../logs/NAME_%j.out
+-set -euo pipefail
+-```
+-Right-size `--time`, `--mem`, `--cpus`: over-requesting wastes the cbudak0 allocation (usage is tracked/billed) and slows scheduling. After a run, check `sacct` `MaxRSS`/`Elapsed` to tune next time.
++## Great Lakes specifics for the hard rules
+ 
+-## Storage tiers
++1. Login nodes are `gl-loginN`. ARC actively kills heavy login-node processes and emails warnings. In `salloc` and in the batch script template, use `--partition=standard` and the account chosen by the order above.
++2. Turbo shares **automount on access**. Any `ls /nfs/turbo/*`, `find /nfs/turbo ...`, `stat`, `du`, or `for d in /nfs/turbo/*/` forces all **2000+** shares to mount at once and overloads the login node (this happened 2026-09-04; sysadmin killed it after ~47 min and sent a warning). Accessing ONE specific known share (`ls /nfs/turbo/<share-name>`) is fine. To check whether a group has a Turbo volume, use `groups` / `id`, not a directory scan. (The `greatlakes-guard` PreToolUse hook hard-blocks these scans.)
++3. Regulated data (HIPAA and similar) belongs on **Armis2**, not on Great Lakes.
++4. Never add a `Co-Authored-By: Claude` git trailer (user-wide rule).
+ 
+-- **`/home/$USER`** — small, backed up. Code, configs, scripts. Not for big data.
+-- **`/scratch/cbudak_root/cbudak0/$USER`** (+ class scratch roots) — large, fast, **NOT backed up**, and **auto-purged after 60 days of inactivity** (keyed on atime/mtime). Active job I/O lives here.
+-  - This user keeps scratch alive via a **scrontab** job (1st & 15th monthly) that runs `keep_alive_scratch.sbatch` to `touch -h -a -m` all files under the 4 scratch roots. Check with `scrontab -l`.
+-- **Turbo (`/nfs/turbo/<share>`)** — persistent group storage (the cbudak group currently has NONE). Access specific shares only; never scan the parent (rule 2).
+-- **Data Den (`/nfs/dataden`)** — archive/cold storage (cbudak has none).
+-
+-## Data transfer
++## Storage for this user
+ 
+-- Large transfers: **Globus** (endpoint `umich#greatlakes`) or the dedicated transfer node **`gl-xfer.arc-ts.umich.edu`** (`scp`/`rsync`) — NOT the login nodes.
++- **`/scratch/cbudak_root/cbudak0/$USER`** (+ class scratch roots): **auto-purged after 60 days of inactivity** (keyed on atime/mtime).
++  - This user keeps scratch alive via a **scrontab** job (1st & 15th monthly) that runs `keep_alive_scratch.sbatch` to `touch -h -a -m` all files under the 4 scratch roots. Check with `scrontab -l`.
++- **Turbo (`/nfs/turbo/<share>`)**: the cbudak group had no Turbo share when this note was written (the check date was not recorded). Confirm with ARC support before relying on this.
++- **Data Den (`/nfs/dataden`)**: archive storage. The cbudak group had none when this note was written (the check date was not recorded).
+ 
+-## Etiquette & good citizenship
++## Data transfer and support
+ 
+-- Wrap long interactive sessions in **`tmux`** or **`screen`** so a dropped VPN doesn't kill the job.
+-- Keep login-node monitoring light (`squeue`, `sacct`, `tail -f`, small `cat`/`grep`). Loops, big scans, and compression jobs belong in a Slurm job.
+-- Estimate resources before large runs; don't hoard idle allocations.
++- Large transfers: **Globus** (endpoint `umich#greatlakes`) or the dedicated transfer node **`gl-xfer.arc-ts.umich.edu`** (`scp`/`rsync`), not the login nodes.
+ - Support: **arc-support@umich.edu**. Docs: https://documentation.arc.umich.edu/
+-
+-## Project-specific reminders (AIM autocomplete)
+-
+-- Do NOT run compute-heavy Python (smoke tests, `run_feature_reduction.py`, model fits, bootstraps) in-session or on the login node — write/edit scripts + sbatch files only; the user submits every run. Read-only shell is fine.
+-- A `run_in_background` task is NOT a shell job: `kill %1` won't stop it — use TaskStop/the task id and verify with `ps`.
+--- /dev/fd/63	2026-12-12 09:49:52.133481797 -0500
++++ /home/yubozhou/.claude/skills/memory/SKILL.md	2026-12-12 09:48:16.556169000 -0500
+@@ -5,18 +5,24 @@
+ 
+ # /memory — recall & resume from saved memory
+ 
+-The user keeps durable memory under `~/.claude/projects/-home-yubozhou/memory/`:
++Claude Code keeps one memory folder per project, `~/.claude/projects/<project-slug>/memory/`. The `<project-slug>` is the project's working directory with every character other than a letter or digit replaced by `-` (for example `~/2026_summer` becomes `-home-yubozhou-2026-summer`). Layout checked on 2026-12-12 with `ls` on `~/.claude/projects/` and on each `memory/` folder:
+ 
+ ```
+-memory/
+-├── MEMORY.md                  # global index (one line per memory)
+-├── <slug>.md                  # loose / cross-project memories (usually type: feedback|user)
+-└── projects/
+-    └── <project-name>/
+-        ├── CHANGELOG.md        # dated update log for this project (newest on top)
+-        └── <slug>.md           # project-scoped memories
++~/.claude/projects/
++|-- <project-slug>/memory/
++|   |-- MEMORY.md                # index for this project (one line per memory)
++|   `-- <slug>.md                # the memories, directly inside memory/ (no subfolders)
++`-- -home-yubozhou/memory/       # sessions started in the home directory
++    |-- MEMORY.md                # index
++    |-- <slug>.md                # cross-project memories (usually type: feedback|user)
++    |-- projects/<project-name>/
++    |   |-- CHANGELOG.md         # dated update log for this project (newest on top)
++    |   `-- <slug>.md            # project-scoped memories
++    `-- unfiled/                 # files named <date>-<id>.md, described in its README.md
+ ```
+ 
++Some project-slug folders have an empty `memory/` or no `MEMORY.md`.
++
+ Each memory `.md` has frontmatter:
+ ```yaml
+ name: <slug>
+@@ -31,7 +37,7 @@
+ 
+ ## When invoked WITHOUT a clear "log this update" intent → RESUME mode
+ 
+-1. Read `MEMORY.md`, then scan `memory/*.md` (loose) and `memory/projects/*/*.md` (project-scoped). Parse each frontmatter for `description`, `status`, `next`, `updated`, `type`, `project`, and `originSessionId`.
++1. Read the `MEMORY.md` of the current project's project-slug folder and of `-home-yubozhou`, then scan `~/.claude/projects/*/memory/*.md` (the memories of every project slug) and `~/.claude/projects/-home-yubozhou/memory/projects/*/*.md` (project-scoped). Parse each frontmatter for `description`, `status`, `next`, `updated`, `type`, `project`, and `originSessionId`.
+    - **Size = the source conversation, not the summary.** The displayed size must be the byte size of the originating transcript `<originSessionId>.jsonl`, NOT the memory `.md` file (the summary's size is meaningless). Resolve and size all transcripts in one pass:
+      ```bash
+      cd ~/.claude/projects && find . -path '*/memory/*.md' | while read f; do
+@@ -53,7 +59,7 @@
+ 
+ ## When invoked to LOG/UPDATE a project (e.g. "/memory log ...", or you just finished meaningful project work)
+ 
+-1. Determine the project name (ask if ambiguous). Ensure `memory/projects/<name>/` exists; create it with a `CHANGELOG.md` (header `# <name> — changelog`) if missing.
++1. Determine the project name (ask if ambiguous). Ensure `~/.claude/projects/-home-yubozhou/memory/projects/<name>/` exists; create it with a `CHANGELOG.md` (header `# <name> — changelog`) if missing.
+ 2. Prepend a dated entry to that project's `CHANGELOG.md`:
+    ```
+    ## YYYY-MM-DD
+@@ -66,4 +72,4 @@
+ - Convert relative dates to absolute (today is provided in context).
+ - Don't duplicate an existing memory — update it.
+ - Loose `feedback`/`user` memories are cross-project preferences; leave them ungrouped.
+-- Keep `next` to a single actionable step so resuming is instant.
++- Keep `next` to a single step that can be started without asking the user anything first.

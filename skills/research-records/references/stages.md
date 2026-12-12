@@ -13,7 +13,7 @@
 **Stage 2: results are going into a paper or being handed to someone else**
 - Split into modules by data flow; each script gets the 8-section file header (`templates/script_header.py`).
 - Each module writes a manifest when it finishes running (input files and their sha256, outputs, parameters, git commit, run time), with `scripts/manifest.py` (run `python3 scripts/manifest.py --help`); it checks the upstream manifest when it starts. Every `results/` folder gets a `manifest.json`, written at the end of the job that wrote it.
-- Add `tests/` (invariants) and a check notebook (recompute key numbers with independently written code, then compare against the pipeline).
+- Add `tests/` (invariants) and a check notebook (recompute the numbers listed in numbers.md with independently written code, then compare against the pipeline).
 - Follow the promotion process strictly, see `references/promotion.md`.
 
 **Stage 3: publication and release**

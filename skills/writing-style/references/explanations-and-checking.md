@@ -25,7 +25,7 @@ Use this when an agent is asked to check (not write) a document.
    Finish all five passes before reporting. The check is complete when every paragraph either meets the done-when condition of each layer or has its earliest failure listed in the report.
 3. **Report, do not edit, unless asked.** Give a table with the location (section, paragraph), the exact sentence, the layer and item number, what goes wrong for the reader, and the proposed fix. Rank by how much the problem blocks the reader. Mark each proposed fix as cut, split, reorder, or state directly.
 4. **When asked to edit:** back up the file first, change only the flagged sentences, and after each fix recheck the paragraph and the next one for the first-sentence chain, pronouns, repeated terms, and whether the fix moved a claim beyond its evidence. List what each fix removed and what it added.
-5. **Stop rule.** If the same passage is flagged twice, the problem is the paragraph's point or order, not its words. Go back to the research-writing skill's narrative outline step, or to research-review's logic rebuild step, instead of editing sentences again.
+5. **Stop rule.** If the same passage is flagged twice, the problem is the paragraph's point or order, not its words. Do not edit its sentences again; follow the stop rule in the research-review skill's `references/multi-round-review.md`.
 
 ---
 

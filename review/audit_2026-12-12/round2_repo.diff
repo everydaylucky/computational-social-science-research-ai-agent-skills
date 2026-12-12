@@ -1,0 +1,1635 @@
+diff --git a/skills/compute-slurm/SKILL.md b/skills/compute-slurm/SKILL.md
+index b3b0cac..209c32c 100644
+--- a/skills/compute-slurm/SKILL.md
++++ b/skills/compute-slurm/SKILL.md
+@@ -9,7 +9,7 @@ General rules for any shared Slurm cluster. Replace the placeholders below (`<ac
+ 
+ ## Cluster profiles
+ 
+-This skill holds rules that hold on any Slurm cluster. Facts about one cluster (host names, partitions, storage paths, purge rules, transfer hosts) live in `clusters/<name>.md`. If project_profile.md names a cluster, read its profile as well. When it is missing, copy `clusters/TEMPLATE.md`, fill it from the center's documentation, and keep personal settings such as the account in project_profile.md. Profiles in this repository: `clusters/greatlakes.md`.
++This skill holds rules that hold on any Slurm cluster. Facts about one cluster (host names, partitions, storage paths, purge rules, transfer hosts) live in `clusters/<name>.md`. If the line "Cluster profile (skills/compute-slurm/clusters/<name>.md)" in project_profile.md names a file, read that profile as well. When it is missing, copy `clusters/TEMPLATE.md`, fill it from the center's documentation, and keep personal settings such as the account in project_profile.md. Profiles in this repository: `clusters/greatlakes.md`.
+ 
+ Personal notes (your accounts, job sizes that worked, waiting times, failures and their fixes) go in `~/.claude/personal/slurm.md`, outside this repository, so reinstalling the skills does not overwrite them. Give it one heading per topic. Read its outline with `texsec ~/.claude/personal/slurm.md` (from the `tools` folder of this repository) and then only the section you need, and add each new failure or working pattern to its section with the date.
+ 
+@@ -51,7 +51,7 @@ Batch script header template:
+ #SBATCH --output=<project_dir>/logs/NAME_%j.out
+ set -euo pipefail
+ ```
+-Right-size `--time`, `--mem`, `--cpus`. Over-requesting wastes the account's allocation (usage is typically tracked or billed) and slows scheduling for everyone. After a run, check `sacct` `MaxRSS`/`Elapsed` to tune the next request.
++Set `--time`, `--mem` and `--cpus-per-task` from the `Elapsed` and `MaxRSS` that `sacct` reports for the last comparable job (the same script on input of similar size). If there is no comparable job, run one small test job first and use its `sacct` values. Over-requesting wastes the account's allocation (usage is typically tracked or billed) and slows scheduling for everyone. After each run, check `sacct` again and update the next request.
+ 
+ ## Storage tiers
+ 
+@@ -69,7 +69,7 @@ Right-size `--time`, `--mem`, `--cpus`. Over-requesting wastes the account's all
+ 
+ - Wrap long interactive sessions in `tmux` or `screen` so a dropped connection doesn't kill the job.
+ - Keep login-node monitoring light (`squeue`, `sacct`, `tail -f`, small `cat`/`grep`). Loops, big scans, and compression jobs belong in a scheduled job.
+-- Estimate resources before large runs; don't hoard idle allocations.
++- Size every request from the last comparable job's `sacct` values (see the batch script template above). End an interactive allocation (`exit` or `scancel <jobid>`) as soon as you stop working in it.
+ - Check your center's documentation and support contact before guessing at policy.
+ 
+ ## Agent-specific reminders
+diff --git a/skills/lit-library/SKILL.md b/skills/lit-library/SKILL.md
+index 90ac4b0..a0736b8 100644
+--- a/skills/lit-library/SKILL.md
++++ b/skills/lit-library/SKILL.md
+@@ -15,7 +15,7 @@ Terms used here. A DOI is the permanent identifier printed on most published pap
+ 
+ | file | what it holds | who writes it |
+ |---|---|---|
+-| `catalog.tsv` | one row per paper with its key, metadata, DOI, reading status, file paths, Zotero key, topics and projects | lit only |
++| `catalog.tsv` | one row per paper with its key, metadata, DOI, reading status, file paths, Zotero key, free-text topics (set with `lit tag <key> --topics`) and projects | lit only |
+ | `INDEX.md` | the catalog with each paper's one-sentence takeaway | `lit index` |
+ | `answers.md` | questions already answered from the library, each with the answer and the keys it rests on | whoever answered |
+ | `inbox.md` | questions the researcher asked in Zotero, ticked when answered | `lit zotero-annotations`, then whoever answered |
+@@ -28,7 +28,7 @@ Terms used here. A DOI is the permanent identifier printed on most published pap
+ | `pdf/<key>.pdf` | a working copy, legal sources only | lit |
+ | `searches/` | every search run and its cached results | `lit search` |
+ | `vocab.md` | the allowed `topic/` and `method/` tags | the researcher |
+-| `measures.md` | one row per keyword list, lexicon, codebook or published model used as a measure in any project, with the paper or page that justifies it, its key, and the projects that use it | whoever adds the measure |
++| `measures.md` | one row per keyword list, lexicon, codebook or published model used as a measure in any project, with the paper or page that justifies it, its key, and the projects that use it | the main session, when a project first uses the measure |
+ | `agent/` | the background watcher (see below), its tasks and logs | lit and the watcher |
+ 
+ Each paper has a reading status, from least to most complete. The steps are listed (metadata only), abstract, pdf, text, noted, and verified (citation checked against the first page, recorded with `lit tag <key> --verified`).
+@@ -37,7 +37,7 @@ Each paper has a reading status, from least to most complete. The steps are list
+ 
+ 1. Run `lit find <words>`. It searches the catalog, `answers.md`, `INDEX.md`, the reviews and the notes. If it answers the question, stop.
+ 2. Read the one note it points to, and the researcher's `.reader.md` for that paper if there is one.
+-3. If the note lacks the detail, run `lit grep <key> <pattern>` or `lit pages <key> 4-5` and read only those pages. Never read a whole text file or PDF to answer one question.
++3. If the field the question needs is blank or "not reported" in the note, run `lit grep <key> <pattern>` or `lit pages <key> 4-5` and read only those pages. Never read a whole text file or PDF to answer one question.
+ 4. If the paper is not in the library, run `lit search "<query>"`. Then add it with `lit add <DOI, arXiv id or OpenAlex id>`, get the PDF with `lit fetch <key>`, extract the text with `lit text <key>`, and send one paper-reader agent to write the note.
+ 5. After answering, append the question and answer to `answers.md` with the keys and pages, and run `lit index` if a note was added.
+ 
+@@ -59,7 +59,7 @@ The researcher reads in Zotero and Claude reads the researcher's marks. Run `lit
+ 
+ The full design, with the reasons and the setup steps, is in `references/zotero-design.md`. In short:
+ - Folders (collections) say which project a paper belongs to: `00 Inbox` (with `from me` and `from Claude`), `01 Projects/<paper>`, `02 To sort`, `03 Archive`. A paper may sit in several folders.
+-- Everything else is a tag. The researcher sets `status/to-read`, `status/read`, `status/key`. Claude sets `topic/...` and `method/...` from `vocab.md` (`lit classify-export`, then `lit classify-apply`), `cited/<project>/<section>` from the paper's LaTeX (`lit cite-sections`), and `ai/noted`.
++- Everything else is a tag. The researcher sets `status/to-read`, `status/read`, `status/key`. Claude sets `topic/...` and `method/...` from `vocab.md` (`lit classify-export`, then `lit classify-apply`); `topic/` tags come only from `vocab.md`. The topics in `catalog.tsv` (set with `lit tag <key> --topics`) are a separate free-text list used for local search with `lit find`. Claude also sets `cited/<project>/<section>` from the paper's LaTeX (`lit cite-sections`), and `ai/noted`.
+ - The researcher assigns work with the tags `@claude/read` (note and summary) and `@claude/related` (find related papers). `lit zotero-tasks` writes them to `agent/tasks.tsv`, and `lit zotero-untag` removes the tag when the work is done.
+ - Claude's notes in Zotero carry the tag `ai-note` or `claude-reply`. Never edit or delete a Zotero note without one of these tags.
+ - Before any change to many Zotero items (deleting, merging, moving), export the whole library to a backup file, run a dry run, show the counts to the researcher, and log every change.
+@@ -81,7 +81,7 @@ A Slurm job checks Zotero every few minutes and starts Claude only when there is
+ 
+ ## Rules that keep reading cheap
+ 
+-- No agent reads a PDF that already has a text file, or a text file that already has a note, unless the note lacks the detail asked.
++- No agent reads a PDF that already has a text file, or a text file that already has a note, unless the field the question needs is blank or "not reported" in the note.
+ - Agents get the key and the question, not the whole library.
+ - Topic reviews are written from notes, never from PDFs.
+ - API keys live only in the researcher's secrets file and are never printed.
+diff --git a/skills/lit-library/references/zotero-design.md b/skills/lit-library/references/zotero-design.md
+index f03e6b5..61503b0 100644
+--- a/skills/lit-library/references/zotero-design.md
++++ b/skills/lit-library/references/zotero-design.md
+@@ -66,6 +66,8 @@ Zotero syncs paper entries, notes and annotations for free. It syncs files only
+ 
+ ## Sources
+ 
++Listed on 2026-12-10, when this file was written, and not rechecked since.
++
+ - Zotero documentation, Collections and Tags: https://www.zotero.org/support/collections_and_tags
+ - Rice University Library, Organizing your Zotero library: https://libguides.rice.edu/c.php?g=1001613&p=7252817
+ - University of Cambridge, Organise your Zotero library: https://libguides.cam.ac.uk/EducationZotero/organise
+diff --git a/skills/overnight-run/SKILL.md b/skills/overnight-run/SKILL.md
+index 285193b..ad925cf 100644
+--- a/skills/overnight-run/SKILL.md
++++ b/skills/overnight-run/SKILL.md
+@@ -8,12 +8,14 @@ description: Run research work alone while the researcher sleeps or is away for
+ The researcher grants autonomy for a fixed period. The main session keeps working, checks itself on a timer, and leaves a report that explains every design and decision in plain, paper-standard English.
+ 
+ ## 1. Start: write the charter
++If any active project has no `research_map.md` at its root, stop before starting the run and tell the researcher; research-plan step 0 creates the map.
++
+ Copy `templates/charter.md` to `<hub>/overnight/<date>/charter.md` and fill it in before the researcher leaves, or from the standing rules if they have already left. It holds:
+ - the period (start, the report deadline 30 minutes before the wake time, the wake time);
+-- the north star and the pillars, copied from each active project's `research_map.md`;
++- the project goal (the goal statement at the top of `research_map.md`, in the researcher's words, with its date) and the research areas (the lettered row groups A, B, C... of `research_map.md`, each a part of the project goal with its own workstreams), copied from each active project's map;
+ - the work queue, one row per workstream with its map row, data, and done condition;
+ - the decision boundary (research-plan section 4). Overnight, the "needs the researcher" column is not asked. Each such item is parked in the report's "Decisions waiting for you" table with the options and a recommendation, and work moves to the next row;
+-- hard limits: no publishing, no deleting or moving real files, no change to a claim or a frozen spec, no spending beyond the accounts and jobs named, site rules for the cluster.
++- hard limits: no publishing, no deleting or moving real files, no change to a claim or a frozen `analysis_rules.md`, no spending beyond the accounts and jobs named, site rules for the cluster.
+ 
+ ## 2. Heartbeat
+ A session cron job (CronCreate, off-minute, every 45 to 60 minutes, session-only) sends the prompt "overnight heartbeat <date>". Each heartbeat:
+@@ -22,13 +24,13 @@ A session cron job (CronCreate, off-minute, every 45 to 60 minutes, session-only
+ 3. Answers the five questions in `references/heartbeat.md` in the night log. They cover:
+    - self-limitation;
+    - what can move now;
+-   - drift from the north star;
++   - narrowing: work that serves no row of `research_map.md`, or that narrowed to one question, one outcome or one hand-picked value while other rows had no running work;
+    - what is waiting on the researcher, and what can go around it;
+    - what the report still lacks.
+ 4. Starts what question 2 found, within the charter, and dispatches agents or jobs for it.
+ 5. Appends one entry to `night_log.md` (template in `references/heartbeat.md`).
+ 
+-A heartbeat that finds nothing to start says why in its log entry. "Waiting for jobs" is valid only when every pillar's next step depends on those jobs.
++A heartbeat that finds nothing to start says why in its log entry. "Waiting for jobs" is valid only when every research area's next step depends on those jobs.
+ 
+ ## 3. Morning report
+ From the report deadline, or at the last heartbeat before it:
+@@ -41,10 +43,10 @@ From the report deadline, or at the last heartbeat before it:
+ 
+    A `fixer` applies the merged list.
+ 4. Compile locally if possible, then commit and push to the Overleaf remote. Overleaf is the final compile check.
+-5. Delete the heartbeat cron job, stop every background loop the night started, and add one line to the hub `JOURNAL.md`.
++5. Delete the heartbeat cron job. Stop every background shell task and monitor the night started with TaskStop, and cancel with `scancel` any Slurm job the night started that only waits or polls. Check that the background task list is empty and that one `squeue --me` shows only jobs that compute results. Then add one line to the hub `JOURNAL.md`.
+ 
+ ## 4. Writing standard for the report
+-The reader is a first-year undergraduate who has never seen the project. Define every term at first use. Each design gets a short paragraph covering what was asked, why this design answers it, and what would make it wrong. Each result states its number, its comparison and its uncertainty. Use full sentences, no em dashes, and no claim stronger than the design allows (writing-style).
++The reader is a first-year undergraduate who has never seen the project. Define every term at first use. Each design gets one paragraph covering what was asked, why this design answers it, and what would make it wrong. Each result states its number, its comparison and its uncertainty. Use full sentences, no em dashes, and no claim stronger than the design allows (writing-style).
+ 
+ ## Details
+ | File | Read when |
+diff --git a/skills/overnight-run/references/heartbeat.md b/skills/overnight-run/references/heartbeat.md
+index b9afbf4..9df214b 100644
+--- a/skills/overnight-run/references/heartbeat.md
++++ b/skills/overnight-run/references/heartbeat.md
+@@ -4,15 +4,15 @@
+ Answer each in one to three sentences in the night log. Each answer names a file, a job or a number, and says no more than that.
+ 
+ 1. **Am I limiting myself?** List anything treated as blocking that is not. Common cases:
+-   - waiting on a queued job when other pillars need none;
++   - waiting on a queued job when other research areas need none;
+    - a cap or window set by hand;
+    - only one method tried;
+    - writing put off until results arrive;
+    - infrastructure work crowding out research.
+ 
+    For each, say what was done about it.
+-2. **What can move now?** For every pillar in the charter, give the next step that needs no researcher decision and no pending job, and whether it was started. A pillar with nothing started needs a reason.
+-3. **Has the work drifted?** Compare the last hour's work with the north star. If the work narrowed onto one question or one hand-picked number, write a drift-log line in `research_map.md`.
++2. **What can move now?** For every research area in the charter, give the next step that needs no researcher decision and no pending job, and whether it was started. A research area with nothing started needs a reason.
++3. **Has the work narrowed?** Compare the last hour's work with the project goal and the rows of `research_map.md`. If the work served no row, or narrowed onto one question, one outcome or one hand-picked number, write a line in the scope log of `research_map.md`.
+ 4. **What waits on the researcher, and what can go around it?** For each parked decision, the work that does not depend on its answer (for example, run both options, or prepare both texts).
+ 5. **What does the morning report still lack?** Missing designs, results without uncertainty, terms not yet defined, tables not yet made.
+ 
+@@ -22,8 +22,8 @@ Answer each in one to three sentences in the night log. Each answer names a file
+ Finished since last: <agent or job, result, accepted / sent back / escalated>
+ Started: <agent or job, task tag, map row>
+ Q1 limits: ...
+-Q2 next per pillar: A ... | B ... | C ... | D ...
+-Q3 drift: none / <line written to research_map.md>
++Q2 next per research area: A ... | B ... | C ... | D ...
++Q3 narrowing: none / <scope-log line written to research_map.md>
+ Q4 parked: <decision> -> <work around it>
+ Q5 report gaps: ...
+ Decided without the researcher: <choice, DECISIONS.md line>
+diff --git a/skills/overnight-run/references/report.md b/skills/overnight-run/references/report.md
+index 5350dc8..bd3c743 100644
+--- a/skills/overnight-run/references/report.md
++++ b/skills/overnight-run/references/report.md
+@@ -4,16 +4,16 @@ One LaTeX file per night, `reports/<YYYY-MM-DD>.tex`, entered into `main.tex` as
+ 
+ 1. **Summary.** Five to eight sentences. What the night set out to do, what was finished, the two or three results that matter most with their numbers, and how many decisions wait for the researcher.
+ 2. **Decisions waiting for you.** A table with one row per decision: the question, the options, the recommendation, what each option changes, and the work already done for each. This comes second because the researcher acts on it first.
+-3. **Background for this night.** The project in one paragraph for a reader with no background: the population, the data, the question. Then a short glossary table of the terms the report uses (term, plain meaning, example).
+-4. **Work done, by pillar.** One subsection per pillar. For each piece of work:
++3. **Background for this night.** The project in one paragraph for a reader with no background: the population, the data, the question. Then a glossary table of the terms the report uses (term, plain meaning, example).
++4. **Work done, by research area.** One subsection per research area of `research_map.md`. For each piece of work:
+    - **Question.** What it asks, in one sentence.
+    - **Design.** What was compared or built, why this design answers the question, and its one main assumption.
+    - **Result.** The number, its comparison and its uncertainty, with a table from a TSV.
+    - **What would make it wrong.** The main threat and whether it was checked.
+    - **Files.** The path of the script and of the result file.
+ 5. **Decided without you.** A table of each choice the main session made alone, its reason, and how to reverse it.
+-6. **Self-checks during the night.** A short table built from the heartbeats: time, the limitation or drift found, and what was done.
+-7. **Plan for today.** The next step per pillar, and what each needs from the researcher.
++6. **Self-checks during the night.** A table built from the heartbeats: time, the limitation or narrowing found, and what was done.
++7. **Plan for today.** The next step per research area, and what each needs from the researcher.
+ 
+ ## Standard
+ - Every term is defined at first use. "AUC" becomes "the area under the ROC curve (AUC), the chance that the model ranks a randomly chosen newcomer who stayed above one who left; 0.5 is chance and 1 is perfect".
+diff --git a/skills/overnight-run/templates/charter.md b/skills/overnight-run/templates/charter.md
+index 40e8477..c57ccfc 100644
+--- a/skills/overnight-run/templates/charter.md
++++ b/skills/overnight-run/templates/charter.md
+@@ -6,11 +6,11 @@
+ - Researcher wakes: <HH:MM>
+ - Heartbeat: every <45 to 60> minutes, cron id <id>
+ 
+-## North star
+-<copied from research_map.md, the researcher's own words>
++## Project goal
++<copied from the Project goal section of research_map.md, the researcher's own words and date>
+ 
+ ## Work queue
+-| Pillar | Workstream | Map row | Data used / left out | Next step | Done when | Executor |
++| Research area | Workstream | Map row | Data used / left out | Next step | Done when | Executor |
+ |---|---|---|---|---|---|---|
+ 
+ ## Decision boundary tonight
+@@ -22,7 +22,7 @@
+   - fixing leakage or bugs found by an audit.
+ - Parked for the morning report:
+   - anything that changes a claim;
+-  - spec changes after results were seen;
++  - changes to `analysis_rules.md` after results were seen;
+   - new analysis directions outside the map;
+   - publishing;
+   - moving or deleting real files;
+diff --git a/skills/overnight-run/templates/report.tex b/skills/overnight-run/templates/report.tex
+index f83944a..0eccd31 100644
+--- a/skills/overnight-run/templates/report.tex
++++ b/skills/overnight-run/templates/report.tex
+@@ -11,8 +11,8 @@
+ % One paragraph for a reader with no background, then the glossary table.
+ % \input{tables/<DATE>/glossary.tex}
+ 
+-\subsection{Work done, by pillar}
+-% One \subsubsection per pillar. For each piece of work:
++\subsection{Work done, by research area}
++% One \subsubsection per research area. For each piece of work:
+ % \paragraph{Question.} \paragraph{Design.} \paragraph{Result.}
+ % \paragraph{What would make it wrong.} \paragraph{Files.}
+ 
+diff --git a/skills/panel-factor-research/SKILL.md b/skills/panel-factor-research/SKILL.md
+index 31b4a55..3ac16ce 100644
+--- a/skills/panel-factor-research/SKILL.md
++++ b/skills/panel-factor-research/SKILL.md
+@@ -24,10 +24,24 @@ The proposer may suggest any factor. It may not invent data, invent a finding, o
+    - `new`, a new idea, allowed and encouraged but labeled, so nobody later cites it as known.
+ 
+    `scripts/registry.py check` rejects a row whose source is missing, whose literature note or data file does not exist, whose columns are not in the panel, or whose columns include the outcome.
+-2. **Rows cannot be deleted.** `registry.py check` appends every id it sees to a ledger file next to the registry and fails if a ledger id is missing later. A failed idea is marked `dropped` with a reason. The evaluator counts trials from the ledger.
++2. **Rows cannot be deleted.** `registry.py check` appends every id it sees to the trial ledger, the file `<registry>.ledger` next to the registry, and fails if an id in the trial ledger is missing later. A failed idea is marked `dropped` with a reason. The evaluator counts trials from the trial ledger.
+ 3. **No look-ahead.** A factor at period t uses only data time-stamped before the end of t. The builder runs the truncation test in `references/checks.md` and writes `checks/truncation_<id>.tsv`; `registry.py check` reads that file itself. The evaluator also excludes any factor that ranks the outcome almost perfectly in some period (rank correlation beyond 0.99, or for a yes-or-no outcome an area under the ROC curve beyond 0.995), a sign that it copies the outcome. This copy screen is pooled over all pre-test periods; it only removes candidates, so it cannot make a kept factor look stronger.
+-4. **Periods are fixed before the search.** The researcher fixes, before any result is seen: the blocks (usually years); the eras (an era is a stretch of consecutive periods between two change points, assumed to share one regime), whose boundaries come from change points found in the data (for example a policy or a tool change visible as a break in the series; `research-explore` lists such breaks in `breaks.tsv`), not from the results; the embargo, the number of periods the outcome needs to be observed, dropped between any training and tested periods so no training outcome overlaps a tested period; and the sealed final test period, the most recent stretch. Periods used for experiments that will test the findings are left out of the panel. These settings are locked with the evaluator's code on the first run; a later run with other settings stops. Sealed rows are not even loaded before `--open-test`. The evaluator writes full results to one folder and only the pre-test summary (`feedback.md`) to a separate feedback folder. The proposer's brief names only the feedback folder. The test period is opened once, at the end, with `--open-test`; a second opening is refused.
+-5. **A kept factor needs all of the following.** Before the test period: the evaluator classifies it as stable, meaning it keeps its sign and strength in most years and every era (exact rule in section 4); factors that are neither stable nor era-specific are classed none and dropped; its pooled out-of-sample p-value adjusted for every trial (Benjamini-Hochberg-Yekutieli method) is below 0.05; the probability of backtest overfitting of the scored set is below 0.25; a `case-reader` finds that at least 16 of 20 sampled units match the factor's name; and an auditor's separate recomputation matches (`scripts/audit_compare.py`). After the search: the test-period correlation has the same sign as in training. A factor whose sign differs between eras is reported as era-specific, with its sign in each era; that is a finding about change over time, not a failure.
++4. **Periods are fixed before the search.** The researcher fixes four settings before any result is seen.
++   - The blocks (usually years).
++   - The eras. An era is a stretch of consecutive periods between two change points, assumed to share one regime. Era boundaries come from change points found in the data (for example a policy or a tool change visible as a break in the series; `research-explore` lists such breaks in `breaks.tsv`), not from the results.
++   - The embargo, the number of periods the outcome needs to be observed. These periods are dropped between any training and tested periods so no training outcome overlaps a tested period.
++   - The sealed final test period, the most recent stretch.
++
++   Periods used for experiments that will test the findings are left out of the panel. These settings are locked with the evaluator's code on the first run; a later run with other settings stops. Sealed rows are not even loaded before `--open-test`. The evaluator writes full results to one folder and only the pre-test summary (`feedback.md`) to a separate feedback folder. The proposer's brief names only the feedback folder. The test period is opened once, at the end, with `--open-test`; a second opening is refused.
++5. **A kept factor needs all of the following.** The files and pass values are in the acceptance table of `references/checks.md`.
++   - Before the test period, the evaluator classifies it as stable, meaning it keeps its sign and strength in most years and every era (exact rule in section 4). Factors that are neither stable nor era-specific are classed none and dropped.
++   - Its pooled out-of-sample p-value adjusted for every trial (Benjamini-Hochberg-Yekutieli method) is below 0.05.
++   - The probability of backtest overfitting of the scored set is below 0.25.
++   - A `case-reader` finds that at least 16 of 20 sampled units match the factor's name.
++   - An auditor's separate recomputation matches (`scripts/audit_compare.py`).
++   - After the search, the test-period correlation has the same sign as in training.
++
++   A factor whose sign differs between eras is reported as era-specific, with its sign in each era; that is a finding about change over time, not a failure.
+ 6. **Explanations stay hypotheses.** Why a factor works is written as a hypothesis until a separate check (an experiment, a natural experiment, a sampled-case reading) supports it. Association is not effect.
+ 
+ ## 3. The search loop
+@@ -40,13 +54,17 @@ The proposer may suggest any factor. It may not invent data, invent a finding, o
+ ## 4. Estimators and terms
+ - **Information coefficient (IC):** the rank correlation, across units in one period, between the factor at t and the outcome at t+1. Its mean divided by its standard deviation over periods is the **IC information ratio**, the panel version of a **Sharpe ratio** (in finance, average return divided by its variability).
+ - **Fama-MacBeth regression:** one regression across units per period, with coefficients averaged over periods. Factors are standardized within each period (mean 0, population standard deviation 1). The evaluator uses the averaged coefficients of the selected factors to score units in the tested periods (the combined model). For standard errors on the coefficients themselves, use `linearmodels.FamaMacBeth` with the Newey-West correction, which allows a period's error to resemble the next period's. The coefficient series over time shows how a factor's sign and size change across eras.
+-- **Walk-forward testing:** for each block (year), the evaluator selects factors and fixes their signs using earlier periods only, then scores that block, as a trader would have done at the time. Scores on periods not used to choose the factor or its sign are called out-of-sample (OOS). Training uses all earlier periods (expanding window) or, with `--window-blocks N`, only the last N blocks (rolling window), which follows a change of regime faster. A factor is **stable** when it is selected in at least half the blocks, its out-of-sample correlation has the training sign in at least two thirds of tested blocks (every walk-forward block after the first few training blocks, whether or not the factor was selected there), its pooled out-of-sample t statistic exceeds 2, and every era where it is significant on its own shows the same sign.
++- **Walk-forward testing:** for each block (year), the evaluator selects factors and fixes their signs using earlier periods only, then scores that block, as a trader would have done at the time. Scores on periods not used to choose the factor or its sign are called out-of-sample (OOS). Training uses all earlier periods (expanding window) or, with `--window-blocks N`, only the last N blocks (rolling window), which follows a change of regime faster. The tested blocks are every walk-forward block after the first `--min-train-blocks` blocks (default 3), whether or not the factor was selected there. A factor is **stable** when all four conditions hold.
++  - It is selected in at least half the blocks.
++  - Its out-of-sample correlation has the training sign in at least two thirds of tested blocks.
++  - Its pooled out-of-sample t statistic exceeds 2.
++  - Every era where it is significant on its own shows the same sign.
+ - **Leave one era out:** each era in turn is held out, signs come from the other eras (minus the embargo on both sides), and the held-out era is scored. The same run reports each era's own correlation, adjusted over factors times eras. A factor significant in some era but not stable is **era-specific**.
+ - **Instrumented principal components (IPCA):** a few unobserved factors whose weights on each unit (loadings) depend on the candidates (`ipca.InstrumentedPCA`); used as a comparison, not the main result.
+ - **Competing-risks hazard:** when an outcome can end in several ways, one Cox model per way of ending, with inputs that may change over time (`lifelines.CoxTimeVaryingFitter`).
+ - **Multiple testing and overfitting** (`deflated_alpha`):
+   - adjusted p-values over every trial (Benjamini-Hochberg-Yekutieli and Holm); Harvey and Liu call the resulting reduction of a Sharpe ratio a **haircut**;
+-  - the **deflated Sharpe ratio**, the chance that the best IC information ratio beats the best one expected from the same number of useless trials; the number of trials is the ledger count, and the spread of ratios comes from scored factors only;
++  - the **deflated Sharpe ratio**, the chance that the best IC information ratio beats the best one expected from the same number of useless trials; the number of trials is the count of ids in the trial ledger, and the spread of ratios comes from scored factors only;
+   - the **probability of backtest overfitting (PBO)**, estimated by splitting the periods into blocks and checking, over all halvings, how often the factor that looks best in one half falls below the median in the other. Each IC series is oriented by the registry's expected direction when one is given, else by its pre-test mean; the second choice can make PBO look better, so the feedback reports how many factors were oriented each way.
+ 
+ ## Details
+diff --git a/skills/panel-factor-research/references/checks.md b/skills/panel-factor-research/references/checks.md
+index 9bb43da..ab7f2f3 100644
+--- a/skills/panel-factor-research/references/checks.md
++++ b/skills/panel-factor-research/references/checks.md
+@@ -9,7 +9,7 @@
+ | Check | File | Pass when |
+ |---|---|---|
+ | stable over time | results/factor_summary.tsv | class is stable (walk-forward and era rules in SKILL.md section 4) |
+-| multiple testing | results/factor_summary.tsv | pooled out-of-sample p, BHY-adjusted over all ledger trials, < 0.05 |
++| multiple testing | results/factor_summary.tsv | pooled out-of-sample p, BHY-adjusted over all trials in the trial ledger, < 0.05 |
+ | overfitting | results/kept_set.tsv | PBO of all scored factors < 0.25 (needs at least 16 pre-test periods; otherwise the file states why and the search needs a longer panel) |
+ | meaning | checks/cases_<id>.tsv | case-reader finds at least 16 of 20 sampled units match the factor's name |
+ | recomputation | checks/audit_<id>.tsv (scripts/audit_compare.py) | auditor's separate code matches to 1e-6 on 3 periods |
+diff --git a/skills/research-analysis/SKILL.md b/skills/research-analysis/SKILL.md
+index 021e330..a44ac22 100644
+--- a/skills/research-analysis/SKILL.md
++++ b/skills/research-analysis/SKILL.md
+@@ -1,6 +1,6 @@
+ ---
+ name: research-analysis
+-description: Plan, freeze, check and register an analysis after the data pass their gates and before writing. Covers what each comparison can show, assumptions tested against the data, fixed outcomes and corrections, a light spec, design checklists, the gate 4 audit, and analysis and number IDs. Use before running, freezing or citing any analysis.
++description: Plan, freeze, check and register an analysis after the data pass their gates and before writing. Covers what each comparison can show, assumptions tested against the data, fixed outcomes and corrections, the analysis plan (`analysis_rules.md`), design checklists, the gate 4 audit, and analysis and number IDs. Use before running, freezing or citing any analysis.
+ ---
+ 
+ # Research analysis
+@@ -9,7 +9,7 @@ This stage sits between data that passed gates 1 to 3 (research-data) and writin
+ 
+ ## What it produces
+ - `analysis_rules.md` for the project or document, filled before any analysis is run or cited (template in `templates/`). The same rules go into the header of each analysis script.
+-- A light spec frozen before results are seen, with a count of later changes recorded in DECISIONS. `analysis_rules.md` records what each comparison can show and the claim it allows. The light spec is the whole analysis plan, and when the result goes into a paper it is written as `analysis_rules.md` (`references/spec.md`).
++- `analysis_rules.md` frozen before results are seen, with a count of later changes recorded in DECISIONS. It is the whole analysis plan and records what each comparison can show and the claim it allows. `references/spec.md` keeps its file name and lists the fields of `analysis_rules.md`.
+ - `checks/gate4.tsv` (check, value, expected, pass) from the auditor, and a line in README.md.
+ - One row per accepted analysis in the project's `analysis_index.md` (A01, A02, ...) and one row per number that may enter a paper in `numbers.md` (N01, N02, ...).
+ 
+@@ -19,12 +19,12 @@ This stage sits between data that passed gates 1 to 3 (research-data) and writin
+ 3. **Test the assumptions against the project's own data.** Run the design checks from step 1. A comparison whose assumption the data contradict is marked "no" in the rules table and its dependent results are not reported.
+ 4. **Read definitions from code.** For each term (who is counted, the grouping, where the clock starts, the denominator), open the script that makes it and fill the "Definitions checked in code" table with script and line.
+ 5. **Explore broadly where the design is open.** List several options for design and data splits, and let held-out data choose by a rule stated in advance (`references/spec.md`, broad thinking).
+-6. **Freeze the light spec** before any confirmatory result is seen (`references/spec.md`). Record what data were already looked at. From here on, every change gets a DECISIONS entry with the reason and the running count of changes.
+-7. **Run.** A builder agent runs the frozen spec with a pilot first. The script header carries the rules from step 2.
+-8. **Gate 4.** Hand the spec, the outputs and the claims to an auditor agent (`references/spec.md`, gate 4). A failed check stops the chain. No number moves on until the gate passes.
++6. **Freeze `analysis_rules.md`** before any confirmatory result is seen (`references/spec.md`). Record what data were already looked at. From here on, every change gets a DECISIONS entry with the reason and the running count of changes.
++7. **Run.** A builder agent runs the frozen `analysis_rules.md` with an analysis pilot (a run on a small sample) before the full run. The builder lists in `choices.md` every choice that `analysis_rules.md` did not fix. The script header carries the rules from step 2.
++8. **Gate 4.** Hand `analysis_rules.md`, the builder's `choices.md`, the outputs and the claims to an auditor agent (`references/spec.md`, gate 4). A failed check stops the chain. No number moves on until the gate passes.
+ 9. **Report everything in the rules.** Primary result first, then all other outcomes and periods, nulls included, single p and corrected q (a p-value corrected for testing many outcomes), direct tests of differences (`references/rules.md`, rules 4 to 6).
+ 9b. **For observational comparisons**, fill `reporting_checklist.md` (template `references/reporting-checklist.md`). Mark each item reported (with the section and line), partly reported, not applicable (with the reason), or missing. Never turn the count of items into a quality score.
+-10. **Register.** Add the A row to `analysis_index.md` and the N rows to `numbers.md` (`references/spec.md`, registering). Cite the A and N IDs in the JOURNAL line. Then write the logic chain, confirm it with the researcher, and move to research-writing.
++10. **Register.** The main session adds the A row to `analysis_index.md` and the N rows to `numbers.md` (`references/spec.md`, registering) and cites the A and N IDs in the JOURNAL line. The main session then writes the logic chain to `logic_chain.md` in the task folder or `writing_dir` (research-plan step 8 owns this file). It confirms the chain with the researcher and moves to research-writing.
+ 
+ ## Setup
+ Copy the templates into the project once, never over an existing file.
+@@ -32,20 +32,20 @@ Copy the templates into the project once, never over an existing file.
+ T=<skills_dir>/research-analysis/templates
+ for f in analysis_rules.md analysis_index.md numbers.md; do [ -e "$f" ] || cp "$T/$f" .; done
+ ```
+-`analysis_index.md` and `numbers.md` live once per project and are shared by all its documents. `analysis_rules.md` lives in the project or in each writing folder.
++`analysis_index.md` and `numbers.md` live once per project and are shared by all its documents. `analysis_rules.md` lives in the project or in each `writing_dir`.
+ 
+ ## Rules that hold at every step
+ - Rules are written before results are seen. Changing them after seeing results needs a DECISIONS entry saying what changed, why, and how many times the rules have changed.
+ - A result whose assumption the data contradict is not reported. Either model all the paths or report only what needs no such assumption.
+ - One primary outcome. Never one window or one outcome shown alone.
+ - Audit what is frozen. Exploratory tries are not audited one by one.
+-- Every number that may enter a paper traces to a result file, a script and its code version.
++- Every number that may enter a paper meets the tracing rule in `references/spec.md` (gate 4).
+ 
+ ## Details
+ | File | Read when |
+ |---|---|
+ | `references/rules.md` | Filling `analysis_rules.md` (steps 2 to 4) and reporting results (step 9). The seven analysis rules in full. |
+-| `references/spec.md` | Exploring designs (step 5), freezing the spec (step 6), gate 4 (step 8), registering IDs (step 10). |
++| `references/spec.md` | Exploring designs (step 5), freezing `analysis_rules.md` (step 6), gate 4 (step 8), registering IDs (step 10). |
+ | `references/designs.md` | Naming the design and testing its assumptions (steps 1 and 3). One checklist per common design. |
+ | `templates/analysis_rules.md` | Step 2. Comparisons, outcomes, groups, corrections, definitions. |
+ | `templates/analysis_index.md` | Step 10. One row per analysis (A##). |
+diff --git a/skills/research-analysis/references/rules.md b/skills/research-analysis/references/rules.md
+index f047519..12fa900 100644
+--- a/skills/research-analysis/references/rules.md
++++ b/skills/research-analysis/references/rules.md
+@@ -9,7 +9,7 @@ For every comparison, state the question, how the data were produced, and what t
+ If the data contradict an assumption, do not report results that depend on it. Either model all the paths, or report only what needs no such assumption. If modelling all paths is not feasible, say so and stop there. The checks for each design are in `designs.md`.
+ 
+ ## 3. Outcomes, periods, groups and corrections are fixed in advance
+-They follow an existing standard, which is an earlier paper of the project or the field's usual measures. Name the standard in the rules file. Name one primary outcome. Cover more than one side of the behaviour, such as whether it happens and how much, and short and long term. Fix the periods, where the clock starts, and who counts in each period (complete follow-up). Fix subgroups in advance together with the test of the difference between them.
++They follow an existing standard, which is an earlier paper of the project or the field's usual measures. Name the standard in `analysis_rules.md`. Name one primary outcome. Cover more than one side of the behaviour, such as whether it happens and how much, and short and long term. Fix the periods, where the clock starts, and who counts in each period (complete follow-up). Fix subgroups in advance together with the test of the difference between them.
+ 
+ ## 4. Report everything in the rules
+ The primary result comes first, then all other outcomes and all periods, including null results. Never show one window or one outcome alone.
+diff --git a/skills/research-analysis/references/spec.md b/skills/research-analysis/references/spec.md
+index 1146b18..fac3d7e 100644
+--- a/skills/research-analysis/references/spec.md
++++ b/skills/research-analysis/references/spec.md
+@@ -1,4 +1,6 @@
+-# Light spec, design exploration, gate 4 and registering
++# `analysis_rules.md`, design exploration, gate 4 and registering
++
++This file keeps the name `spec.md`; the document it describes is `analysis_rules.md`, the analysis plan.
+ 
+ ## Broad thinking for design (not a gate)
+ - For analysis design and data splits, list several options and let held-out data choose among them by a rule stated before the held-out data are used.
+@@ -6,7 +8,7 @@
+ - Keep raw information until a stated rule removes it.
+ - Do not audit every exploratory try. Audit what is frozen.
+ 
+-## Light spec (pre-registration-lite)
++## `analysis_rules.md` (pre-registration-lite)
+ Write it before confirmatory results are seen and freeze it. It contains these fields.
+ - Question and comparison.
+ - How the data were produced and what they can show.
+@@ -21,20 +23,20 @@ Write it before confirmatory results are seen and freeze it. It contains these f
+ - Checks (the design checks from `designs.md`).
+ - What would change the plan.
+ 
+-When the result goes into a paper, the spec is written as `analysis_rules.md` from `templates/`. Changes after freezing are recorded in DECISIONS with the reason and how many changes there have been so far.
++Write it from `templates/analysis_rules.md`. Changes after freezing are recorded in DECISIONS with the reason and how many changes there have been so far.
+ 
+ ## Gate 4. Analysis
+ The gate writes `checks/gate4.tsv` (check, value, expected, pass) and a line in README.md. A failing gate stops the chain. Later scheduled jobs use a "run only if the previous step succeeded" dependency, and no agent is dispatched past a failed gate.
+-- A light spec frozen before results were seen, with its change count.
++- `analysis_rules.md` frozen before results were seen, with its change count.
+ - Independent recomputation of the primary estimate by an auditor agent with separate code.
+ - Leakage audit. Treatment or outcome information never enters features or selection. Folds and test sets are used once.
+ - Every number that may enter a paper traces to a result file, a script and its code version.
+ 
+-Hand-off to the auditor. Give it the frozen spec or `analysis_rules.md`, the results folders with their manifests, the builder's summary of claims, and an `audit/` folder to write into. It returns pass or fail per check with evidence. The main session accepts the analysis only when every check passes or the researcher has decided on each failure in DECISIONS.
++Hand-off to the auditor. Give it the frozen `analysis_rules.md`, the results folders with their manifests, the builder's summary of claims, the builder's `choices.md` (every choice `analysis_rules.md` did not fix), and an `audit/` folder to write into. It returns pass or fail per check with evidence. The main session accepts the analysis only when every check passes or the researcher has decided on each failure in DECISIONS.
+ 
+ ## Registering
+-After gate 4 passes:
+-1. Add one row to the project's `analysis_index.md` with the next ID (A01, A02, ...). Fill question, script, result files, key numbers, the notes section and status. Never delete rows. A replaced analysis is marked "superseded by A##".
++After gate 4 passes, the main session does these steps.
++1. Add one row to the project's `analysis_index.md` with the next ID (A01, A02, ...). Fill question, script, result files, the N IDs of its numbers in `numbers.md`, the notes section and status. Never delete rows. A replaced analysis is marked "superseded by A##".
+ 2. Add one row to `numbers.md` for each number that may enter a paper, with the next ID (N01, N02, ...). Each row names the analysis ID, the comparison (the two groups), the measure and where its clock starts, the estimate, its interval, p and q where relevant, and whether it holds (interval excludes zero, survives correction).
+ 3. Cite the A and N IDs in the JOURNAL line of the day.
+-4. Write the logic chain from the N rows, confirm it with the researcher, then use research-writing.
++4. Write the logic chain from the N rows to `logic_chain.md` in the task folder or `writing_dir` (research-plan step 8 owns this file), confirm it with the researcher, then use research-writing.
+diff --git a/skills/research-analysis/templates/analysis_index.md b/skills/research-analysis/templates/analysis_index.md
+index 71f27f3..72a2b65 100644
+--- a/skills/research-analysis/templates/analysis_index.md
++++ b/skills/research-analysis/templates/analysis_index.md
+@@ -1,6 +1,6 @@
+ # Analysis index
+ <!-- One row per analysis in the project. Agents look up evidence here first. Never delete rows. Mark superseded ones. -->
+ 
+-| id | date | question | script | result file(s) | key numbers | notes section | status |
++| id | date | question | script | result file(s) | N IDs in numbers.md | notes section | status |
+ |---|---|---|---|---|---|---|---|
+ | A01 | | | | | | | current / superseded by A0? |
+diff --git a/skills/research-analysis/templates/analysis_rules.md b/skills/research-analysis/templates/analysis_rules.md
+index 5fda778..726386b 100644
+--- a/skills/research-analysis/templates/analysis_rules.md
++++ b/skills/research-analysis/templates/analysis_rules.md
+@@ -23,6 +23,10 @@ Changes after seeing results: add a DECISIONS entry (what changed, why, how many
+ ## Multiple comparisons
+ - Families and correction (e.g. Benjamini-Hochberg over ...):
+ 
++## Tolerance for independent recomputation
++- Counts and sample sizes: exact match.
++- Estimates and intervals: absolute difference at most ____ (state the number before the run; used by research-plan step 6 acceptance).
++
+ ## Definitions checked in code
+ | term | definition as in the code | script and line |
+ |---|---|---|
+diff --git a/skills/research-data/SKILL.md b/skills/research-data/SKILL.md
+index 9bff564..324d45f 100644
+--- a/skills/research-data/SKILL.md
++++ b/skills/research-data/SKILL.md
+@@ -1,6 +1,6 @@
+ ---
+ name: research-data
+-description: Staged checks for research data and pipelines - raw data integrity and coverage, a pilot on a small sample with real cases and independent recomputation, the full run, and the analysis audit - plus measurement audits (precision and recall of a rule against real cases). Use whenever new raw data arrive, before a pipeline is run at full scale, before an analysis is frozen, or when a measure is defined by a rule. Strict rigor level of research-plan, which sets how many independent checks a result needs. The levels are defined in research-plan's references/rigor-levels.md.
++description: Staged checks for research data and pipelines - raw data integrity and coverage, a data pilot on a small sample with real cases and independent recomputation, the full run, and the analysis audit - plus measurement audits (precision and recall of a rule against real cases). Use whenever new raw data arrive, before a pipeline is run at full scale, before an analysis is frozen, or when a measure is defined by a rule. Strict rigor level of research-plan, which sets how many independent checks a result needs. The levels are defined in research-plan's references/rigor-levels.md.
+ ---
+ 
+ # Research data gates
+@@ -17,11 +17,11 @@ Each gate writes `checks/gate<N>.tsv` (check, value, expected, pass) and a line
+ - Keep missing, structurally absent (the field cannot exist for this row), and true zero distinct in every derived table. Never fill one with another without a rule written in the README.
+ - Write README.md in the raw folder (source URL, date, checks) and an entry in the shared resource list named in the project profile (see research-records, shared resources registry section).
+ 
+-## Gate 2. Pilot on a small sample
++## Gate 2. Data pilot on a small sample
+ - Run the whole pipeline on about 1% or one period.
+ - Draw a fixed-seed random sample of records (about 50 to 500) and compare each with the original source (API, raw file) field by field.
+ - A row cap or `head` reads the start of a file, not a random sample. Before reading summaries of a partial read, check how the file is ordered (by time, page, user or outcome), and draw samples with a fixed seed from the whole file.
+-- Recompute the pilot outputs with separately written code (different library or method); agreement must be exact for counts.
++- Recompute the data pilot outputs with separately written code (different library or method); agreement must be exact for counts.
+ - Read real cases: for any rule-based measure, look at examples counted and not counted (case-reader agent), and note what the rule gets wrong.
+ - Check information timing: no feature uses information from after the point it claims to describe.
+ 
+@@ -33,15 +33,12 @@ Each gate writes `checks/gate<N>.tsv` (check, value, expected, pass) and a line
+ Describing the data, finding breaks and unusual episodes, and building descriptive figures follow the `research-explore` skill. Patterns found there are questions, tested later on data not used to find them.
+ 
+ ## Gate 4. Analysis
+-- A light spec frozen before results are seen, see the research-analysis skill (light spec section). Changes after freezing are recorded with the reason and how many changes there have been.
+-- Independent recomputation of the primary estimate by an auditor agent with separate code.
+-- Leakage audit: treatment or outcome information never enters features or selection; folds and test sets used once.
+-- Every number that may enter a paper traces to a result file, a script and its code version.
++Gate 4 is defined and owned by the research-analysis skill. Its checks are in `references/spec.md`, section "Gate 4. Analysis" (installed at `~/.claude/skills/research-analysis/references/spec.md`), and it runs as research-analysis step 8.
+ 
+ ## Choosing a measure
+ 1. Search first for a published, open-source model or validated measure of the concept (for example a released classifier, a lexicon or codebook with a validation paper, a platform field that records the concept directly). Record the search in the lit library and in the shared resource list named in the project profile.
+ 2. Use it when one exists, with its version, link and the validation numbers its authors report. Re-validate it on the project's own data per compared group (measurement audit below).
+-3. A keyword list, regular expression or direct search made up for this project is used only when no published measure fits, and the spec says why the published ones do not fit.
++3. A keyword list, regular expression or direct search made up for this project is used only when no published measure fits, and `analysis_rules.md` says why the published ones do not fit.
+ 4. Every keyword, pattern or search term carries a source link that justifies it. The source can be a paper that used it, the platform's documentation or policy page, or a template or page name on the platform. A term with no source is marked "added by us" and its precision is reported separately.
+ 5. A measure is reported under its observed definition ("edited a page in the Teahouse namespace"), not the concept, unless the audit shows it captures the concept.
+ 
+@@ -51,7 +48,7 @@ When a measure is a rule (for example, in a study of an online platform, "asked
+ - After each audit, split the errors into false positives and false negatives, group them by shared traits (language, namespace, period, user tenure, bot or human), and turn each group into one change. The change is a better rule, a better source, a narrower definition, or a note on what the measure does not count. Keep the examples as a fixed regression sample that is rerun after each change.
+ 
+ ## Broad thinking for design (not a gate)
+-For analysis design and data splits, list several options and let held-out data choose by a stated rule; avoid researcher-made categories when platform records exist; keep raw information until a rule removes it. Do not audit every exploratory try; audit what is frozen.
++For analysis design and data splits, list several options and let held-out data choose among them (the rule is in research-analysis `references/spec.md`, broad thinking); avoid researcher-made categories when platform records exist; keep raw information until a rule removes it. Do not audit every exploratory try; audit what is frozen.
+ 
+-## Where the analysis spec lives
+-The light spec (the pre-registration-lite fields filled in before gate 4) is written and owned by the research-analysis skill, not here. Freeze it there before looking at results; this skill only requires that gate 4 point to a frozen copy.
++## Where `analysis_rules.md` lives
++`analysis_rules.md` (the analysis plan, with the pre-registration-lite fields filled in before gate 4) is written and owned by the research-analysis skill, not here. Freeze it there before looking at results; this skill only requires that gate 4 point to a frozen copy.
+diff --git a/skills/research-explore/SKILL.md b/skills/research-explore/SKILL.md
+index 417c56d..3ee147e 100644
+--- a/skills/research-explore/SKILL.md
++++ b/skills/research-explore/SKILL.md
+@@ -1,6 +1,6 @@
+ ---
+ name: research-explore
+-description: Exploratory and descriptive analysis of large observational data (panels, event logs, platform histories) between the data checks and any confirmatory analysis - column profiles by period computed in duckdb, a standard set of descriptive views (an atlas), checks for the traps that make observational comparisons wrong, and a log of every look so that ideas found while exploring are tested later on data not used to find them. Use when a new table is ready to be understood, when a researcher asks "what is in the data" or wants figures to understand it, or before writing a spec for an observational study.
++description: Exploratory and descriptive analysis of large observational data (panels, event logs, platform histories) between the data checks and any confirmatory analysis - column profiles by period computed in duckdb, a standard set of descriptive views (an atlas), checks for the traps that make observational comparisons wrong, and a log of every look so that ideas found while exploring are tested later on data not used to find them. Use when a new table is ready to be understood, when a researcher asks "what is in the data" or wants figures to understand it, or before writing `analysis_rules.md` for an observational study.
+ ---
+ 
+ # Research explore
+@@ -10,24 +10,24 @@ Exploration looks at the data to learn what is there and to generate questions.
+ ## 1. Rules
+ 1. **Everything at full scale, nothing in memory.** Profiles and atlas views are computed in duckdb on all rows. A sample is used only for reading real cases (`case-reader`), drawn with a fixed seed from the whole table.
+ 2. **No fixed thresholds.** Where business-analysis checklists say "flag above 5% missing" or "|r| > 0.8", compare each statistic with its own history (by period) and report a sweep of cut-offs, so the reader sees how the list changes with the cut-off.
+-3. **Every look is logged.** `explore_log.tsv` in the task folder has one row per question asked of the data: date, question, query or script, result file, what was seen, and whether it became a hypothesis. A hypothesis found here enters a factor registry or a spec with source `data:<result file>:<where>` and is tested later on periods or units not used to find it.
++3. **Every look is logged.** `explore_log.tsv` in the task folder has one row per question asked of the data: date, question, query or script, result file, what was seen, and whether it became a hypothesis. A hypothesis found here enters a factor registry or `analysis_rules.md` with source `data:<result file>:<where>` and is tested later on periods or units not used to find it.
+ 4. **Platform changes are expected, not noise.** Every break found is checked against the dated timeline of platform changes (policies, tools, interface) before it is called a finding or an error.
+ 5. **Descriptive wording.** Results are written as what was observed in which group and period. Words of cause (effect, impact, leads to, because) are reserved for designs that support them.
+ 
+ ## 2. Steps
+ 1. **Profile by period.** `scripts/profile_by_period.py DATA --time COL --grain month --key ID --out profile/` writes the column profile (role, missing share, distinct values, quantiles), the same statistics per period, breaks, the key check, and coverage. A break is a period whose value is far from its recent past: the robust z is the gap from the median of the previous 12 periods divided by their median absolute deviation (MAD, a spread measure that a single extreme period cannot inflate), and periods are listed for cut-offs k = 3, 4, 5 and 6 (z beyond k), and the coverage of the first and last period. Read `breaks.tsv` against the platform timeline; the breaks found here are also the candidate era boundaries for `panel-factor-research`; read `coverage.tsv` for partial first and last periods.
+-2. **Traps.** Work through `references/pitfalls.md` and write `checks/explore_pitfalls.tsv` (trap, how checked, value, verdict). The traps that matter most for observational platform data are composition shift, survivorship, definition changes across eras, actor concentration, and selection on the outcome.
++2. **Traps.** Work through `references/pitfalls.md` and write `checks/explore_pitfalls.tsv` (trap, how checked, value, verdict). The verdict is pass, trap-found or open. Each trap-found or open row becomes a question in `explore_log.tsv`; it does not stop exploration and is listed in `explore.md`. The traps that matter most for observational platform data are composition shift, survivorship, definition changes across eras, actor concentration, and selection on the outcome.
+ 3. **Atlas.** Build the standard views in `references/atlas.md` for the units and outcomes of the study: units per cohort; outcome by cohort and age (a retention matrix); composition of the main groupings over time; rates of each event type per unit and period; who acts (actor types and the share of the top actors); distributions on log scales for heavy tails; and raw against within-group comparisons for every relationship shown. Each figure has a caption stating what it shows and a table of the plotted numbers with their source file.
+ 4. **Groups from data.** When groups are needed, cluster with the number of groups chosen by stability across resamples (adjusted Rand index: agreement between two groupings of the same units, 0 for chance and 1 for identical) and reported over a range, not a fixed 3 to 7 groups; describe each group by its feature profile and examples, and compare with any hand-made grouping.
+-5. **Question loop.** For the substance of exploration, take each big question from the project goal and answer it one step at a time (question, expectation, figure, what was seen, traps, explanations, separating check, next question), one agent per big question, with the main session reviewing every step before the next. Protocol in `references/question-loop.md`.
++5. **Question loop.** For the substance of exploration, take each big question from the project goal (the goal statement at the top of `research_map.md`, in the researcher's words, with its date) and answer it one step at a time (question, expectation, figure, what was seen, traps, explanations, separating check, next question), one agent per big question, with the main session reviewing every step before the next. Protocol in `references/question-loop.md`.
+ 6. **Write up.** `explore.md` in the task folder: what the data contain, the traps checked and their verdicts, the atlas with one sentence per figure, and a list of questions raised, each pointing to its log row. Questions go to the researcher; none is presented as a result.
+ 
+ ## 3. Third-party skills installed alongside
+-These are business-analysis skills (MIT and Apache-2.0 licences). Borrow their checklists; apply rules 1 and 2 above in place of their thresholds and pandas scripts.
++These are business-analysis skills (MIT and Apache-2.0 licences). They are installed in `~/.claude/skills/<name>/` (checked 2026-12-12) and are not part of this repository. Borrow their checklists; apply rules 1 and 2 above in place of their thresholds and pandas scripts.
+ 
+ | Skill | Borrow | Replace |
+ |---|---|---|
+-| `da-programmatic-eda` | the 40-item checklist (`references/eda_checklist.md`) as a reminder list | pandas scripts (use `profile_by_period.py`); fixed thresholds |
++| `da-programmatic-eda` | the 40-item checklist (`~/.claude/skills/da-programmatic-eda/references/eda_checklist.md`) as a reminder list | pandas scripts (use `profile_by_period.py`); fixed thresholds |
+ | `da-data-quality-audit` | quality dimensions and scorecard layout | covered by `research-data` gate 1 |
+ | `da-cohort-analysis` | the cohort by age retention matrix and its heat map | SQL and pandas builders (use duckdb on the full table) |
+ | `da-time-series-analysis` | decomposition into trend, season and remainder; reading anomalies against an event log | a single 3-sd rule and a 20% hold-out (use the sweep and walk-forward of `panel-factor-research`) |
+@@ -43,4 +43,4 @@ These are business-analysis skills (MIT and Apache-2.0 licences). Borrow their c
+ | `references/pitfalls.md` | step 2, and before showing any comparison between groups or periods |
+ | `references/atlas.md` | step 3, choosing the standard views |
+ | `scripts/profile_by_period.py` | step 1 |
+-| `references/question-loop.md` | step 5: running or steering a big question step by step |
++| `references/question-loop.md` | step 5: running or reviewing a big question step by step |
+diff --git a/skills/research-explore/references/pitfalls.md b/skills/research-explore/references/pitfalls.md
+index 83803ff..fab638d 100644
+--- a/skills/research-explore/references/pitfalls.md
++++ b/skills/research-explore/references/pitfalls.md
+@@ -12,7 +12,7 @@ Each trap: what goes wrong, an example from platform data, and the check. Items
+ | Time zone (kw) | sources with different clocks are joined | logs in UTC, a policy dated in local time | all times in UTC; dated events converted with their source |
+ | Selection on the outcome (kw) | groups are defined by something that happens after, or because of, the outcome | "newcomers who reached 100 edits received more thanks" | groups only from information before the outcome window; a time line for every variable |
+ | Composition shift (Simpson's paradox, kw) | an overall trend comes from a change in who is in the data, and reverses within groups | (constructed case) the share of newcomers whose edits are undone (reverted) could stay flat overall while rising among those who start on published articles, if more and more newcomers start in a holding area for unpublished pages, where edits are rarely undone | show raw and within-group series; decompose change into a between-group (mix) part and a within-group part |
+-| Actor concentration | one actor or bot drives a series | one account sent 77% of a month's welcomes | top-actor share and concentration index per period; series with and without flagged actors |
++| Actor concentration | one actor or bot drives a series | one account sent 9,341 of 12,047 welcome messages in February 2019 (project icwsm_2028_newcomer_observation, folder `Date/2026-12/2026-12-12/reception_index_v01/`, `README.md` section 1 and `results/dip/welcome_by_sender.tsv`) | top-actor share and concentration index per period; series with and without flagged actors |
+ | Look-ahead (kw) | a variable uses information from after the time it describes | "messages received in the first year" used to explain staying past day 30 | truncation test: recompute from records before the cut time |
+ | Many looks (kw: multiple testing, cherry-picked ranges) | the one striking pattern among many looks is reported | trying ten windows and showing the clearest | every look in `explore_log.tsv`; patterns found here are tested on data not used to find them |
+ | Small cells (kw) | rates from a few units look extreme | a type with 40 newcomers in one year | n on every point; intervals; minimum n stated in the caption |
+diff --git a/skills/research-explore/references/question-loop.md b/skills/research-explore/references/question-loop.md
+index 87cb3a7..9be52bc 100644
+--- a/skills/research-explore/references/question-loop.md
++++ b/skills/research-explore/references/question-loop.md
+@@ -7,7 +7,7 @@ Use literal, measurable terms in every question and entry. Each term is defined
+ 
+ ## One step
+ Each step is one entry in the question's `README.md`, written in this order before the next step starts:
+-1. **Question and why now.** The sub-question, and why it follows from the project goal or from the previous step's result. A question that does not follow from either is drift.
++1. **Question and why now.** The sub-question, and why it follows from the project goal or from the previous step's result. A question that follows from neither is narrowing. Narrowing is work that serves no row of `research_map.md`, or that narrowed to one question, one outcome or one hand-picked value while other rows had no running work. The main session records it in the scope log, the section of `research_map.md` that records each narrowing, its date and what was done.
+ 2. **Expectation.** What we expect to see and why, written before looking.
+ 3. **Data.** Tables used, units, periods, and what is left out and why.
+ 4. **Figure.** One figure that answers the question (the atlas views are the default forms), with its table of plotted numbers.
+diff --git a/skills/research-plan/SKILL.md b/skills/research-plan/SKILL.md
+index ec04549..e25d2cb 100644
+--- a/skills/research-plan/SKILL.md
++++ b/skills/research-plan/SKILL.md
+@@ -1,19 +1,30 @@
+ ---
+ name: research-plan
+-description: How the main session plans a research task, decides what runs inline, on a scheduler, or in subagents (which agent, which model, in parallel or not), where the line sits between what it decides alone and what needs the researcher, and how finished work is checked and accepted. Use at the start of any task with more than one step, before dispatching any subagent or heavy job, and when the researcher asks how to split work. Keeps the project's research map, data inventory and drift checkpoints so work does not narrow onto one point. Works with research-data (data checks), research-writing (writing), research-records (records).
++description: How the main session plans a research task, decides what runs inline, on a scheduler, or in subagents (which agent, which model, in parallel or not), where the line sits between what it decides alone and what needs the researcher, and how finished work is checked and accepted. Use at the start of any task with more than one step, before dispatching any subagent or Slurm job, and when the researcher asks how to split work. Keeps the project's research map, data inventory and scope checkpoints so work does not narrow onto one question. Works with research-data (data checks), research-writing (writing), research-records (records).
+ ---
+ 
+ # Research plan
+ 
+-The main session (a strong reasoning model) plans, decides and accepts. Subagents do one bounded task each. A batch scheduler (e.g. Slurm) does computation.
++The main session (the opus tier in `references/task-types.md`) plans, decides and accepts. Subagents do one bounded task each. A batch scheduler (e.g. Slurm) does computation.
+ 
+-## 0. Research map, data inventory, drift checkpoints
+-Every project keeps `research_map.md` at its root (north star in the researcher's words, principles, pillars and workstreams with status, decisions waiting, drift log) and, if it models data, a data inventory. Read the map at session start and before planning. Three checkpoints, answered in writing in the spec or STATUS.md: before dispatching (which map row; which inventory rows are used or left out; every window, threshold, horizon or k is data-defined or swept, never one hand-picked value except a labeled pilot; at least two angles on any outcome); when accepting (read in the code which features, windows and sample were used); and a map review every few results and at the end of each session (update statuses, start a workstream for any idle pillar, log drift, tell the researcher in one line which pillar lags). Details, templates and the signs of drift are in `references/vision-and-drift.md`.
++## 0. Research map, data inventory, scope checkpoints
++Every project keeps `research_map.md` at its root and, if it models data, a data inventory. The map has six sections: the project goal (the goal statement, in the researcher's words, with its date), principles, research areas and workstreams, decisions waiting, map reviews, and the scope log. A research area is a lettered row group (A, B, C...), each a part of the project goal with its own workstreams. Narrowing is work that serves no row of the map, or that narrowed to one question, one outcome or one hand-picked value while other rows had no running work. The scope log is the section of the map that records each narrowing, its date and what was done.
++
++If `research_map.md` or `project_profile.md` is missing at the project root, create it before planning. Copy `<skills_dir>/research-plan/templates/research_map.md`, and copy `templates/project_profile.md` from the root of the skills repository (the folder `install.sh` was run from; the installer does not copy it into `<skills_dir>`). Fill in only what the project's files state, leave the other fields blank, and ask the researcher for the goal statement.
++
++Read the map at session start and before planning. Three checkpoints, answered in writing in `analysis_rules.md` or STATUS.md: before dispatching (which map row; which inventory rows are used or left out; every window, threshold, horizon or k is data-defined or swept, never one hand-picked value except a labeled analysis pilot; at least two angles on any outcome); when accepting (read in the code which features, windows and sample were used); and a map review every few results and at the end of each session (update statuses, start a workstream for any research area without running work, write each narrowing in the scope log, tell the researcher in one line which research area lags). Details and the signs of narrowing are in `references/vision-and-drift.md`.
+ 
+ ## 1. Before dispatching: the task graph
+ Write the task graph into `STATUS.md` in the task folder: subtasks, inputs, outputs, dependencies, and for each subtask its type, executor, model, rigor level, and the check that accepts it. Mark which subtasks are independent; those start together.
+ 
+-Ask four questions per subtask: does it need judgment (if not, it is a script or a scheduled job, not an agent); is its input ready (if not, chain it with scheduler dependencies and dispatch the agent only when the data exist, never dispatch an agent to wait for a job); can it be split, by period, section, question or file (split into job arrays or parallel agents); who checks it (a different agent with fresh context, not reading the executor's code first where possible).
++Answer four questions per subtask:
++
++| Question | Rule |
++|---|---|
++| Does it need judgment? | If not, it is a script or a scheduled job, not an agent. |
++| Is its input ready? | If not, chain it with scheduler dependencies and dispatch the agent only when the data exist. Never dispatch an agent to wait for a job. |
++| Can it be split by period, section, question or file? | If so, split it into job arrays or parallel agents. |
++| Who checks it? | A different agent with fresh context, which does not read the executor's code first where possible. |
+ 
+ Do not spawn an agent for a task smaller than its own startup cost. Small lookups, one grep, one table, reading one file stay inline.
+ 
+@@ -21,7 +32,7 @@ Do not spawn an agent for a task smaller than its own startup cost. Small lookup
+ Which executor and model fits a task, and how parallel it can be, is in `references/task-types.md`. The rigor level (strict, broad, light) that each kind of task needs is in `references/rigor-levels.md`.
+ 
+ ## 3. Briefing a subagent
+-Keep prompts short; the agent definition holds the standing rules. Give the one task, exact paths, the deliverables, what counts as done, the rigor level, and the return format. Conventions for skill paths and the project profile file are in `references/briefing.md`.
++Give only the facts of the task; the agent definition holds the standing rules. Give the one task, exact paths, the deliverables, what counts as done, the rigor level, and the return format. Conventions for skill paths and the project profile file are in `references/briefing.md`.
+ 
+ ## 4. Decision boundary
+ Every plan states this boundary explicitly and the main session records which side each choice fell on in STATUS.md or DECISIONS.md, labeled "decided without the researcher" when it is the main session's own call.
+@@ -29,30 +40,33 @@ Every plan states this boundary explicitly and the main session records which si
+ | Decided without the researcher (main session decides, records in DECISIONS) | Needs the researcher |
+ |---|---|
+ | Implementation details | Anything that changes a claim of the paper |
+-| A choice among options that were written down in advance | A spec change made after results were seen |
++| A choice among options that were written down in advance | A change to `analysis_rules.md` made after results were seen |
+ | Merging review rounds into one list | Publishing |
+ | Reruns after a fix | Deleting or moving real files |
+-| | A new analysis direction outside the spec |
++| | A new analysis direction outside `analysis_rules.md` |
+ | | The same check failing twice |
+ 
+-In autonomous runs, after four stages accepted in a row without the researcher, write a full summary checkpoint in STATUS.md (decisions made alone, numbers that changed, pillars touched) before the next stage, so the researcher can review in one place. This does not pause the work. It only writes the record.
++In autonomous runs, after four stages accepted in a row without the researcher, write a full summary checkpoint in STATUS.md (decisions made alone, numbers that changed, research areas touched) before the next stage, so the researcher can review in one place. This does not pause the work. It only writes the record.
+ 
+ ## 5. Stage gate
+-Every stage (data build, pilot, full run, analysis, draft) ends with a `checks/*.tsv` file (check, value, expected, pass). The next stage does not start, and no agent is dispatched into it, until that file shows every row passing. The scheduler chain itself enforces the gate. The job that reads a `checks/*.tsv` exits non-zero when any row fails, and later jobs depend on it with `afterok`. A gate that only prints a warning is not a gate.
++Every stage (data build, data pilot, analysis pilot, full run, analysis, draft) ends with a `checks/*.tsv` file (check, value, expected, pass). The next stage does not start, and no agent is dispatched into it, until that file shows every row passing. The scheduler chain itself enforces the gate. The job that reads a `checks/*.tsv` exits non-zero when any row fails, and later jobs depend on it with `afterok`. A gate that only prints a warning is not a gate.
+ 
+ ## 6. Accepting finished work
+-Three layers: the executor's own self-check against the spec and its checks files; for strict-rigor work, an independent agent that recomputes key numbers or reads sampled cases; then the main session reading the summary and the checks table, spot-checking a number or two, and accepting, sending back, or escalating under the decision boundary above. Full detail in `references/acceptance.md`.
++Three layers: the executor's own self-check against `analysis_rules.md` and its checks files; for strict-rigor work, an independent agent that recomputes the numbers listed in numbers.md or reads sampled cases; then the main session reading the summary and the checks table and spot-checking one or two numbers.
++
++Accept when every row of the stage's `checks/*.tsv` passes and the independent recomputation matches the executor's numbers within the tolerance stated in `analysis_rules.md` (exact for counts). Otherwise send the work back with the failing rows. Escalate to the researcher instead when an item is on the "needs the researcher" list in step 4 or the same check fails twice. Full detail in `references/acceptance.md`.
+ 
+ ## 7. Token rules
+-Waiting, context hygiene, and model-tier defaults are in `references/token-rules.md`. Tag every agent description and Slurm job name with a short task tag so research-records' cost ledger can group costs by task, and give each workstream its own conversation, compacted at milestones, since the main session is the largest token cost when its context runs long.
++Waiting, context hygiene, and model-tier defaults are in `references/token-rules.md`. Tag every agent description and Slurm job name with a task tag that matches a row of the cost ledger's `tags.tsv`, so research-records' cost ledger can group costs by task, and give each workstream its own conversation, compacted at milestones, since the main session is the largest token cost when its context runs long.
+ 
+ ## 8. From results to writing
+-After strict checks pass: register the result in the project's analysis_index.md, write numbers.md (each number that may enter the paper, its comparison, interval, whether it holds), write the logic chain and confirm it with the researcher, then use research-writing.
++After strict checks pass, the main session registers the result in the project's analysis_index.md and writes numbers.md (each number that may enter the paper, its comparison, interval, whether it holds); both templates are in research-analysis `templates/`. The main session then writes the logic chain to `logic_chain.md` in the task folder or `writing_dir`, registers the A and N rows it cites, confirms it with the researcher, and then uses research-writing. research-analysis step 10 points here.
+ 
+ ## Details
+ | File | Read when |
+ |---|---|
+-| `references/vision-and-drift.md` | starting a session, planning, dispatching, accepting a result, or noticing work narrowing onto one point |
++| `references/vision-and-drift.md` | starting a session, planning, dispatching, accepting a result, or noticing work narrowing onto one question |
++| `templates/research_map.md` | creating `research_map.md` in a project that has none (step 0) |
+ | `references/task-types.md` | choosing an executor, model, or parallelism for a subtask |
+ | `references/rigor-levels.md` | deciding how much checking a subtask needs |
+ | `references/briefing.md` | writing a subagent prompt that names a skill's scripts or the project profile |
+diff --git a/skills/research-plan/references/acceptance.md b/skills/research-plan/references/acceptance.md
+index b6c4e70..56f442e 100644
+--- a/skills/research-plan/references/acceptance.md
++++ b/skills/research-plan/references/acceptance.md
+@@ -1,7 +1,7 @@
+ # Accepting finished work (three layers)
+ 
+-1. Self-check by the executor: spec items ticked, `checks/` written, choices beyond the spec listed, `manifest.json` written for any results folder (`scripts/manifest.py` in research-records).
+-2. Independent check (strict level only): another agent recomputes key numbers with separate code, reads sampled real cases, checks leakage; findings as severity, location, issue, fix; each claim marked confirmed, false or unverified after opening the file.
+-3. Main-session acceptance: first check in the code which features, windows and sample were actually used, against the spec and the data inventory (references/vision-and-drift.md). Then read the summary, the checks table and a word-level or number-level diff, and spot-check one or two numbers yourself. Then answer three questions in STATUS.md before accepting. Did this stage accept every reviewer or auditor point without pushback (if so, check that at least the points that change a claim were verified against the code or source)? Did it add anything the spec or the merged list did not ask for? Is every deliverable of the stage present? Then accept, send back, or ask the researcher.
++1. Self-check by the executor: `analysis_rules.md` items ticked, `checks/` written, choices beyond `analysis_rules.md` listed, `manifest.json` written for any results folder (`scripts/manifest.py` in research-records).
++2. Independent check (strict level only): another agent recomputes the numbers listed in numbers.md with separate code, reads sampled real cases, checks leakage; findings as severity, location, issue, fix; each claim marked confirmed, false or unverified after opening the file.
++3. Main-session acceptance: first check in the code which features, windows and sample were actually used, against `analysis_rules.md` and the data inventory (references/vision-and-drift.md). Then read the summary, the checks table and a word-level or number-level diff, and spot-check one or two numbers yourself. Then answer three questions in STATUS.md before accepting. Did this stage accept every reviewer or auditor point without pushback (if so, check that at least the points that change a claim were verified against the code or source)? Did it add anything `analysis_rules.md` or the merged list did not ask for? Is every deliverable of the stage present? Then accept, send back, or escalate by the acceptance rule in SKILL.md step 6.
+ 
+-Go to the researcher when a result changes a claim of the paper, when a choice is outside the spec, or when the same item failed twice (see the decision boundary table in SKILL.md). Everything else is decided by the main session and listed under "Decided without the researcher" in STATUS.md.
++Go to the researcher when a result changes a claim of the paper, when a choice is outside `analysis_rules.md`, or when the same item failed twice (see the decision boundary table in SKILL.md). Everything else is decided by the main session and listed under "Decided without the researcher" in STATUS.md.
+diff --git a/skills/research-plan/references/briefing.md b/skills/research-plan/references/briefing.md
+index 52e0df7..76563ab 100644
+--- a/skills/research-plan/references/briefing.md
++++ b/skills/research-plan/references/briefing.md
+@@ -1,7 +1,7 @@
+ # Briefing a subagent
+ 
+-Give: the one task; exact paths of inputs, specs and the previous step's README; the deliverables (files, folder); what counts as done; the rigor level; the return format (at most about 300 words, numbers with file paths, choices the spec did not fix, what needs the researcher's decision, see the decision boundary table in SKILL.md). Do not paste conversation history. Do not ask it to read whole transcripts or large logs.
++Give: the one task; exact paths of inputs, `analysis_rules.md` and the previous step's README; the deliverables (files, folder); what counts as done; the rigor level; the return format (at most 300 words, numbers with file paths, choices `analysis_rules.md` did not fix, what needs the researcher's decision, see the decision boundary table in SKILL.md). Do not paste conversation history. Do not ask it to read whole transcripts or whole logs; name the file and the lines or search it needs.
+ 
+ When a prompt or doc needs to point at a skill's scripts, write `<skills_dir>/<skill>/scripts/<file>` rather than a literal path. `<skills_dir>` is the folder the installer used: `~/.claude/skills` for `--user`, `<project>/.claude/skills` for `--project`. To refer to a skill's rules rather than run a script, name the skill ("the writing-style skill, Part A") instead of giving a path.
+ 
+-`project_profile.md` is defined once per project: a copy of `templates/project_profile.md` kept at the project root (cluster account, data locations, house style, standing decisions). Give a subagent that path instead of writing those facts into its prompt or definition.
++`project_profile.md` is defined once per project: a copy of `templates/project_profile.md` from the root of the skills repository (not installed into `<skills_dir>`; SKILL.md step 0 creates the copy), kept at the project root (cluster account, data locations, house style, standing decisions). Give a subagent that path instead of writing those facts into its prompt or definition.
+diff --git a/skills/research-plan/references/rigor-levels.md b/skills/research-plan/references/rigor-levels.md
+index 066ecd5..a6a9a6e 100644
+--- a/skills/research-plan/references/rigor-levels.md
++++ b/skills/research-plan/references/rigor-levels.md
+@@ -3,5 +3,5 @@
+ | Level | Tasks | What is required |
+ |---|---|---|
+ | Strict | paper text and edits; any text other people will read (README, documentation, reports, emails, slides), which gets multi-round agent review (structure and logic, sentences and machine-made language, a cold read by a reader with little background) before it is shown or published; raw-data checks and sampling (research-data); frozen confirmatory analyses; numbers that go into a paper | research-data passes, independent recomputation, auditor, three review rounds for text |
+-| Broad | analysis design, sample splits, measurement ideas | think widely, try several options, let held-out data choose; record choices; no audit of each try |
+-| Light | searches, collecting sources, small tools, exploratory looks | do it once, light check that links work or the script runs; no separate reviewer |
++| Broad | analysis design, sample splits, measurement ideas | list at least two options and let held-out data choose by a rule stated in advance (research-analysis `references/spec.md`); record choices; no audit of each try |
++| Light | searches, collecting sources, small tools, exploratory looks | do it once, with one check that the links open or the script runs; no separate reviewer |
+diff --git a/skills/research-plan/references/task-types.md b/skills/research-plan/references/task-types.md
+index 49d5562..8bf1df1 100644
+--- a/skills/research-plan/references/task-types.md
++++ b/skills/research-plan/references/task-types.md
+@@ -3,19 +3,19 @@
+ | Task | Executor | Model | Parallel |
+ |---|---|---|---|
+ | Computation (download, parse, permutation, training) | scheduled job; arrays, xargs -P, dependency chains | none | yes, split |
+-| Write and run code for a frozen spec | `builder` agent | sonnet; opus if the design is hard | independent analyses in parallel |
++| Write and run code for a frozen `analysis_rules.md` | `builder` agent | sonnet; opus if the design is hard | independent analyses in parallel |
+ | One factual question (paper, web page, code, API) | `verifier` agent | sonnet | one per question, together |
+ | Read real cases and judge them | `case-reader` agent | sonnet; haiku if the rubric is mechanical | by stratum |
+ | Independent recomputation, leakage audit | `auditor` agent | sonnet | alongside the next step |
+ | Literature search and citation check | `literature-scout` agent | sonnet | by topic |
+-| Design, spec, interpretation, merging reviews | main session | opus | no |
++| Design, `analysis_rules.md`, interpretation, merging reviews | main session | opus | no |
+ | Draft a section | `section-writer` | sonnet | sections together |
+ | Review text | `reviewer` | sonnet | groups together |
+ | Edit the paper from a merged list | `fixer` | opus | one file at a time |
+ | Mechanical text checks (semicolons, numbers vs tables, terms) | scripts or a light model | haiku | yes |
+ 
+-At most about 3 judgment agents active at once; computation parallelism goes to the scheduler.
++At most 3 judgment agents active at once; computation parallelism goes to the scheduler.
+ 
+ These are defaults, matching each agent's `model:` field in its definition; substitute another model of the same tier (e.g. a different provider's equivalent) if the project uses one.
+ 
+-Sources for the rules in this skill: Anthropic, "How we built our multi-agent research system" and "When to use multi-agent systems"; Claude Code docs on subagents, best practices and model configuration; the project's own runs (keep a short internal note of what worked, e.g. in a `skill_design/` folder of the researcher's tools area).
++Sources for the rules in this skill: Anthropic, "How we built our multi-agent research system" and "When to use multi-agent systems"; Claude Code docs on subagents, best practices and model configuration; the project's own runs (keep an internal note of what worked, e.g. in a `skill_design/` folder of the researcher's tools area).
+diff --git a/skills/research-plan/references/token-rules.md b/skills/research-plan/references/token-rules.md
+index 3a63b36..dfef712 100644
+--- a/skills/research-plan/references/token-rules.md
++++ b/skills/research-plan/references/token-rules.md
+@@ -2,10 +2,10 @@
+ 
+ - Wait only with a scheduler's own wait/dependency mechanism (e.g. `sbatch --wait` or job dependencies). Never `sleep` and poll; each wake-up resends the whole context.
+ - One agent, one bounded task. Continue an agent with a message instead of starting a new one for the same work.
+-- Agents write details to files and return short summaries. The main session reads summaries, not logs.
++- Agents write details to files and return summaries within the word limit of their brief (`references/briefing.md`). The main session reads summaries, not logs.
+ - The main session saves each agent's report to `<task>/agents/<date>_<role>.md`.
+-- Main session: do not cat large files; use head, tail, grep. Update STATUS.md at each milestone and compact the conversation when it grows large.
++- Main session: do not cat a log or data file; use head, tail, grep. Update STATUS.md at each milestone and compact the conversation at that milestone.
+ - Reviewer and checker agents get read-only tools.
+ - If a usage limit stops agents, resume each after the reset and tell it to check its files before redoing anything.
+-- Start every agent description and every Slurm job name with a short task tag (for example "LO:" or "lo_"), so the research-records cost ledger can group costs by task.
++- Start every agent description and every Slurm job name with a task tag (for example "LO:" or "lo_") that matches a row of the cost ledger's `tags.tsv`, so the research-records cost ledger can group costs by task.
+ - The main session is the largest token cost when its context is long. Give each workstream its own conversation, and compact the conversation at milestones rather than letting one conversation carry the whole project.
+diff --git a/skills/research-plan/references/vision-and-drift.md b/skills/research-plan/references/vision-and-drift.md
+index 7c8aa0c..1a2e1cd 100644
+--- a/skills/research-plan/references/vision-and-drift.md
++++ b/skills/research-plan/references/vision-and-drift.md
+@@ -1,43 +1,45 @@
+-# Research map, data inventory and drift checkpoints
++# Research map, data inventory and scope checkpoints
+ 
+ Why this exists: in a long autonomous run the main session tends to narrow onto one sub-question, to fix windows or thresholds by hand, and to accept a model result without reading which features it used. The map keeps the whole research program in view; the inventory keeps the whole dataset in view; the checkpoints catch narrowing when it happens.
+ 
+ ## 1. `research_map.md` at the project root (one page)
+-Read it at session start (the handoff points to it first), before planning, before dispatching, and when accepting a result. Sections:
+-1. **North star**: the researcher's vision in their own words, with the date said.
++Read it at session start (the handoff points to it first), before planning, before dispatching, and when accepting a result. If it is missing, create it from `templates/research_map.md` (SKILL.md step 0). Sections:
++1. **Project goal**: the goal statement, in the researcher's words, with its date.
+ 2. **Principles**: standing rules for this project, for example "use everything in the data inventory", "no hand-set windows, thresholds or horizons", "several angles and composites rather than one outcome", "check claims against an independent record", "workstreams run in parallel".
+-3. **Pillars and workstreams**: table with pillar, workstream, status (dated), next step, what it feeds. Every running task maps to one row.
++3. **Research areas and workstreams**: table with research area, workstream, status (dated), next step, what it feeds. A research area is a lettered row group (A, B, C...), each a part of the project goal with its own workstreams. Every running task maps to one row.
+ 4. **Decisions waiting for the researcher.**
+-5. **Drift log**: date, what narrowed or which number was set by hand, what was done about it.
++5. **Map reviews**: one line per map review (section 3 below): date, statuses changed, workstreams started, the research area that lags.
++6. **Scope log**: one line per narrowing: date, what narrowed or which number was set by hand, what was done about it. Narrowing is work that serves no row of the map, or that narrowed to one question, one outcome or one hand-picked value while other rows had no running work.
+ 
+ ## 2. Data inventory (projects that model or analyze data)
+-`data_inventory.md` (in the day folder that created it, linked from the map): one row per family of data with what it holds, where it lives, coverage years and known gaps, and its state. The states are named (we know it exists) / documented (official documentation read) / access confirmed (we can download or query it) / tested (passed research-data gate 1). A row named but not yet tested cannot be treated as pass. Every modeling or analysis spec copies its features section from it. Update it the day a new source is built.
++`data_inventory.md` (in the day folder that created it, linked from the map): one row per family of data with what it holds, where it lives, coverage years and known gaps, and its state. The states are named (we know it exists) / documented (official documentation read) / access confirmed (we can download or query it) / tested (passed research-data gate 1). A row named but not yet tested cannot be treated as pass. Every `analysis_rules.md` for modeling or analysis copies its features section from it. Update it the day a new source is built.
+ 
+-## 3. Three checkpoints (short written answers in the spec or STATUS.md)
+-**Before dispatching** a task or writing a spec:
+-- Which map row does it serve? If none, write it in the drift log and decide whether it belongs.
++## 3. Three checkpoints (written answers in `analysis_rules.md` or STATUS.md)
++**Before dispatching** a task or writing `analysis_rules.md`:
++- Which map row does it serve? If none, write it in the scope log and ask the researcher whether to add a row or drop the task.
+ - Which inventory rows are used, which are left out, and why.
+-- Which windows, thresholds, horizons, k or cut-offs appear. Each is data-defined (with the result it comes from) or swept over a range and reported as a curve. A single hand-picked value is allowed only as a labeled pilot.
++- Which windows, thresholds, horizons, k or cut-offs appear. Each is data-defined (with the result it comes from) or swept over a range and reported as a curve. A single hand-picked value is allowed only as a labeled analysis pilot.
+ - Which alternative designs or angles were considered; at least two angles for any outcome.
+ 
+ **When accepting a result** (in addition to references/acceptance.md):
+-- Read in the code the features, windows and sample actually used; compare with the inventory and the spec.
++- Read in the code the features, windows and sample actually used; compare with the inventory and `analysis_rules.md`.
+ - Note what was not tried and whether the result holds under another specification.
+-- Ask whether it changes the map (a pillar finished, a new workstream, a claim affected).
++- Ask whether it changes the map (a research area finished, a new workstream, a claim affected).
+ 
+-**At every stage gate** (data build, pilot, full run, analysis, draft): before the next stage starts, write one line in STATUS.md naming the north-star point and the pillar this stage serves, and one line on whether its result changes either. This line is written even in autonomous runs.
++**At every stage gate** (data build, data pilot, analysis pilot, full run, analysis, draft): before the next stage starts, write one line in STATUS.md naming the part of the project goal and the research area this stage serves, and one line on whether its result changes either. This line is written even in autonomous runs.
+ 
+ **Map review** every few accepted results and at the end of each session:
+-- Update statuses; start the next workstream for any open pillar that has none running (compute permitting).
+-- Write any narrowing into the drift log.
+-- Tell the researcher in one line which pillar lags and what starts next.
++- Update statuses; start the next workstream for any open research area that has none running (compute permitting).
++- Write any narrowing into the scope log.
++- Add one line to the Map reviews section.
++- Tell the researcher in one line which research area lags and what starts next.
+ 
+-## 4. Signs of drift (stop and run the map review when you see one)
++## 4. Signs of narrowing (stop and run the map review when you see one)
+ - Three or more consecutive tasks on the same sub-question.
+ - A fixed number (window, threshold, k, horizon) without a data reason.
+ - A model or result reported under one feature set or one specification only.
+-- A pillar with no active workstream for a whole working session.
++- A research area with no active workstream for a whole working session.
+ - Reporting a conclusion ("X is hard to predict", "no effect") without checking what inputs produced it.
+ 
+ ## 5. Parallel workstreams
+-Keep at least one active workstream per open pillar when compute allows. One result never pauses other pillars; it updates the map and the dependent rows. Independent workstreams start together (research-plan step 1).
++Keep at least one active workstream per open research area when compute allows. One result never pauses other research areas; it updates the map and the dependent rows. Independent workstreams start together (research-plan step 1).
+diff --git a/skills/research-question/SKILL.md b/skills/research-question/SKILL.md
+index 6a0c2a8..2ab610b 100644
+--- a/skills/research-question/SKILL.md
++++ b/skills/research-question/SKILL.md
+@@ -5,7 +5,7 @@ description: Develop or sharpen a research idea, question, or study design befor
+ 
+ # Research question
+ 
+-Produces: `brief.md` (core tension, why now, theory lens, options and their costs, research questions, taste profile), `evidence.md` (one sourced row per claim), and, for any passage being developed, tables of widened angles and vocabulary. Drafting final text is out of scope; hand the brief and ledger to the research-writing skill or whatever writing process the researcher uses.
++Produces: `brief.md` (core tension, why now, theory lens, options and their costs, research questions, taste profile), `evidence.md` (one sourced row per claim), and, for any passage being developed, tables of widened angles and vocabulary. Drafting final text is out of scope; hand `brief.md` and `evidence.md` to the research-writing skill or whatever writing process the researcher uses.
+ 
+ ## Core stance
+ 
+@@ -21,12 +21,12 @@ Produces: `brief.md` (core tension, why now, theory lens, options and their cost
+ ## Steps, in order
+ 
+ 1. **Intake.** Goal, output type, reader, constraints, the researcher's own findings (each marked published / under review / working paper / ongoing), their stated direction in their own words, style preferences. GATE: confirm goal and reader.
+-2. **Inventory and align.** List each finding and what it leaves open; flag any candidate direction too narrow (one finding, one past project) or drifting from the researcher's stated direction.
++2. **Inventory and align.** List each finding and what it leaves open; flag any candidate direction too narrow (one finding, one past project) or not serving the researcher's stated direction.
+ 3. **Core tension.** Offer 3 to 4 framings at different levels; widen angles and vocabulary first (see `references/widening.md`). GATE: the researcher picks or rewrites one.
+-4. **Why now.** What changed recently and how it changes the problem, with each claim's evidence status marked.
++4. **Why now.** What changed within the time window the researcher names as "now" (recorded in brief.md) and how it changes the problem, with each claim's evidence status marked.
+ 5. **Perspectives, then broad search.** Write reader questions before searching; search broadly only after the tension is set.
+ 6. **Theory lens and comparable options.** Find a distinction that separates options; state who bears each option's cost. GATE: the researcher confirms the options.
+-7. **Idea review.** A fresh idea-critic subagent checks confounds, novelty, question-plan match, mechanism status, scope, costs, and the twelve distinctions. GATE: the researcher decides how to respond.
++7. **Idea review.** A fresh `reviewer` agent (`~/.claude/agents/reviewer.md`), given the idea-critic checks in `references/process.md` as its standard, checks confounds, novelty, question-plan match, mechanism status, scope, costs, and the twelve distinctions. GATE: the researcher decides how to respond.
+ 8. **Verify and hand off.** Verify every source, finalize `brief.md` and `evidence.md`, keep the bibliography in sync.
+ 
+ Full steps, the roles table, the research-type table, search and verification rules, handoff file formats, the taste profile, subagent prompt templates, a worked example, and things to avoid are in `references/process.md`.
+diff --git a/skills/research-question/references/process.md b/skills/research-question/references/process.md
+index 311060e..3a82515 100644
+--- a/skills/research-question/references/process.md
++++ b/skills/research-question/references/process.md
+@@ -1,27 +1,27 @@
+ # Idea development process
+ 
+-Turn observations and preliminary findings into a research idea with: a core tension, a reason it matters now, a theory that separates design options, comparable options with their costs, and a feasible study. Produce a project brief and an evidence ledger that later writing work and other agents can use.
++Turn observations and preliminary findings into a research idea with: a core tension, a reason it matters now, a theory that separates design options, comparable options with their costs, and a feasible study. Produce a project brief (`brief.md`) and an evidence ledger (`evidence.md`) that later writing work and other agents can use.
+ 
+-This process works for any field and any output (research statement, proposal, grant, paper, thesis chapter, or a project that is not yet written up). Drafting the final text is out of scope; hand the brief and ledger to whatever writing and review process the researcher uses.
++This process works for any field and any output (research statement, proposal, grant, paper, thesis chapter, or a project that is not yet written up). Drafting the final text is out of scope; hand `brief.md` and `evidence.md` to whatever writing and review process the researcher uses.
+ 
+ The widening process in this skill (see `widening.md`) helps with angles and vocabulary. Research-review's logic rebuild step helps build an argument spine for later drafts. Research-review's diagnostic critique process applies once a draft exists. The literature-scout agent, if installed, helps with broad search.
+ 
+ ## Core stance
+ 
+ - The researcher supplies the logic and the taste. The agent researches, widens options, verifies, and organizes. The researcher makes every framing choice.
+-- Ideas come before literature. Do not run a broad literature search before the core tension is chosen, because the results will then steer the logic.
++- Ideas come before literature. Do not run a broad literature search before the core tension is chosen, because the papers found will then set the logic in place of the researcher.
+ - Literature serves the argument. It never decides the argument.
+ - Ask questions. Do not assert research gaps or causes that were not checked.
+ - After feedback, first say what the feedback implies and what will change. For large changes, wait for confirmation before revising.
+-- Prefer deleting a weak element over patching it with more text. If the same part is criticized twice, the problem is one level higher; go back a step.
++- Prefer deleting an element the idea critic flagged over patching it with more text. If the same part is criticized twice, the problem is one level higher; go back a step.
+ 
+ ## Roles
+ 
+ | Role | Who | Does | Does not |
+ |---|---|---|---|
+-| Main session | Main thread | Holds context and the researcher's taste, runs the steps, writes the brief and the ledger | Grade its own work |
+-| Idea critic | A fresh subagent each time | Reviews the idea as a skeptical reviewer: confounds, novelty, question-plan match, finding vs hypothesis | Rewrite the idea |
+-| Verifier | A fresh subagent, as needed | Checks each claim in the ledger against its source | Judge the idea |
++| Main session | Main thread | Holds context and the researcher's taste, runs the steps, writes `brief.md` and `evidence.md` | Grade its own work |
++| Idea critic | A fresh `reviewer` agent each time, given checks 1 to 7 of step 7 as its standard | Reviews the idea as a skeptical reviewer: confounds, novelty, question-plan match, finding vs hypothesis | Rewrite the idea |
++| Verifier | A fresh subagent at step 8 | Checks each claim in `evidence.md` against its source | Judge the idea |
+ | Perspective questioner | A fresh subagent, optional | Writes the questions a given reader would ask | Answer them |
+ 
+ Only the lead writes the idea text the researcher sees, so the voice stays consistent. Subagents return diagnoses in a fixed format (templates below). If subagents are not available, the lead runs the same checks itself, in a separate pass, before showing results.
+@@ -41,11 +41,11 @@ GATE: confirm the goal and the reader.
+ 
+ **Step 1. Inventory.** List each finding and what it leaves open. Do not restate a finding as a question.
+ 
+-**Step 2. Align.** Compare candidate directions with the researcher's stated direction. Flag any direction that is too narrow (built on one finding or one past project) or that drifts from their direction.
++**Step 2. Align.** Compare candidate directions with the researcher's stated direction. Flag any direction that is too narrow (built on one finding or one past project) or that does not serve their stated direction.
+ 
+ **Step 3. Core tension.** Offer 3 to 4 framings at different levels (mechanism, trade-off, population, system). Prefer a tension or trade-off beneath the phenomenon over a list of phenomena. For each framing give one line, what it explains, and what it leaves out. Run a generate, critique, rank pass: the lead generates, the idea critic attacks, the lead ranks with reasons. GATE: the researcher picks or rewrites one.
+ 
+-**Step 4. Why now.** Identify what changed recently (a new technology, policy, dataset, or method) and whether it makes the problem worse or changes it. Mark the evidence status of each claim.
++**Step 4. Why now.** Ask the researcher for the time window that counts as "now" and record it in brief.md. Identify what changed within that window (a new technology, policy, dataset, or method) and whether it makes the problem worse or changes it. Mark the evidence status of each claim.
+ 
+ **Step 5. Perspectives, then broad search.** Before searching, write questions from 3 to 4 reader perspectives (for example two neighboring academic fields, practitioners, and a skeptical reviewer). Use these questions to scope a broad search with a deep-research tool if one is available, or with a subagent or several targeted searches. Save the raw output to a file and treat it as a pool of candidates, not as text to reuse.
+ 
+@@ -58,10 +58,22 @@ GATE: confirm the goal and the reader.
+ 4. Mechanism status. Is each proposed mechanism a finding, an author's interpretation, or our hypothesis?
+ 5. Scope. Is the study realistic for the time and resources available?
+ 6. Costs. Are the costs of each option stated, and for whom?
+-7. Twelve distinctions. Check the idea against each pair in this list. Interest ≠ topic; topic ≠ research problem; research problem ≠ research question; research gap ≠ few studies (what knowledge does the shortage cost?); novelty ≠ nobody studied it; interesting ≠ important; important ≠ answerable; available source ≠ valid evidence; correlation ≠ mechanism; advanced method ≠ strong contribution; feasible study ≠ worthwhile project; AI judgment ≠ researcher judgment.
++7. Twelve distinctions. Check the idea against each pair in this list.
++   - Interest ≠ topic.
++   - Topic ≠ research problem.
++   - Research problem ≠ research question.
++   - Research gap ≠ few studies (what knowledge does the shortage cost?).
++   - Novelty ≠ nobody studied it.
++   - Interesting ≠ important.
++   - Important ≠ answerable.
++   - Available source ≠ valid evidence.
++   - Correlation ≠ mechanism.
++   - Advanced method ≠ strong contribution.
++   - Feasible study ≠ worthwhile project.
++   - AI judgment ≠ researcher judgment.
+ GATE: the researcher decides how to respond to each point.
+ 
+-**Step 8. Verify and hand off.** Verify every source used (status table below). Finalize brief.md and evidence.md, keep the bibliography in sync, and check that cited keys, ledger keys, and bibliography keys match exactly.
++**Step 8. Verify and hand off.** Verify every source used (status table below). Finalize brief.md and evidence.md, keep the bibliography in sync, and check that cited keys, `evidence.md` keys, and bibliography keys match exactly.
+ 
+ ## Research type table
+ 
+@@ -101,13 +113,13 @@ Always separate the authors' finding, the authors' interpretation, and our infer
+ - **bibliography file** (for example references.bib): verified entries only.
+ 
+ Rules:
+-- The ledger is the single source of truth. Add a source to the ledger before citing it, and remove it from both the ledger and the bibliography when dropping it.
++- `evidence.md` is the single source of truth. Add a source to `evidence.md` before citing it, and remove it from both `evidence.md` and the bibliography when dropping it.
+ - Give subagents files, not conversation summaries. Summaries blur findings and inferences.
+ - Store the finished files where the researcher keeps project materials, so later sessions and other agents can reuse them.
+ 
+ ## Taste profile
+ 
+-Each researcher has their own standards for what a good idea and a good sentence look like. Keep a taste profile in brief.md and pass it to every subagent.
++Each researcher has their own standards for which ideas and sentences they accept. Keep a taste profile in brief.md and pass it to every subagent.
+ 
+ Start from these defaults, which hold for most research:
+ 1. Look for the tension or trade-off beneath a phenomenon instead of listing phenomena.
+@@ -126,7 +138,7 @@ Then learn the researcher's own taste:
+ 
+ ## Subagent prompt templates
+ 
+-**Idea critic.** "You are reviewing a research idea as a skeptical [field] reviewer. You have not seen how it was developed. Files: brief.md and evidence.md. Apply these checks: [paste checks 1 to 7]. Respect the taste profile in brief.md. For each problem return: check number; location in the brief; the problem in one sentence; why a reviewer would object; one possible fix. Do not rewrite the idea. Do not add claims without a source."
++**Idea critic** (sent to the `reviewer` agent). "You are reviewing a research idea as a skeptical [field] reviewer. You have not seen how it was developed. Files: brief.md and evidence.md. Apply these checks: [paste checks 1 to 7]. Respect the taste profile in brief.md. For each problem return: check number; location in the brief; the problem in one sentence; why a reviewer would object; one possible fix. Do not rewrite the idea. Do not add claims without a source."
+ 
+ **Verifier.** "For each entry in evidence.md, open the source and mark it supported, partly supported, not supported, or could not open. Quote at most one short phrase per source. Note any hedge that our wording drops. Do not judge the argument."
+ 
+diff --git a/skills/research-question/references/widening.md b/skills/research-question/references/widening.md
+index 3a319d9..8bf548e 100644
+--- a/skills/research-question/references/widening.md
++++ b/skills/research-question/references/widening.md
+@@ -70,7 +70,7 @@ Use this when one paragraph names two or more people (for example three faculty
+ 
+ Follow the writing-style skill, Part A, for language mechanics (no em dashes, no metaphors, no colon constructions, and the rest). In addition, specific to widening:
+ - Plain, direct, academic where needed; precise field terms over vague phrases.
+-- Hedge findings correctly: association vs. causal effect, ongoing vs. completed work.
++- Word each finding at the strength its design supports (association or causal effect) and by its status (ongoing or completed work).
+ 
+ ## Things to avoid
+ 
+diff --git a/skills/research-records/SKILL.md b/skills/research-records/SKILL.md
+index 48fe1e0..cbfa246 100644
+--- a/skills/research-records/SKILL.md
++++ b/skills/research-records/SKILL.md
+@@ -14,13 +14,13 @@ To check any claim, follow one path down: paper number N (in numbers.md) to the
+ Directory conventions (workspace, Date/, the project repository) are in `references/project-layout.md`. The four stages a project grows through, and the signal to move to the next one, are in `references/stages.md`.
+ 
+ ## 2. Daily workflow
+-At the start of a session read the project's `research_map.md` (research-plan step 0) before its handoff and JOURNAL; at wrap-up update the map's statuses and drift log. Start, work and wrap-up steps are in `references/daily-workflow.md`; run `scripts/new_day.sh [workspace]` at the start of a day.
++At the start of a session read the project's `research_map.md` (research-plan step 0 creates it if it is missing) before its handoff and JOURNAL. At wrap-up update the map's statuses and its scope log, the section that records each narrowing (work that served no row of the map, or narrowed to one question, one outcome or one hand-picked value while other rows had no running work), its date and what was done. Start, work and wrap-up steps, including the end of every session (JOURNAL line, handoff state, one-line report to the researcher), are in `references/daily-workflow.md`; run `scripts/new_day.sh [workspace]` at the start of a day.
+ 
+ ## 3. Promoting an exploratory analysis into the pipeline
+ Steps and the rule against changing definitions after seeing results are in `references/promotion.md`; create the stage-1 skeleton with `scripts/new_project.sh <repo path>`.
+ 
+ ## 4. Backups
+-Back up an important file before editing it: `scripts/backup.py <file or folder> "<change about to be made>"`. Naming and placement rules are in `references/backups.md`.
++Back up a paper, response letter or results folder before editing it: `scripts/backup.py <file or folder> "<change about to be made>"`. Naming and placement rules are in `references/backups.md`.
+ 
+ ## 5. Decisions, IDs, shared resources
+ The decision table, the three ID lists (decisions, analyses, numbers) that trace a paper sentence to raw data, the shared resources registry, the literature folder and monthly index, and how conversations and memory stay in sync with files, are in `references/decisions-and-ids.md`.
+@@ -35,7 +35,7 @@ What it records, the three commands, and where outputs go are in `references/cos
+ The three-layer hub structure (hub, papers/<id>, shortcuts to the real repo, Overleaf clone and data) and its rules (one id per paper, one Overleaf project per paper, large files never in $HOME) are in `references/portfolio-layout.md`. Day-to-day operations (finding a paper's files, starting a new paper, renaming, migrating old folders, checking status, preparing a release) are in `references/portfolio-operations.md`. Overleaf-specific rules are in `references/overleaf.md`.
+ 
+ ## 9. Code is never only on the cluster
+-Every folder that holds a project's code, notes or paper is either a git repository pushed to a remote, or inside a folder covered by an automatic off-machine backup named in the project profile. At session start, read the backup status file named in the profile and tell the researcher if any line is older than two days or not marked as pushed. When a project folder is created outside the covered folders, add it to the backup's list of roots the same day and check the backup's coverage report. Data stay out of the backup, but the scripts that make them are in it. Fields for the backup (script, schedule, status file, coverage report, roots) are in `templates/project_profile.md`.
++Every folder that holds a project's code, notes or paper is either a git repository pushed to a remote, or inside a folder covered by an automatic off-machine backup named in `project_profile.md` at the project root. At session start, read the backup status file named in the profile and tell the researcher if any line is older than two days or not marked as pushed. When a project folder is created outside the covered folders, add it to the backup's list of roots the same day and check the backup's coverage report. Data stay out of the backup, but the scripts that make them are in it. Fields for the backup (script, schedule, status file, coverage report, roots) are in `templates/project_profile.md` at the root of the skills repository (not installed into `<skills_dir>`); research-plan step 0 copies it into a project that has none.
+ 
+ ## Details
+ | File | Read when |
+diff --git a/skills/research-records/references/backups.md b/skills/research-records/references/backups.md
+index de99e03..16913c9 100644
+--- a/skills/research-records/references/backups.md
++++ b/skills/research-records/references/backups.md
+@@ -1,7 +1,7 @@
+ # Backups
+ 
+-- Back up an important file before editing it (paper, response letter, results folder): `scripts/backup.py <file or folder> "<the change about to be made>"`.
++- Back up a paper, response letter or results folder before editing it: `scripts/backup.py <file or folder> "<the change about to be made>"`.
+ - Naming: `<original-name>_backup_YYYYMMDD-HHMM.<extension>`; for a folder it is `<original-name>_backup_YYYYMMDD-HHMM/`.
+ - The first line of the file states when it was saved and what change follows this backup (`%` for `.tex`, `<!-- -->` for `.md`, `#` for `.py`); a folder gets a `README.txt`.
+-- Paper backups go into `paper/backups/`, kept out of the folder that holds the files to be uploaded or synced.
++- Paper backups go outside the files that are uploaded or synced. When the paper folder is an Overleaf clone in a hub, they go into `papers/<id>/backups/` (`references/overleaf.md`). When the paper is the `paper/` folder of a project repository that is not synced, they go into `paper/backups/` (`scripts/new_project.sh` creates it).
+ - Copy a results folder before changing it; after the change, diff the two and note explicitly where nothing changed.
+diff --git a/skills/research-records/references/check-system.md b/skills/research-records/references/check-system.md
+index 1eb39ee..878c384 100644
+--- a/skills/research-records/references/check-system.md
++++ b/skills/research-records/references/check-system.md
+@@ -4,7 +4,7 @@
+ | Layer | Tool | Answers |
+ |---|---|---|
+ | Invariants | `tests/`, run every time | Is anything broken: primary-key uniqueness, one-to-one joins, no data after the cutoff, no future information |
+-| Independent recomputation | Check notebook | Is it correct: recompute key numbers with separately written code, compare against the pipeline |
++| Independent recomputation | Check notebook | Is it correct: recompute the numbers listed in numbers.md with separately written code, compare against the pipeline |
+ | Fixed tracking sample | A fixed section of the check notebook | Is the same set of units correct at every layer |
+ 
+ Fixed structure of the check notebook: module description; inputs, outputs and manifest; invariants; diff against the previous version; tracking sample; edge cases; distributions; summary written to `results/<module>_report.json`.
+diff --git a/skills/research-records/references/daily-workflow.md b/skills/research-records/references/daily-workflow.md
+index efa8d45..9267d73 100644
+--- a/skills/research-records/references/daily-workflow.md
++++ b/skills/research-records/references/daily-workflow.md
+@@ -5,7 +5,7 @@
+ 2. Read the last few lines of `JOURNAL.md`, `DECISIONS.md`, and yesterday's "to do" list, then continue from there.
+ 
+ **While working**
+-- One script per analysis; the script header states what it does, its inputs, its outputs, and how to run it. Outputs go only into that day's `<topic>_results/` folder.
++- One script per analysis; the script header states what it does, its inputs, its outputs, and how to run it. Outputs go only into that day's results folder (`<topic>_results/`, or `<topic>/results/` in a task folder; see `references/project-layout.md`).
+ - Write results into the day's notes as soon as they come out: question, method, result (with numbers and file paths), conclusion or still-open.
+ - Do not delete superseded content; mark it "superseded by section X" and say why.
+ - Decisions get written into `DECISIONS.md` the moment they are made, not left only in chat history.
+@@ -14,6 +14,10 @@
+ **At the end ("wrap-up")**
+ 1. End the day's notes with a "to do" list and "open questions".
+ 2. Add one line to `JOURNAL.md`: date, what was done, the main conclusion or decision, a link to that day's notes.
+-3. `git add` and `git commit` in the repository (only commit when the researcher allows it; never commit secrets or large data files).
+-4. Check for anything that exists only in chat: conclusions, decisions, changed text. Write it to disk if it does.
+-5. Run the cost ledger (`references/cost-ledger.md`): `claude`, `slurm`, then `summary`.
++3. Write the handoff state (state, files, next step) into the `STATUS.md` of each task folder worked on.
++4. `git add` and `git commit` in the repository (only commit when the researcher allows it; never commit secrets or large data files).
++5. Check for anything that exists only in chat: conclusions, decisions, changed text. Write it to disk if it does.
++6. Run the cost ledger (`references/cost-ledger.md`): `claude`, `slurm`, then `summary`.
++7. Tell the researcher in one line what was done and what the next step is.
++
++Steps 2, 3 and 7 also close every session that ends before the day does.
+diff --git a/skills/research-records/references/decisions-and-ids.md b/skills/research-records/references/decisions-and-ids.md
+index cd58d41..1b1809f 100644
+--- a/skills/research-records/references/decisions-and-ids.md
++++ b/skills/research-records/references/decisions-and-ids.md
+@@ -9,6 +9,8 @@ Three numbered lists tie a sentence in a paper back to the raw data that support
+ - **Analyses**, A01, A02, ... in `analysis_index.md`, one row added when the analysis passes its final check.
+ - **Numbers that may enter a paper**, N01, N02, ... in `numbers.md`, each row pointing to the analysis ID that produced it.
+ 
++Templates for `analysis_index.md` and `numbers.md` are in research-analysis `templates/`.
++
+ JOURNAL lines cite the D, A and N IDs they touch. A sentence in a paper traces its number ID (N) to the analysis ID (A) it points to, to that analysis's manifest, to the raw data the manifest names. This is the same chain as the review path in SKILL.md.
+ 
+ ## Shared resources registry
+diff --git a/skills/research-records/references/overleaf.md b/skills/research-records/references/overleaf.md
+index a8e2b51..b9141eb 100644
+--- a/skills/research-records/references/overleaf.md
++++ b/skills/research-records/references/overleaf.md
+@@ -1,5 +1,5 @@
+ # Overleaf
+ 
+ - Each paper's `paper` shortcut points to a local git clone of that paper's Overleaf project (Overleaf menu: Integrations > Git), or temporarily to a local LaTeX folder. Record the Overleaf link in the `overleaf` field of `PROJECTS.yaml`.
+-- Paper backups (`*_backup_YYYYMMDD-HHMM.tex`) go in `papers/<id>/paper_backups/` or a `backups/` folder outside the paper folder itself, not inside the Overleaf clone, so they do not get synced up to Overleaf.
++- Paper backups (`*_backup_YYYYMMDD-HHMM.tex`) go in `papers/<id>/backups/`, outside the Overleaf clone, so they do not get synced up to Overleaf.
+ - Pull before pushing to Overleaf; a collaborator may have edited on the web. Only push when the researcher agrees to it.
+diff --git a/skills/research-records/references/portfolio-layout.md b/skills/research-records/references/portfolio-layout.md
+index 8d7ffcc..50440be 100644
+--- a/skills/research-records/references/portfolio-layout.md
++++ b/skills/research-records/references/portfolio-layout.md
+@@ -31,7 +31,7 @@ This manages the "paper" layer: a single research direction with several papers,
+ - **One Overleaf project per paper, and as few code repositories as possible** (different datasets can be branches or submodules of the same repository; record this in the `repo` field). Code shared by two papers goes in `shared/`, or becomes its own repository referenced by both papers.
+ - **Every item has exactly one real location.** The hub holds shortcuts; the real files live in a repository, an Overleaf clone, or a scratch filesystem. Do not keep a second copy; if the same repository legitimately exists twice, record in `PROJECTS.yaml` which branch or purpose each copy serves.
+ - **Records are kept at two levels.** Anything specific to one paper goes into that paper's `JOURNAL.md` and `DECISIONS.md`; anything cross-paper goes to the top level. The top-level `JOURNAL.md` gets one line per day naming which papers were touched and the single most important conclusion, linking to each paper's own JOURNAL for detail.
+-- **Large files do not live in $HOME.** Data and intermediate results above roughly 1 GB go on a scratch filesystem (`<scratch_root>/<paper-id>/` or the repository's own `data/`), registered in `DATA_CATALOG.md`, and linked in with a shortcut. Scratch filesystems typically purge files that have not been accessed in a while, so raw data and anything used for a release need a separate backup (a shared group storage tier, Hugging Face, or Zenodo); record the backup location in `DATA_CATALOG.md` too.
++- **Large files do not live in $HOME.** Data and intermediate results above 1 GB go on a scratch filesystem (`<scratch_root>/<paper-id>/` or the repository's own `data/`), registered in `DATA_CATALOG.md`, and linked in with a shortcut. Scratch filesystems typically purge files that have not been accessed for a set number of days (60 days on Great Lakes, compute-slurm `clusters/greatlakes.md`), so raw data and anything used for a release need a separate backup (a shared group storage tier, Hugging Face, or Zenodo); record the backup location in `DATA_CATALOG.md` too.
+ 
+ ## At the start of every work session (required)
+ 1. Read `<hub>/PROJECTS.yaml` to work out which paper the researcher means. If the researcher uses a nickname ("the 2SLS one", "the ICWSM stratification paper"), match it against the registry's `id`, `aliases`, and `method` fields.
+diff --git a/skills/research-records/references/portfolio-operations.md b/skills/research-records/references/portfolio-operations.md
+index 4ff9cbe..aed7105 100644
+--- a/skills/research-records/references/portfolio-operations.md
++++ b/skills/research-records/references/portfolio-operations.md
+@@ -4,7 +4,7 @@
+ 1. `scripts/portfolio.py where <keyword>`: find which paper, and the real path of each part.
+ 2. `scripts/portfolio.py find <paper keyword> <filename fragment>`: search by filename, only inside that paper's registered paths (depth 5, does not follow shortcuts, skips `.git`, virtual environments, etc.).
+ 3. To search file contents, grep the real paths returned by `where`, not the shortcuts in the hub (search tools do not follow shortcuts into their targets).
+-4. If you find an important location missing from the registry, add it to `PROJECTS.yaml` and run `sync`.
++4. If you find a path that holds one of a paper's parts (code, workspace, paper, data) missing from the registry, add it to `PROJECTS.yaml` and run `sync`.
+ 
+ **Starting a new paper**
+ ```
+@@ -34,4 +34,4 @@ scripts/portfolio.py check
+ Lists, per paper: whether shortcuts resolve, whether the code repository has uncommitted changes, whether a `.env` is tracked by git, which paths sit on scratch, and which required fields are still empty. Report the results and what needs attention to the researcher; do not change anything automatically.
+ 
+ **Preparing a release (GitHub release and data)**
+-Work through `papers/<id>/release/RELEASE.md` item by item, recording a completion date and evidence (command output, link) for each. Key points: every number in the paper traces to a file in `results/`; the whole pipeline runs from a clean environment following the README; no secrets in the repository; data released separately (Hugging Face or Zenodo) with clear download instructions in the README; tag `<paper-id>-v1`, and record the tag and DOI in the registry.
++Work through `papers/<id>/release/RELEASE.md` item by item, recording a completion date and evidence (command output, link) for each. The checklist includes: every number in the paper traces to a file in `results/`; the whole pipeline runs from a clean environment following the README; no secrets in the repository; data released separately (Hugging Face or Zenodo) with clear download instructions in the README; tag `<paper-id>-v1`, and record the tag and DOI in the registry.
+diff --git a/skills/research-records/references/project-layout.md b/skills/research-records/references/project-layout.md
+index 680591d..fb3537f 100644
+--- a/skills/research-records/references/project-layout.md
++++ b/skills/research-records/references/project-layout.md
+@@ -34,4 +34,6 @@
+ 
+ There is only one dependency direction: exploration scripts may import pipeline functions; the pipeline never imports exploration scripts, and never reads files under `Date/`.
+ 
++Results folders: a script kept directly in a day folder writes to `<topic>_results/` next to it; a script in a task folder's `scripts/` writes to that task folder's `results/`.
++
+ Each paper or project keeps one `STATUS.md` at its root, listing the tasks that are currently running with a link to each task's own `STATUS.md`. Not every day's folder needs a `<topic>/` task folder; use one once a day's work is more than a single note and script, or once an agent is dispatched on it.
+diff --git a/skills/research-records/references/promotion.md b/skills/research-records/references/promotion.md
+index 9d545cb..0b9fbd4 100644
+--- a/skills/research-records/references/promotion.md
++++ b/skills/research-records/references/promotion.md
+@@ -5,7 +5,7 @@ Promote only after the researcher confirms the method is sound. Steps:
+ 1. **Fix the rules before the final run.** Population, outcome definitions, time windows, thresholds, tests and corrections are all written down before running the final version. Changing rules after seeing results is a multiple-testing problem.
+ 2. Move the code into the matching pipeline module (or create a new one), with the 8-section file header. Outputs go into `results/<module>/`.
+ 3. Run it once and confirm the results match the exploration script; if they differ, find out why and write it down.
+-4. Add a section to the check notebook: recompute key numbers with independently written code, add checks (e.g. `ck.add(...)`), rerun the notebook, confirm everything passes.
++4. Add a section to the check notebook: recompute the numbers listed in numbers.md with independently written code, add checks (e.g. `ck.add(...)`), rerun the notebook, confirm everything passes.
+ 5. Update the README's run steps, `PROGRESS.md`, and `DECISIONS.md`.
+ 6. Then update the paper or report; log the change in the response letter or `ledger/CHANGES.md`.
+ 7. Note in the day's notes "promoted, see `pipeline/...`"; also mark the superseded exploratory version.
+diff --git a/skills/research-records/references/stages.md b/skills/research-records/references/stages.md
+index a530118..a94021e 100644
+--- a/skills/research-records/references/stages.md
++++ b/skills/research-records/references/stages.md
+@@ -13,7 +13,7 @@
+ **Stage 2: results are going into a paper or being handed to someone else**
+ - Split into modules by data flow; each script gets the 8-section file header (`templates/script_header.py`).
+ - Each module writes a manifest when it finishes running (input files and their sha256, outputs, parameters, git commit, run time), with `scripts/manifest.py` (run `python3 scripts/manifest.py --help`); it checks the upstream manifest when it starts. Every `results/` folder gets a `manifest.json`, written at the end of the job that wrote it.
+-- Add `tests/` (invariants) and a check notebook (recompute key numbers with independently written code, then compare against the pipeline).
++- Add `tests/` (invariants) and a check notebook (recompute the numbers listed in numbers.md with independently written code, then compare against the pipeline).
+ - Follow the promotion process strictly, see `references/promotion.md`.
+ 
+ **Stage 3: publication and release**
+diff --git a/skills/research-review/SKILL.md b/skills/research-review/SKILL.md
+index f69c11b..f6d7fa3 100644
+--- a/skills/research-review/SKILL.md
++++ b/skills/research-review/SKILL.md
+@@ -1,6 +1,6 @@
+ ---
+ name: research-review
+-description: Review a draft, an HCI submission, or a passage's logic without rewriting it. Diagnoses top-down, rebuilds an argument from independent branches, or runs a reviewer's own judgment on a CHI/CSCW/UIST/TEI/IUI/DIS submission. Also runs the multi-round review of a full research document (phases 6 and 7 of research-writing). Use when asked to critique, reflect, review a submission, or when a passage has been criticized twice.
++description: Review a draft, an HCI submission, or a passage's logic without rewriting it. Diagnoses top-down, rebuilds an argument from independent branches, or runs a reviewer's own judgment on a submission to a human-computer interaction (HCI) conference (CHI, CSCW, UIST, TEI, IUI, DIS). Also runs the multi-round review of a full research document (phases 6 and 7 of research-writing). Use when asked to critique, reflect, review a submission, or when a passage has been criticized twice.
+ ---
+ 
+ # Research review
+@@ -13,7 +13,7 @@ Produces: a layer-by-layer diagnosis of a draft with confirmed fixes applied onl
+ - Work top-down. A problem at a higher layer (task, claim, structure) makes lower-layer fixes useless.
+ - Be specific: point to the exact sentence or paragraph, in plain terms, no metaphors.
+ - Fix only what the researcher confirms, never to make the draft more persuasive or more complete than asked.
+-- Stop rule: if the same part is criticized twice, the problem is one layer higher. Go back up rather than edit sentences again.
++- Stop rule: if the same part is criticized twice, the problem is one layer higher. Go back up rather than edit sentences again. For a passage flagged in two review rounds, `references/multi-round-review.md` (Stop rule) gives the steps.
+ 
+ ## When to use which process
+ 
+@@ -21,7 +21,7 @@ Produces: a layer-by-layer diagnosis of a draft with confirmed fixes applied onl
+ |---|---|---|
+ | A draft exists and needs top-down diagnosis before rewriting | Diagnostic critique: reset the frame, cold read, check layer by layer (task, claim, structure, argument, sentences, words, facts, additions), report, apply confirmed fix | `references/critique.md` |
+ | A passage's logic needs rebuilding, or has been criticized twice for logic, including a passage not yet written | Rebuild from propositions in independent branches, compare, fix the concepts, map back without rewriting | `references/rebuilding-the-logic.md` |
+-| Reviewing a CHI/CSCW/UIST/TEI/IUI/DIS submission | Staged review: full summary, locate the paper and the reviewer's intuition, rating and directions, outline, draft and self-critique, revise, final version | `references/hci-submission-review.md` |
++| Reviewing a submission to an HCI conference (CHI, CSCW, UIST, TEI, IUI, DIS; full names in `references/hci-submission-review.md`) | Staged review: full summary, locate the paper and the reviewer's intuition, rating and directions, outline, draft and self-critique, revise, final version | `references/hci-submission-review.md` |
+ | A full research document is going through review rounds (research-writing phases 6 and 7) | Three layered rounds (structure and logic; sentences and words; readers and consistency), merge, fix, stop rule | `references/multi-round-review.md`, `templates/review/` |
+ | Before submission, stress-testing the paper's headline claims | Three agents (counter-evidence, citation support, inference) check the title, abstract and conclusion claims against their evidence; each claim that fails is rewritten at the strength the evidence supports | `references/claim-stress-test.md` |
+ 
+@@ -41,7 +41,7 @@ For the multi-round review of a whole document, follow `references/multi-round-r
+ |---|---|
+ | `references/critique.md` | Diagnosing any draft top-down before rewriting |
+ | `references/rebuilding-the-logic.md` | A passage's logic needs rebuilding from scratch, including unwritten passages |
+-| `references/hci-submission-review.md` | Reviewing a CHI/CSCW/UIST/TEI/IUI/DIS submission |
++| `references/hci-submission-review.md` | Reviewing a submission to an HCI conference |
+ | `references/multi-round-review.md` | Running the three review rounds on a full research document, merging reports, and briefing the fixer |
+ | `references/claim-stress-test.md` | Stress-testing the title, abstract and conclusion claims before submission |
+ | `templates/review/common.md` | The shared reviewer brief every round-1/2/3 prompt starts from |
+diff --git a/skills/research-review/references/claim-stress-test.md b/skills/research-review/references/claim-stress-test.md
+index 923f6e1..6b1474f 100644
+--- a/skills/research-review/references/claim-stress-test.md
++++ b/skills/research-review/references/claim-stress-test.md
+@@ -8,7 +8,7 @@ Before submission, and again before a camera-ready or major revision is sent out
+ 
+ ## Steps
+ 
+-1. Take the claims in the title, abstract and conclusion, verbatim, with their evidence (the ledger row, the table, the figure).
++1. Take the claims in the title, abstract and conclusion, verbatim, with their evidence (the evidence ledger row in `evidence_ledger.md`, the table, the figure).
+ 2. Run three separate agents on these claims, one lens each:
+    - **Counter-evidence.** Published findings that point the other way, read from the lit library, never recalled from memory.
+    - **Citation support.** Does each cited source support the claim at the stated population, measure, direction and size.
+diff --git a/skills/research-review/references/critique.md b/skills/research-review/references/critique.md
+index e777137..04bab00 100644
+--- a/skills/research-review/references/critique.md
++++ b/skills/research-review/references/critique.md
+@@ -1,6 +1,6 @@
+ # Diagnostic critique of a draft
+ 
+-This process is for reviewing a draft, not producing one. Its job is to find what is wrong and why, at the right level, before any rewriting. The writing-style skill still governs any text produced afterward.
++This process is for reviewing a draft, not producing one. Its job is to find what is wrong and why, at the right layer, before any rewriting. The writing-style skill still governs any text produced afterward.
+ 
+ House style is set by the writing-style skill, Part A; this process follows it without restating it.
+ 
+@@ -42,10 +42,10 @@ Stop at the highest layer that has problems and report those first.
+ | Layer | Question | Typical failure |
+ |---|---|---|
+ | 0. Task | Does the draft answer what the prompt asks, for this reader? | Telling a story the prompt did not ask for |
+-| 1. Claim | Can the main claim be stated in one sentence? Is it what the evidence supports? Does any sentence or proposed project contradict the position the draft takes elsewhere, or presuppose an answer to the question the findings raise? | Claim drifts between revisions; claim broader than the evidence; "platforms decide" given as a reason in a draft arguing that users should decide; a project that assumes a question-answering assistant when the finding is that people do not ask |
++| 1. Claim | Can the main claim be stated in one sentence? Is it what the evidence supports? Does any sentence or proposed project contradict the position the draft takes elsewhere, or presuppose an answer to the question the findings raise? | Claim changes between revisions; claim broader than the evidence; "platforms decide" given as a reason in a draft arguing that users should decide; a project that assumes a question-answering assistant when the finding is that people do not ask |
+ | 2. Structure | Does each paragraph have one point that serves the claim? Is the order logical? | A sentence that belongs to no paragraph's point |
+ | 3. Argument | For each paragraph: claim, evidence, and the link (warrant) explaining why the evidence supports it. Is any part of a conclusion unsupported? Is every connective (so, because, since, a linking "and") a relation the researcher stated or the evidence shows? Is any inference presented as a finding? | Lesson drawn from one anecdote; unrelated experiences joined by "these experiences taught me"; "I built X, so I can study Y"; an experience and a wish joined by "and"; an interpretation the data cannot strictly support |
+-| 4. Sentences | Does each sentence start from what the reader already knows? Are key terms consistent? Any tacked-on labels? Does each sentence carry one idea, with the premise before the question? Does each sentence tell this reader something new? | "laughed at" becomes "felt out of place"; "..., which is a question about X"; a premise hidden in a trailing clause; a sentence any applicant could write; a closing question that only restates the finding; the same sentence opening used three times |
++| 4. Sentences | Does each sentence start from what the reader already knows? Does each term that appears more than once keep one name? Any tacked-on labels? Does each sentence carry one idea, with the premise before the question? Does each sentence tell this reader something new? | "laughed at" becomes "felt out of place"; "..., which is a question about X"; a premise hidden in a trailing clause; a sentence any applicant could write; a closing question that only restates the finding; the same sentence opening used three times |
+ | 5. Words | Any metaphors, idioms, abstractions, or unexplained context? | "stayed silent", "lower barriers", unexplained institutional terms |
+ | 6. Facts | Is every claim supported by what the researcher said or a source? Any upgrades? Can each fact be traced to the researcher's own text or a checked source, including what a system does and whether something has already happened? Is part of a list presented as the whole? | "proposed" written as "organized"; results the research did not show; a feature described from guesswork; "deployed" for a tool not yet deployed; two of five conditions listed as if complete; a research gap asserted without a search ("it is not yet known"); a borrowed concept applied to the researcher's work when part of its definition is unmet or untested (calling a tool "steerably pluralistic" before its faithfulness is evaluated); a definition attributed to the literature in words the source does not use |
+ | 7. Additions | Which sentences did the drafter add without being asked? Does the paragraph lose anything if each one is deleted? | A sentence proving experience; an implementation detail; a sentence saying what a system does not do; a definition inserted in the middle of a paragraph; a sentence that ties the point back to the theme |
+diff --git a/skills/research-review/references/hci-submission-review.md b/skills/research-review/references/hci-submission-review.md
+index 847a0fc..601ddc7 100644
+--- a/skills/research-review/references/hci-submission-review.md
++++ b/skills/research-review/references/hci-submission-review.md
+@@ -1,6 +1,6 @@
+ # Reviewing an HCI submission
+ 
+-Use for a CHI, CSCW, UIST, TEI, IUI, or DIS submission (full paper, WiP, LBW, demo, poster). The review belongs to the reviewer. The job here is to help them understand the paper, sharpen their own judgment, and write it down clearly. Work in stages and stop at the end of each stage for the reviewer's input. Do not draft the full review in the first turn.
++Use for a submission to CHI (ACM Conference on Human Factors in Computing Systems), CSCW (ACM Conference on Computer-Supported Cooperative Work and Social Computing), UIST (ACM Symposium on User Interface Software and Technology), TEI (International Conference on Tangible, Embedded, and Embodied Interaction), IUI (ACM Conference on Intelligent User Interfaces), or DIS (ACM Designing Interactive Systems Conference), in any track (full paper, Work in Progress, Late-Breaking Work, demo, poster). The review belongs to the reviewer. The job here is to help them understand the paper, sharpen their own judgment, and write it down clearly. Work in stages and stop at the end of each stage for the reviewer's input. Do not draft the full review in the first turn.
+ 
+ Respond in the language the reviewer uses. Write the final review in the language the venue requires (usually English), after the reviewer approves a draft in their own language if they prefer that.
+ 
+@@ -14,17 +14,17 @@ Respond in the language the reviewer uses. Write the final review in the languag
+ Read the whole paper, including appendices. Give a complete summary in plain language: research question, hypotheses (or say there are none), related work, design or method details, clever choices, results, and limitations. Explain every technical, statistical, or causal term on first use. For system papers, say where the design requirements came from (user study, literature, the authors' own judgment) and how the system was evaluated.
+ 
+ While summarizing:
+-- Recompute key numbers from tables where possible.
++- Recompute every number the summary quotes from a table.
+ - Separate what the paper says from your own inferences, and label inferences as yours.
+ 
+ ## Stage 1: Locate the paper and collect the reviewer's intuition
+ 
+ Do not write review text yet. Present:
+ 
+-1. **Venue and track.** Look up the current call for the track (full paper, WiP, LBW, demo, poster, pictorial). Note its stated criteria. Short formats should not be held to the depth of a full paper.
++1. **Venue and track.** Look up the current call for the track (full paper, Work in Progress, Late-Breaking Work, demo, poster, pictorial). Note its stated criteria. Short formats should not be held to the depth of a full paper.
+ 2. **Contribution type.** Identify the main contribution type (Wobbrock and Kientz 2016; CHI's "Contributions to CHI" page): empirical / understanding users, artifact or technique, system or tool, methodology, theory, innovation and vision, argument, replication, dataset, survey. Each type is judged by different questions.
+ 3. **Core claim and evidence.** State the paper's central claim in one sentence and how far its evidence supports it, judged against the paper's own stated aims.
+-4. **Two or three key strengths and two or three key concerns**, each with a one-line reason.
++4. **The two or three strengths and two or three concerns that most affect the rating**, each with a one-line reason.
+ 
+ Then ask the reviewer for their gut reactions, for example: Is it interesting? Is it useful, and to whom? Would a user be confused? Is it rigorous? What would you defend or attack at the PC (program committee) meeting? Also ask their expertise level if the form requires it.
+ 
+@@ -32,7 +32,7 @@ The reviewer's intuitions set the main line of the review. Everything after this
+ 
+ ## Stage 2: Rating and big directions
+ 
+-- Agree on a rating with the reviewer. Give reasons for and against. Ratings should be decisive; a middle rating needs a clear reason.
++- Agree on a rating with the reviewer. Give reasons for and against. A middle rating names the missing evidence that would move it up or down.
+ - Choose three or four big directions only, each with one judgment. Common directions:
+   - Value and originality of the idea (what problem it addresses and why that matters)
+   - Whether the work holds up for its track (e.g., can a demo actually be shown)
+diff --git a/skills/research-review/references/multi-round-review.md b/skills/research-review/references/multi-round-review.md
+index ec19ad9..5cb03d2 100644
+--- a/skills/research-review/references/multi-round-review.md
++++ b/skills/research-review/references/multi-round-review.md
+@@ -10,7 +10,7 @@ Used in phases 6 and 7 of the research-writing skill's workflow, once drafts exi
+ 
+ | Round | Lens | Processes the reviewer reads | Agents |
+ |---|---|---|---|
+-| 1 Structure and logic | reader questions; first-sentence list; one point per paragraph; every because/since/so/therefore with the cover-the-rest test; claim strength and scope against tables | writing-style Layers 1 to 3 and Part D; research-writing's narrative outline steps 3 and 4; this skill's rebuilding-the-logic checklist; research-writing's logic layers; this skill's diagnostic critique (discussion) | one reviewer per group |
++| 1 Structure and logic | reader questions; first-sentence list; one point per paragraph; every because/since/so/therefore, checking that the premises stated before it are enough for the claim after it and that the claim goes no further than they support (research-writing `references/logic-layers.md`, section 3.2); claim strength and scope against tables | writing-style Layers 1 to 3 and Part D; research-writing's narrative outline steps 3 and 4; this skill's rebuilding-the-logic checklist; research-writing's logic layers; this skill's diagnostic critique (discussion) | one reviewer per group |
+ | 2 Sentences and words | long or overpacked sentences, unclear pronouns, old-to-new order, restatement, one term per concept, nominalizations, hedges, machine-made patterns; run `writing-style/scripts/audit_text.py` on the group | writing-style Layers 4 to 6 (the only lens for this round) | one reviewer per group, rotated |
+ | 3 Readers and consistency | a field reviewer reading the whole text; a statistician reading methods, results and appendix; a domain practitioner who knows the system or population studied; a consistency checker (every number in prose against tables, every main claim across abstract, introduction, results, discussion, conclusion, terms, cross-references); a devil's advocate (see below) | this skill's HCI submission review and diagnostic critique; research-writing's logic layers and narrative outline step 4; writing-style A2 sweep | five reviewers |
+ 
+diff --git a/skills/research-review/references/rebuilding-the-logic.md b/skills/research-review/references/rebuilding-the-logic.md
+index 02c0833..b908eab 100644
+--- a/skills/research-review/references/rebuilding-the-logic.md
++++ b/skills/research-review/references/rebuilding-the-logic.md
+@@ -12,11 +12,11 @@ Rebuild the logic of a passage (or of a passage not yet written) from its propos
+ 
+ 4. **Compare the branches in the main thread.** For every sentence in every branch, run the checklist below and also ask: whose question does this sentence answer, and did the reader ask it? What is lost if it is deleted? Delete branches that only reword another. Present each branch's paragraph with its problems, then one recommendation and the reason.
+ 
+-5. **Fix the concepts.** In one line each, state who, toward whom, does what, and the key terms. The chosen logic keeps these words; no synonyms for them.
++5. **Fix the concepts.** In one line each, state who, toward whom, does what, and each term the chosen logic uses more than once. The chosen logic keeps these words; no synonyms for them.
+ 
+ 6. **Map back to the researcher's draft without rewriting it.** When a draft exists, show where it departs from the chosen logic: which sentences to delete, which to move, which claim is missing. Write the full text only when the researcher asks. When requested, an agent with no conversation context checks it against the chosen logic before it is shown.
+ 
+-7. **When a sentence is criticized.** First test deleting it. Ask what question it answers and whether the reader asked it. If the same part is criticized twice, the problem is one level higher: go back to step 2 or 3 instead of editing sentences again.
++7. **When a sentence is criticized.** First test deleting it. Ask what question it answers and whether the reader asked it. If the same part is criticized twice, the problem is one layer higher. Go back to step 2 or 3 instead of editing sentences again.
+ 
+ 8. **State what remains.** Where two claims cannot be connected, say so. Do not add an unsupported premise to connect them.
+ 
+diff --git a/skills/research-review/templates/review/common.md b/skills/research-review/templates/review/common.md
+index f882b5f..49916e2 100644
+--- a/skills/research-review/templates/review/common.md
++++ b/skills/research-review/templates/review/common.md
+@@ -1,7 +1,7 @@
+-"Author" below means the writer of the document under review (the researcher), not a cited work's author.
++"Researcher" below means the writer of the document under review, not a cited work's author.
+ 
+ Paper: <ABSOLUTE PATH TO main.tex> (<venue>). Read only your line range plus whatever you need for context (abstract, intro, the referenced tables).
+-Author's standing decisions (do not reopen): <list decisions already made: designs, definitions, how strongly results are stated, where checks go, approved framing>.
+-Author's hard rules (reviewers must not propose violating them): <e.g. no em or en dashes; no colon constructions in prose; no semicolons; no metaphors; banned words; no hedge connectors; no new facts or numbers not in the paper or a checked source; full terms, no abbreviations>.
++Researcher's standing decisions (do not reopen): <list decisions already made: designs, definitions, how strongly results are stated, where checks go, approved framing>.
++Researcher's hard rules (reviewers must not propose violating them): <e.g. no em or en dashes; no colon constructions in prose; no semicolons; no metaphors; banned words; no hedge connectors; no new facts or numbers not in the paper or a checked source; full terms, no abbreviations>.
+ Examples: Check every example in your part, in every round. A good example (1) is a situation the named reader recognizes without knowing the project, (2) shows what goes wrong or what changes for the result, not only an event, (3) is true and traceable to a source or to the document, (4) is typical, not an odd incident from one project, (5) illustrates the exact point of its sentence. Flag any example that fails one of these and suggest a replacement.
+-Output: a table of at most 15 issues (location as section + first words, exact quote, layer/item, problem for the reader, fix type and a suggested rewrite, severity high/medium/low), then at most 5 content questions for the author. Under 900 words. Return as text; do not write files.
++Output: a table of at most 15 issues (location as section + first words, exact quote, layer/item, problem for the reader, fix type and a suggested rewrite, severity high/medium/low), then at most 5 content questions for the researcher. Under 900 words. Return as text; do not write files.
+diff --git a/skills/research-review/templates/review/merge_and_fixer.md b/skills/research-review/templates/review/merge_and_fixer.md
+index 8f6a8aa..be43528 100644
+--- a/skills/research-review/templates/review/merge_and_fixer.md
++++ b/skills/research-review/templates/review/merge_and_fixer.md
+@@ -1,19 +1,19 @@
+ # Merging a review round (main session, opus) and the fixer prompt
+ 
+ ## Merge rules
+-Save each reviewer report to reviews/r{round}_{group}.md (subagents usually cannot write report files). Read every item and decide apply / reject / ask the author. Reject (and write the reason) when a suggestion:
+-- breaks the author's hard rules (reviewers often propose colons, semicolons, dashes);
+-- reopens a decision the author already made;
++Save each reviewer report to reviews/r{round}_{group}.md (subagents usually cannot write report files). Read every item and decide apply / reject / ask the researcher. Reject (and write the reason) when a suggestion:
++- breaks the researcher's hard rules (reviewers often propose colons, semicolons, dashes);
++- reopens a decision the researcher already made;
+ - adds a claim, fact or number not in the document or a checked source;
+ - misreads the text or states a wrong fact (check code, result files or the source before acting; several "contradictions" were misreadings).
+-Write reviews/round{N}_merged.md with three sections: APPLY (numbered, with suggested text as a guide), REJECTED (reason), FOR THE AUTHOR (content questions).
+-Stop rule: a passage flagged in two rounds goes to the author, not to another word edit.
++Write reviews/round{N}_merged.md with three sections: APPLY (numbered, with suggested text as a guide), REJECTED (reason), FOR THE RESEARCHER (content questions).
++Stop rule: a passage flagged in two rounds is handled as `references/multi-round-review.md` says (Stop rule).
+ 
+ ## Fixer prompt (general-purpose; model: opus)
+ You are the fixer for review round <N>. Apply only the APPLY items of <MERGED LIST>; do nothing else. Rules: <COMMON>. Read the writing-style skill, Part A, first.
+-Steps: (1) back up: python3 <skills_dir>/research-records/scripts/backup.py <PAPER> "<round N fixes>" --into <BACKUPS DIR>; (2) run audit_text.py before; (3) apply each item, changing only flagged sentences, keeping the author's words and meaning, adding no facts; never edit inside generated table blocks (skip and report); (4) after each edit reread the paragraph and the next one; (5) rerun the audit; compile and fix errors you introduced; (6) add one line to the project JOURNAL; (7) return a report: per item applied/skipped and why, new text for the riskiest items, audit counts before/after, compile result.
++Steps: (1) back up: python3 <skills_dir>/research-records/scripts/backup.py <PAPER> "<round N fixes>" --into <BACKUPS DIR>; (2) run audit_text.py before; (3) apply each item, changing only flagged sentences, keeping the researcher's words and meaning, adding no facts; never edit inside generated table blocks (skip and report); (4) after each edit reread the paragraph and the next one; (5) rerun the audit; compile and fix errors you introduced; (6) add one line to the project JOURNAL; (7) return a report: per item applied/skipped and why, new text for the riskiest items, audit counts before/after, compile result.
+ 
+ ## After the fixer (main session)
+ - Word-level diff of the paper against the backup (scripts/worddiff.py) and read every change: fixers sometimes produce a sentence that reads backwards (e.g. "questions that the advisor asked left unanswered") or cut an idea a later sentence needs.
+ - Sweep for hard-rule violations the lists missed (scripts/find_semicolons.py).
+-- Carry problems into the next round or to the author.
++- Carry problems into the next round or to the researcher.
+diff --git a/skills/research-review/templates/review/reviewer_prompts.md b/skills/research-review/templates/review/reviewer_prompts.md
+index a9c3baf..2eecd03 100644
+--- a/skills/research-review/templates/review/reviewer_prompts.md
++++ b/skills/research-review/templates/review/reviewer_prompts.md
+@@ -2,14 +2,14 @@
+ Replace <COMMON>, <PAPER>, <LINES>. Rotate reviewers between rounds so each group gets fresh eyes.
+ 
+ ## Round 1, structure and logic
+-Round 1 review (lens: structure and logic). First read <COMMON> and follow it. References to read: writing-style (Layers 1-3 and Part D), research-writing's narrative outline (Steps 3-4), this skill's rebuilding-the-logic checklist. Your part: <SECTION NAMES>, lines <LINES> of <PAPER>. Check reader questions, the first-sentence list, one point per paragraph, every because/since/so/therefore with the cover-the-rest test, and claim strength and scope against the tables. <ADD SECTION-SPECIFIC CHECKS, e.g. passages just revised with new numbers>.
++Round 1 review (lens: structure and logic). First read <COMMON> and follow it. References to read: writing-style (Layers 1-3 and Part D), research-writing's narrative outline (Steps 3-4), this skill's rebuilding-the-logic checklist. Your part: <SECTION NAMES>, lines <LINES> of <PAPER>. Check reader questions, the first-sentence list, one point per paragraph, every because/since/so/therefore, checking that the premises stated before it are enough for the claim after it and that the claim goes no further than they support (research-writing `references/logic-layers.md`, section 3.2), and claim strength and scope against the tables. <ADD SECTION-SPECIFIC CHECKS, e.g. passages just revised with new numbers>.
+ 
+ ## Round 2, sentences and words
+ Round 2 review (lens: sentences and words, the only lens for this round). First read <COMMON> and follow it. Read the writing-style skill (Layers 4 to 6, Part A). You may run python3 <skills_dir>/writing-style/scripts/audit_text.py on the paper. Structure and logic were reviewed in round 1; do not reopen paragraph order. Your parts: <LINES>. Look for long or overpacked sentences (>35 words), unclear pronouns, old-to-new order, restatement, one term per concept, nominalizations, hedges, fragments, machine-made patterns (clusters only), and any hard-rule violation. Skip generated table blocks.
+ 
+ ## Round 3, readers and consistency (four reviewers, whole paper)
+ - Field reviewer: "You are a <VENUE> program committee reviewer with expertise in <FIELD> ... Read this skill's HCI submission review and diagnostic critique references. Report strengths, then at most 15 fixable issues (framing, contribution clarity, positioning, claims vs evidence, clarity for an outsider), then at most 5 content questions. Do not ask for new analyses unless a claim is unsupported."
+-- Statistician: "Read Methods, Results and the whole appendix including generated tables. Check: each estimate's description matches its design; multiplicity families and which q belongs to which; any prose claim relying on an interval that includes zero or a failing q; whether 'primary' tests match what the abstract emphasizes; window labels; denominators."
++- Statistician: "Read Methods, Results and the whole appendix including generated tables. Check: each estimate's description matches its design; multiplicity families and which q-value (a p-value adjusted for the false discovery rate) belongs to which; any prose claim relying on an interval that includes zero or a q-value above its threshold; whether 'primary' tests match what the abstract emphasizes; window labels; denominators."
+ - Practitioner: "You are a member of the team that built the system studied. Report statements they would find inaccurate, unclear or unfair, and terms that differ from the team's own. Do not browse; say what to check and where."
+ - Consistency checker: "Check every number in prose against the tables and against <NUMBERS FILE>; every main claim stated the same way across abstract, introduction, results, discussion, conclusion; one term per concept; every \ref/\label pair; window labels. Report every mismatch."
+ 
+diff --git a/skills/research-writing/SKILL.md b/skills/research-writing/SKILL.md
+index 103bfeb..7a82640 100644
+--- a/skills/research-writing/SKILL.md
++++ b/skills/research-writing/SKILL.md
+@@ -11,7 +11,7 @@ Before dispatching agents or jobs, plan with the research-plan skill (task graph
+ 
+ ## Files
+ 
+-Run `scripts/init_writing.sh <writing_dir>` once per document. It creates (never overwrites): `writing_profile.md`, `analysis_rules.md` (from the research-analysis skill, phase 0b), `outline.md` (narrative outline), `evidence_ledger.md`, `exhibits_plan.md`, `figures/ tables/ drafts/ reviews/`, `STATUS.md` (state for resuming after compaction). The script does not create `make_exhibits.py`. The exhibit-maker agent writes it in phase 4.
++Run `scripts/init_writing.sh <writing_dir>` once per document. It creates (never overwrites): `writing_profile.md`, `analysis_rules.md` (from the research-analysis skill, phase 0b), `outline.md` (narrative outline), `evidence_ledger.md`, `exhibits_plan.md`, `figures/ tables/ drafts/ reviews/`, `STATUS.md` (state for resuming after compaction). This `STATUS.md` lives in `writing_dir`; the research-plan skill's `STATUS.md` (the task graph) is a different file in the task folder. The script does not create `make_exhibits.py`. The exhibit-maker agent writes it in phase 4.
+ 
+ The project keeps one `analysis_index.md` (research-analysis skill template), shared by all documents of the project: one row per analysis with question, script, result file, key numbers, date, status (current / superseded by ...). Agents look things up there first.
+ 
+@@ -21,14 +21,14 @@ Agents never contain project paths. Each agent call names the writing_dir; the a
+ 
+ | Phase | Work | References | Agents (model tier) | Checkpoint |
+ |---|---|---|---|---|
+-| 0 Setup | init folder, fill profile, check the analysis index covers every analysis the document may cite | research-records skill | verifier (sonnet) for index rows | profile |
+-| 0b Analysis rules | fill `analysis_rules.md` before any new analysis or ledger | see the research-analysis skill, step 2 | main session (opus) | rules |
++| 0 Setup | init folder, fill profile, read `brief.md` and `evidence.md` from the research-question skill when they exist, check the analysis index covers every analysis the document may cite | research-records skill | verifier (sonnet) for index rows | profile |
++| 0b Analysis rules | fill `analysis_rules.md` before any new analysis or evidence ledger | see the research-analysis skill, step 2 | main session (opus) | rules |
+ | 1 Outline | narrative outline with a term table, cold read, revise | `references/narrative-outline.md`; research-review's rebuilding-the-logic when one part is criticized twice; research-question's widening for terms and angles | reviewer (sonnet) for cold reads | outline |
+-| 2 Evidence ledger | one row per [EVIDENCE] | `references/logic-layers.md` (evidence layer) | verifier (sonnet), in parallel by section | ledger |
+-| 3 Exhibit plan | merge ledger rows into a few exhibits, each answering one reader question | `references/writing-for-readers.md` | main session (opus) | plan |
+-| 4 Exhibits | script reads result files; no number typed by hand | `references/writing-for-readers.md` | exhibit-maker (sonnet); reviewer (sonnet) | look at every exhibit |
++| 2 Evidence ledger | one row per [EVIDENCE] | `references/logic-layers.md` (section 3.3, Evidence) | verifier (sonnet), in parallel by section | evidence ledger |
++| 3 Exhibit plan | merge evidence ledger rows into a few exhibits, each answering one reader question | `references/writing-for-readers.md` | main session (opus) | plan |
++| 4 Exhibits | script reads result files; no number typed by hand | `references/writing-for-readers.md` | exhibit-maker (sonnet); reviewer (sonnet) | look at every exhibit; it passes when it meets the table and figure rules in `references/writing-for-readers.md` and every number in it matches its evidence ledger row, and is then marked approved in `exhibits_plan.md` |
+ | 5 Drafting | one agent per section group, in parallel; summary written last by the main session | writing-style skill | section-writer (sonnet) | |
+-| 6 Review | three layered rounds; verification agents as needed | research-review skill's multi-round review | reviewer (sonnet); verifier agents; merge by main session (opus) | merged list per round |
++| 6 Review | three layered rounds; a verification agent whenever a claim, a definition or a number needs checking (`references/verification-agents.md`) | research-review skill's multi-round review | reviewer (sonnet); verifier agents; merge by main session (opus) | merged list per round |
+ | 7 Revise and merge | after each round, a fixer applies the merged list only | research-review skill's multi-round review | fixer (opus) or main session (opus) | full text |
+ | 8 Final read | cold read of the whole text by each reader | `references/narrative-outline.md` step 3 | reviewer (sonnet) | final |
+ 
+@@ -36,7 +36,7 @@ Phases 6 and 7 (the multi-round review, its templates, and the fixer protocol) a
+ 
+ ## Analysis rules (phase 0b)
+ 
+-Analysis rules (what each comparison can show, assumption testing, outcomes/periods/groups/corrections fixed in advance, reporting everything in the rules, multiple-comparison correction, direct tests of differences, definitions read from code) are written with the research-analysis skill before any new analysis or ledger, and copied into the header of every new analysis script. `analysis_rules.md` and `analysis_index.md` are templates of the research-analysis skill; `scripts/init_writing.sh` fetches them from there if present.
++Analysis rules (what each comparison can show, assumption testing, outcomes/periods/groups/corrections fixed in advance, reporting everything in the rules, multiple-comparison correction, direct tests of differences, definitions read from code) are written with the research-analysis skill before any new analysis or evidence ledger, and copied into the header of every new analysis script. `analysis_rules.md` and `analysis_index.md` are templates of the research-analysis skill; `scripts/init_writing.sh` fetches them from there if present.
+ 
+ ## Exhibit plan (phase 3)
+ 
+@@ -52,14 +52,14 @@ For an observational paper, fill `reporting_checklist.md` (research-analysis ski
+ 
+ ## Compaction and continuity
+ 
+-Before each compaction point in the phases table, and whenever context use passes about 60%: update `STATUS.md` (phase, decisions, open questions, next step, key files), add the day's line to the project JOURNAL, and tell the researcher it is a good moment to compact. After compaction, read `STATUS.md`, the profile, `analysis_rules.md`, and the last JOURNAL lines first.
++Before each compaction point in the phases table, and whenever context use passes 60%: update `STATUS.md` (phase, decisions, open questions, next step, key files), add the day's line to the project JOURNAL, and tell the researcher it is a good moment to compact. After compaction, read `STATUS.md`, the profile, `analysis_rules.md`, and the last JOURNAL lines first.
+ 
+ If the researcher says to continue without them, take the recommended option at each checkpoint and list every such choice under "Decided without the researcher" in `STATUS.md`. The analysis rules still apply; no choice made alone may change what a number is claimed to show.
+ 
+ ## Starting a new document
+ 
+ 1. `bash <skills_dir>/research-writing/scripts/init_writing.sh <writing_dir>`
+-2. Fill `writing_profile.md` with the researcher.
++2. Fill `writing_profile.md` with the researcher. If the project has no `project_profile.md` or `research_map.md`, create them as the research-plan skill's step 0 says.
+ 3. Check or build `analysis_index.md` for the project (research-analysis skill).
+ 4. Fill `analysis_rules.md` with the researcher (research-analysis skill, phase 0b).
+ 5. Phase 1.
+diff --git a/skills/research-writing/references/logic-layers.md b/skills/research-writing/references/logic-layers.md
+index d5b6427..ee1d0f5 100644
+--- a/skills/research-writing/references/logic-layers.md
++++ b/skills/research-writing/references/logic-layers.md
+@@ -1,4 +1,4 @@
+-# Logic layers (organize, generate, check, revise)
++# Logic stages (organize, generate, check, revise)
+ 
+ Fix the logic first, then write the words. Check from large scale to small. Revise by cutting and correcting, not by adding.
+ 
+@@ -6,11 +6,11 @@ Division of work: this process handles logic, evidence and process. The writing-
+ 
+ The order of the narrative (the reader's questions, what each paragraph answers, how paragraphs connect) is fixed first with the narrative outline (`narrative-outline.md`), before this process's logic chain and evidence check.
+ 
+-Short text with no argument (a one-line reply, a notice) can skip straight to steps 3.5 and 3.6 of the third layer.
++Short text with no argument (a one-line reply, a notice) can skip straight to steps 3.5 and 3.6 of Stage 3.
+ 
+ ---
+ 
+-## Layer 1: Organize (no sentences yet)
++## Stage 1: Organize (no sentences yet)
+ 
+ 1. **Purpose and reader.** Write down: who reads this text, and what they should know, believe, or do after reading it; what the reader already knows and does not know. Anything the reader does not know but that a later part of the text needs, must be stated.
+ 2. **Core conclusion.** State the final point in one or two sentences. If you cannot state it, the thinking is not finished; stop and think, or ask the researcher, before writing.
+@@ -22,7 +22,7 @@ Short text with no argument (a one-line reply, a notice) can skip straight to st
+ 4. **Support.** A fact needs its source (file, table, page, original text); a rule needs its reason (why set it this way, and whether there is a precedent or citation); an inference needs the premises it uses. A step with no support found: find the support, or remove the step from the chain. Do not keep writing past a gap.
+ 5. **Scope.** The objects, range, and conditions the conclusion applies to. State each once, in its place.
+ 
+-**Checkpoint:** write the logic chain in the language the researcher is most comfortable reading, and show it to the researcher. Only move to Layer 2 after the researcher confirms it. If the researcher says "hold off on writing," stop here.
++**Checkpoint:** write the logic chain in the language the researcher is most comfortable reading, and show it to the researcher. Only move to Stage 2 after the researcher confirms it. If the researcher says "hold off on writing," stop here.
+ 
+ Template (usable as is):
+ 
+@@ -41,7 +41,7 @@ Scope:
+ 
+ ---
+ 
+-## Layer 2: Generate
++## Stage 2: Generate
+ 
+ 1. **Logic draft.** First write it in the plainest, most familiar language, short sentences, one step per sentence, aimed at a reader with no background.
+ 2. **Final text.** Match each sentence of the final text to the logic draft, in the target register. **Add nothing that is not in the logic draft**: no added explanation, interpretation, outlook, or hedge. The same holds for translation: every sentence of the translation should map to a sentence in the source.
+@@ -54,7 +54,7 @@ Scope:
+ 
+ ---
+ 
+-## Layer 3: Check (large scale first; do not check small things until the large scale passes)
++## Stage 3: Check (large scale first; do not check small things until the large scale passes)
+ 
+ **3.1 Structure.** Which step of the logic chain does each paragraph correspond to? Is there a paragraph that matches no step (cut it)? Is there a step with no paragraph (add it)?
+ 
+@@ -80,13 +80,13 @@ Scope:
+ 
+ ---
+ 
+-## Layer 4: Revise and cut
++## Stage 4: Revise and cut
+ 
+ 1. **Deletion test.** For each sentence: what would the reader lose by deleting it? If nothing, delete it.
+ 2. **Fix the sentence itself; do not add a nearby qualifier.** Rewrite a problem sentence until it holds up, or delete it. Do not patch it with "may," "should be read with caution," "for reference only," or similar.
+ 3. **Keep only qualifiers that carry information.** Keep a qualifier that states a specific limit and its effect; delete one that is only a gesture of caution.
+ 4. **Shortening must keep the premises intact.** For every cut, check whether a later passage still uses the term, number, or reason that was removed. If it does, keep it, or revise the later passage together with the cut.
+-5. **Return to the logic chain.** If a conclusion, rule, or piece of support changed, go back to Layer 1, update the logic chain, and run the check again.
++5. **Return to the logic chain.** If a conclusion, rule, or piece of support changed, go back to Stage 1, update the logic chain, and run the check again.
+ 6. **Record.** Write down what changed and why in the revision log; back up important files on a timestamped schedule before editing them (see the research-records skill).
+ 
+ ---
+diff --git a/skills/research-writing/references/narrative-outline.md b/skills/research-writing/references/narrative-outline.md
+index 27dc895..9b5d26f 100644
+--- a/skills/research-writing/references/narrative-outline.md
++++ b/skills/research-writing/references/narrative-outline.md
+@@ -64,7 +64,7 @@ Only after the researcher agrees with the outline:
+ 
+ ## Discussion structure
+ 
+-The discussion moves from the findings outward, in four moves. The anchor states the central advance in one judgment, with at most one number. The position says, for each cited work, whether the result confirms, extends, qualifies or conflicts with it, and no citation list only decorates. The interpretation works at three levels kept apart, namely what the design establishes, the explanation the evidence favors with the rival explanations named, and open implications that need a new test. The bound gives, for each limitation, the claim it affects, the untested condition, what it changes, what still holds, and the test that would settle it. Future work names the open question it resolves.
++The discussion moves from the findings outward, in four moves. The first move states the central advance in one judgment, with at most one number. The second move says, for each cited work, whether the result confirms, extends, qualifies or conflicts with it, and no citation list only decorates. The third move interprets at three levels kept apart, namely what the design establishes, the explanation the evidence favors with the rival explanations named, and open implications that need a new test. The fourth move gives, for each limitation, the claim it affects, the untested condition, what it changes, what still holds, and the test that would settle it. Future work names the open question it resolves.
+ 
+ ## Claim location map (phase 8, final read)
+ 
+diff --git a/skills/research-writing/references/writing-for-readers.md b/skills/research-writing/references/writing-for-readers.md
+index f98ab57..32a09f6 100644
+--- a/skills/research-writing/references/writing-for-readers.md
++++ b/skills/research-writing/references/writing-for-readers.md
+@@ -7,25 +7,25 @@ Every document is also read by someone with a little statistics and no backgroun
+ - For every number say which two groups are compared, which measure, and from when it is counted.
+ - The text explains the tables and defines their terms; it does not restate numbers a table already shows. A number appears in the text only if no table has it and the argument needs it, and it is introduced first (what it measures, why it is here). Say each point once, not again in the caption and the summary.
+ - No unexplained jumps. If a step turns one number into another, say why the step is allowed, or leave it out.
+-- Give an intuitive reading for a key number (for example "out of 1,000 people"), and explain significance in plain words when it matters (what p and q mean; that precision differs between measures; that not significant is not the same as no effect).
+-- Structure: a short summary with the answers only; a subsection title over every part; details reached by clickable cross-references to the subsection (never "Section N", never "see the appendix" without a link); key answers in bold.
++- Give an intuitive reading for each number that answers a reader question (for example "out of 1,000 people"), and explain significance in plain words when it matters (what p and q mean; that precision differs between measures; that not significant is not the same as no effect).
++- Structure: a short summary with the answers only; a subsection title over every part; details reached by clickable cross-references to the subsection (never "Section N", never "see the appendix" without a link); the answer to each section's reader question in bold.
+ - Tables separate rows clearly: booktabs rules between groups and a thin light grey rule between rows whose cells wrap; long text columns ragged-right. For LaTeX documents meant for Overleaf, tables are written into the main file between `% BEGIN table <id>` and `% END table <id>` comments, so only the main file and the figures folder need uploading; the exhibit script remains the source.
+ - Every table states, in its title or notes, the population, the period and where its clock starts, the analysis set and the unit; keeps missing apart from zero; gives numerator and denominator wherever a percentage appears, so it can be recomputed; names the uncertainty shown (95% interval, standard error) in words, never by stars alone; and prints one metric at one precision everywhere in the document. Figures with several panels use one axis range across panels unless the caption says why not. Bars start at zero, and every figure reads in greyscale.
+ 
+ ## Rules
+ 
+-1. Numbers in the text come only from the ledger. Ledger numbers come only from result files listed in the analysis index. Missing means [MISSING], never a guess. The exhibit script also writes `numbers.tex`, one LaTeX macro per row of `numbers.md`, and prose uses the macros. LaTeX macro names cannot contain digits, so each name is `Num` followed by the ledger ID with every digit spelled out. For example, N01 becomes `\NumNZeroOne` (`\newcommand{\NumNZeroOne}{4.2}`), and N12 becomes `\NumNOneTwo`. A number typed by hand into the text fails the final consistency check.
+-2. A number shown alone does not support a claim. Every ledger row names the two groups compared; prefer an exhibit with the comparison over a sentence with one percentage.
++1. Numbers in the text come only from the evidence ledger (`evidence_ledger.md`, E ids), and each of its numbers carries its N id from the number list (`numbers.md`, research-analysis skill). Evidence ledger numbers come only from result files listed in the analysis index. Missing means [MISSING], never a guess. The exhibit script also writes `numbers.tex`, one LaTeX macro per row of the number list (`numbers.md`, not the evidence ledger), and prose uses the macros. LaTeX macro names cannot contain digits, so each name is `Num` followed by the N id with every digit spelled out. For example, N01 becomes `\NumNZeroOne` (`\newcommand{\NumNZeroOne}{4.2}`), and N12 becomes `\NumNOneTwo`. A number typed by hand into the text fails the final consistency check.
++2. A number shown alone does not support a claim. Every evidence ledger row names the two groups compared; prefer an exhibit with the comparison over a sentence with one percentage.
+ 3. Mark each row with what it can show (randomized comparison, comparison that needs a named assumption, or descriptive). Descriptive rows never get causal verbs. Rows whose assumption the data contradict are not used.
+-4. Agents get only what they need: the profile, the analysis rules, their section of the outline, their ledger rows, the exhibit ids. This keeps them accurate and cheap.
++4. Agents get only what they need: the profile, the analysis rules, their section of the outline, their evidence ledger rows, the exhibit ids. This keeps them accurate and cheap.
+ 5. Agents cannot rely on invoking skills. Their instructions say which reference files to read.
+-6. Reviewers report; they do not edit. The main session merges reports into one ranked list for the researcher.
+-7. Stop rule: if the same part is criticized twice, go back one phase (usually to the outline or the ledger) instead of editing sentences again.
++6. Reviewers report and do not edit unless the main session asks; an edit then follows the writing-style skill's `references/explanations-and-checking.md`, Part D, item 4. The main session merges reports into one ranked list for the researcher.
++7. Stop rule: a passage flagged in two review rounds is handled as the research-review skill's `references/multi-round-review.md` says (Stop rule), not by editing its sentences again.
+ 8. If new results change the story, go back to the outline: write the new logic chain, confirm it with the researcher, and only then rewrite text. Do not patch the old story.
+-9. One definition and one name per concept across the whole document. When a new definition replaces an old one, the old numbers stay in the notes and leave the text; mark their ledger rows superseded.
++9. One definition and one name per concept across the whole document. When a new definition replaces an old one, the old numbers stay in the notes and leave the text; mark their evidence ledger rows superseded.
+ 10. Back up before editing any file the researcher has seen (research-records naming), and add a line to the project JOURNAL. Record every decision and every reversal in DECISIONS.
+ 11. Every sentence added in a revision triggers a deletion check on its paragraph. Name the job of the new sentence, find any sentence that already does it, replace or merge before appending, and reread the paragraph. For sentences added because of a reviewer, ask whether the sentence tells the reader what was found or mainly tells a reviewer why an objection fails. The second kind goes to the appendix or the response letter.
+ 
+ ## Models
+ 
+-Main session (opus): researcher discussion, analysis rules, outline decisions, exhibit plan, merging review rounds, top-down diagnosis. Fixer agent (opus): applying a merged review list. sonnet: the verifier agent (evidence rows, code, data, sources), exhibit-maker, section-writer, reviewers in every round, building the analysis index. haiku: language checks against a fixed list. Choose the cheapest model whose errors would be caught by a later check. `writing_profile.md` is per document; `project_profile.md` is per project (one file, shared by every document in it).
++Main session (opus): researcher discussion, analysis rules, outline decisions, exhibit plan, merging review rounds, top-down diagnosis. Fixer agent (opus): applying a merged review list. sonnet: the verifier agent (evidence ledger rows, code, data, sources), exhibit-maker, section-writer, reviewers in every round, building the analysis index. haiku: language checks against the writing-style skill's Layer 5 lists (`references/layered-check.md`) and `scripts/audit_text.py`. Choose the cheapest model whose errors would be caught by a later check. `writing_profile.md` is per document; `project_profile.md` is per project (one file, shared by every document in it).
+diff --git a/skills/research-writing/scripts/init_writing.sh b/skills/research-writing/scripts/init_writing.sh
+index 9413a5e..b6b7c64 100755
+--- a/skills/research-writing/scripts/init_writing.sh
++++ b/skills/research-writing/scripts/init_writing.sh
+@@ -1,5 +1,5 @@
+ #!/bin/bash
+-# Create a writing folder from the research-writing templates. Never overwrites existing files.
++# Create a writing_dir from the research-writing templates. Never overwrites existing files.
+ # Usage: init_writing.sh <writing_dir> [project_dir_for_analysis_index]
+ set -e
+ D="$1"; P="${2:-}"
+diff --git a/skills/research-writing/templates/evidence_ledger.md b/skills/research-writing/templates/evidence_ledger.md
+index ae0a78f..001504e 100644
+--- a/skills/research-writing/templates/evidence_ledger.md
++++ b/skills/research-writing/templates/evidence_ledger.md
+@@ -1,8 +1,9 @@
+ # Evidence ledger
+ <!-- One row per [EVIDENCE] slot in the outline. A row with an empty column cannot be used.
+ "can show": randomized comparison / needs assumption <name> / descriptive. A row whose assumption the data contradict is not used.
+-"checked in code": the script and line where the definition of the groups, measure and clock was read. -->
++"checked in code": the script and line where the definition of the groups, measure and clock was read.
++"N id": the id of each number's row in the number list (`numbers.md`, research-analysis skill), one N id per number. -->
+ 
+-| id | section | claim | groups compared | measure (clock starts at) | number(s) | source file | can show | checked in code | shown as | status |
+-|---|---|---|---|---|---|---|---|---|---|---|
+-| E1 | | | | | | | | | sentence / table T? / figure F? | proposed / confirmed / superseded by E? |
++| id | section | claim | groups compared | measure (clock starts at) | number(s) | N id(s) | source file | can show | checked in code | shown as | status |
++|---|---|---|---|---|---|---|---|---|---|---|---|
++| E1 | | | | | | | | | | sentence / table T? / figure F? | proposed / confirmed / superseded by E? |
+diff --git a/skills/research-writing/templates/exhibits_plan.md b/skills/research-writing/templates/exhibits_plan.md
+index 6b9c35b..16f6cba 100644
+--- a/skills/research-writing/templates/exhibits_plan.md
++++ b/skills/research-writing/templates/exhibits_plan.md
+@@ -3,6 +3,6 @@
+ 
+ Class values and their default place: core finding (main text) / needed support (main text, briefly) / qualification that changes how the main claim is read (main text) / robustness (appendix, with a pointer) / heterogeneity (main text only if it is part of the claim) / provenance and process detail (methods or appendix) / second route to the same claim (appendix unless it changes acceptance of the claim) / boundary case (main text if it changes how the claim is read).
+ 
+-| id | reader question it answers | comparison shown | ledger rows | class | form (table, dot-and-interval, bars) | source files | status |
++| id | reader question it answers | comparison shown | evidence ledger rows | class | form (table, dot-and-interval, bars) | source files | status |
+ |---|---|---|---|---|---|---|---|
+ | F1 | | | | | | | planned / built / approved |
+diff --git a/skills/research-writing/templates/writing_profile.md b/skills/research-writing/templates/writing_profile.md
+index 6fabd21..9a3cb36 100644
+--- a/skills/research-writing/templates/writing_profile.md
++++ b/skills/research-writing/templates/writing_profile.md
+@@ -17,6 +17,7 @@
+ - Analysis rules: analysis_rules.md
+ - Outline: outline.md
+ - Evidence ledger: evidence_ledger.md
++- Number list (numbers.md, N ids): (path)
+ - Exhibit plan: exhibits_plan.md
+ - Project analysis index: (path)
+ - Result file roots: (paths)
+@@ -24,11 +25,11 @@
+ 
+ ## Style rules
+ - Read the writing-style skill (hard rules apply).
+-- Read `references/writing-for-readers.md` in the research-writing skill (summary with answers only, subsection titles, clickable cross-references, key answers in bold, booktabs rules between groups and a thin light grey rule between rows whose cells wrap, long text columns ragged-right, tables written into the main file for Overleaf).
++- Read `references/writing-for-readers.md` in the research-writing skill (summary with answers only, subsection titles, clickable cross-references, the answer to each section's reader question in bold, booktabs rules between groups and a thin light grey rule between rows whose cells wrap, long text columns ragged-right, tables written into the main file for Overleaf).
+ - Project-specific rules:
+ 
+ ## Environment limits
+ - (e.g. HPC: jobs via sbatch only; no recursive search of shared roots)
+ 
+ ## Checkpoints with the researcher
+-- outline, ledger, exhibit plan, exhibits, review list, full text
++- outline, evidence ledger, exhibit plan, exhibits, review list, full text
+diff --git a/skills/writing-style/references/explanations-and-checking.md b/skills/writing-style/references/explanations-and-checking.md
+index abc2851..c8cf4a0 100644
+--- a/skills/writing-style/references/explanations-and-checking.md
++++ b/skills/writing-style/references/explanations-and-checking.md
+@@ -25,7 +25,7 @@ Use this when an agent is asked to check (not write) a document.
+    Finish all five passes before reporting. The check is complete when every paragraph either meets the done-when condition of each layer or has its earliest failure listed in the report.
+ 3. **Report, do not edit, unless asked.** Give a table with the location (section, paragraph), the exact sentence, the layer and item number, what goes wrong for the reader, and the proposed fix. Rank by how much the problem blocks the reader. Mark each proposed fix as cut, split, reorder, or state directly.
+ 4. **When asked to edit:** back up the file first, change only the flagged sentences, and after each fix recheck the paragraph and the next one for the first-sentence chain, pronouns, repeated terms, and whether the fix moved a claim beyond its evidence. List what each fix removed and what it added.
+-5. **Stop rule.** If the same passage is flagged twice, the problem is the paragraph's point or order, not its words. Go back to the research-writing skill's narrative outline step, or to research-review's logic rebuild step, instead of editing sentences again.
++5. **Stop rule.** If the same passage is flagged twice, the problem is the paragraph's point or order, not its words. Do not edit its sentences again; follow the stop rule in the research-review skill's `references/multi-round-review.md`.
+ 
+ ---
+ 

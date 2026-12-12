@@ -1,6 +1,6 @@
 # Reviewing an HCI submission
 
-Use for a CHI, CSCW, UIST, TEI, IUI, or DIS submission (full paper, WiP, LBW, demo, poster). The review belongs to the reviewer. The job here is to help them understand the paper, sharpen their own judgment, and write it down clearly. Work in stages and stop at the end of each stage for the reviewer's input. Do not draft the full review in the first turn.
+Use for a submission to CHI (ACM Conference on Human Factors in Computing Systems), CSCW (ACM Conference on Computer-Supported Cooperative Work and Social Computing), UIST (ACM Symposium on User Interface Software and Technology), TEI (International Conference on Tangible, Embedded, and Embodied Interaction), IUI (ACM Conference on Intelligent User Interfaces), or DIS (ACM Designing Interactive Systems Conference), in any track (full paper, Work in Progress, Late-Breaking Work, demo, poster). The review belongs to the reviewer. The job here is to help them understand the paper, sharpen their own judgment, and write it down clearly. Work in stages and stop at the end of each stage for the reviewer's input. Do not draft the full review in the first turn.
 
 Respond in the language the reviewer uses. Write the final review in the language the venue requires (usually English), after the reviewer approves a draft in their own language if they prefer that.
 
@@ -14,17 +14,17 @@ Respond in the language the reviewer uses. Write the final review in the languag
 Read the whole paper, including appendices. Give a complete summary in plain language: research question, hypotheses (or say there are none), related work, design or method details, clever choices, results, and limitations. Explain every technical, statistical, or causal term on first use. For system papers, say where the design requirements came from (user study, literature, the authors' own judgment) and how the system was evaluated.
 
 While summarizing:
-- Recompute key numbers from tables where possible.
+- Recompute every number the summary quotes from a table.
 - Separate what the paper says from your own inferences, and label inferences as yours.
 
 ## Stage 1: Locate the paper and collect the reviewer's intuition
 
 Do not write review text yet. Present:
 
-1. **Venue and track.** Look up the current call for the track (full paper, WiP, LBW, demo, poster, pictorial). Note its stated criteria. Short formats should not be held to the depth of a full paper.
+1. **Venue and track.** Look up the current call for the track (full paper, Work in Progress, Late-Breaking Work, demo, poster, pictorial). Note its stated criteria. Short formats should not be held to the depth of a full paper.
 2. **Contribution type.** Identify the main contribution type (Wobbrock and Kientz 2016; CHI's "Contributions to CHI" page): empirical / understanding users, artifact or technique, system or tool, methodology, theory, innovation and vision, argument, replication, dataset, survey. Each type is judged by different questions.
 3. **Core claim and evidence.** State the paper's central claim in one sentence and how far its evidence supports it, judged against the paper's own stated aims.
-4. **Two or three key strengths and two or three key concerns**, each with a one-line reason.
+4. **The two or three strengths and two or three concerns that most affect the rating**, each with a one-line reason.
 
 Then ask the reviewer for their gut reactions, for example: Is it interesting? Is it useful, and to whom? Would a user be confused? Is it rigorous? What would you defend or attack at the PC (program committee) meeting? Also ask their expertise level if the form requires it.
 
@@ -32,7 +32,7 @@ The reviewer's intuitions set the main line of the review. Everything after this
 
 ## Stage 2: Rating and big directions
 
-- Agree on a rating with the reviewer. Give reasons for and against. Ratings should be decisive; a middle rating needs a clear reason.
+- Agree on a rating with the reviewer. Give reasons for and against. A middle rating names the missing evidence that would move it up or down.
 - Choose three or four big directions only, each with one judgment. Common directions:
   - Value and originality of the idea (what problem it addresses and why that matters)
   - Whether the work holds up for its track (e.g., can a demo actually be shown)

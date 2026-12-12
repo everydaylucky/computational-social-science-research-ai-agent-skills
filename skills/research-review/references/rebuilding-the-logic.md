@@ -12,11 +12,11 @@ Rebuild the logic of a passage (or of a passage not yet written) from its propos
 
 4. **Compare the branches in the main thread.** For every sentence in every branch, run the checklist below and also ask: whose question does this sentence answer, and did the reader ask it? What is lost if it is deleted? Delete branches that only reword another. Present each branch's paragraph with its problems, then one recommendation and the reason.
 
-5. **Fix the concepts.** In one line each, state who, toward whom, does what, and the key terms. The chosen logic keeps these words; no synonyms for them.
+5. **Fix the concepts.** In one line each, state who, toward whom, does what, and each term the chosen logic uses more than once. The chosen logic keeps these words; no synonyms for them.
 
 6. **Map back to the researcher's draft without rewriting it.** When a draft exists, show where it departs from the chosen logic: which sentences to delete, which to move, which claim is missing. Write the full text only when the researcher asks. When requested, an agent with no conversation context checks it against the chosen logic before it is shown.
 
-7. **When a sentence is criticized.** First test deleting it. Ask what question it answers and whether the reader asked it. If the same part is criticized twice, the problem is one level higher: go back to step 2 or 3 instead of editing sentences again.
+7. **When a sentence is criticized.** First test deleting it. Ask what question it answers and whether the reader asked it. If the same part is criticized twice, the problem is one layer higher. Go back to step 2 or 3 instead of editing sentences again.
 
 8. **State what remains.** Where two claims cannot be connected, say so. Do not add an unsupported premise to connect them.
 

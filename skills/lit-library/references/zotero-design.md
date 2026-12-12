@@ -66,6 +66,8 @@ Zotero syncs paper entries, notes and annotations for free. It syncs files only 
 
 ## Sources
 
+Listed on 2026-12-10, when this file was written, and not rechecked since.
+
 - Zotero documentation, Collections and Tags: https://www.zotero.org/support/collections_and_tags
 - Rice University Library, Organizing your Zotero library: https://libguides.rice.edu/c.php?g=1001613&p=7252817
 - University of Cambridge, Organise your Zotero library: https://libguides.cam.ac.uk/EducationZotero/organise

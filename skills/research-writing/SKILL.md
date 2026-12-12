@@ -11,9 +11,9 @@ Before dispatching agents or jobs, plan with the research-plan skill (task graph
 
 ## Files
 
-Run `scripts/init_writing.sh <writing_dir>` once per document. It creates (never overwrites): `writing_profile.md`, `analysis_rules.md` (from the research-analysis skill, phase 0b), `outline.md` (narrative outline), `evidence_ledger.md`, `exhibits_plan.md`, `figures/ tables/ drafts/ reviews/`, `STATUS.md` (state for resuming after compaction). The script does not create `make_exhibits.py`. The exhibit-maker agent writes it in phase 4.
+Run `scripts/init_writing.sh <writing_dir>` once per document. It creates (never overwrites): `writing_profile.md`, `analysis_rules.md` (from the research-analysis skill, phase 0b), `outline.md` (narrative outline), `evidence_ledger.md`, `exhibits_plan.md`, `figures/ tables/ drafts/ reviews/`, `STATUS.md` (state for resuming after compaction). This `STATUS.md` lives in `writing_dir`; the research-plan skill's `STATUS.md` (the task graph) is a different file in the task folder. The script does not create `make_exhibits.py`. The exhibit-maker agent writes it in phase 4.
 
-The project keeps one `analysis_index.md` (research-analysis skill template), shared by all documents of the project: one row per analysis with question, script, result file, key numbers, date, status (current / superseded by ...). Agents look things up there first.
+The project keeps one `analysis_index.md` (research-analysis skill template), shared by all documents of the project: one row per analysis with question, script, result file(s), N IDs in `numbers.md`, notes section, date, status (current / superseded by ...). Agents look things up there first.
 
 Agents never contain project paths. Each agent call names the writing_dir; the agent reads `writing_profile.md` first.
 
@@ -21,14 +21,14 @@ Agents never contain project paths. Each agent call names the writing_dir; the a
 
 | Phase | Work | References | Agents (model tier) | Checkpoint |
 |---|---|---|---|---|
-| 0 Setup | init folder, fill profile, check the analysis index covers every analysis the document may cite | research-records skill | verifier (sonnet) for index rows | profile |
-| 0b Analysis rules | fill `analysis_rules.md` before any new analysis or ledger | see the research-analysis skill, step 2 | main session (opus) | rules |
+| 0 Setup | init folder, fill profile, read `brief.md` and `evidence.md` from the research-question skill when they exist, check the analysis index covers every analysis the document may cite | research-records skill | verifier (sonnet) for index rows | profile |
+| 0b Analysis rules | fill `analysis_rules.md` before any new analysis or evidence ledger | see the research-analysis skill, step 2 | main session (opus) | rules |
 | 1 Outline | narrative outline with a term table, cold read, revise | `references/narrative-outline.md`; research-review's rebuilding-the-logic when one part is criticized twice; research-question's widening for terms and angles | reviewer (sonnet) for cold reads | outline |
-| 2 Evidence ledger | one row per [EVIDENCE] | `references/logic-layers.md` (evidence layer) | verifier (sonnet), in parallel by section | ledger |
-| 3 Exhibit plan | merge ledger rows into a few exhibits, each answering one reader question | `references/writing-for-readers.md` | main session (opus) | plan |
-| 4 Exhibits | script reads result files; no number typed by hand | `references/writing-for-readers.md` | exhibit-maker (sonnet); reviewer (sonnet) | look at every exhibit |
+| 2 Evidence ledger | one row per [EVIDENCE] | `references/logic-layers.md` (section 3.3, Evidence) | verifier (sonnet), in parallel by section | evidence ledger |
+| 3 Exhibit plan | merge evidence ledger rows into a few exhibits, each answering one reader question | `references/writing-for-readers.md` | main session (opus) | plan |
+| 4 Exhibits | script reads result files; no number typed by hand | `references/writing-for-readers.md` | exhibit-maker (sonnet); reviewer (sonnet) | look at every exhibit; it passes when it meets the table and figure rules in `references/writing-for-readers.md` and every number in it matches its evidence ledger row, and is then marked approved in `exhibits_plan.md` |
 | 5 Drafting | one agent per section group, in parallel; summary written last by the main session | writing-style skill | section-writer (sonnet) | |
-| 6 Review | three layered rounds; verification agents as needed | research-review skill's multi-round review | reviewer (sonnet); verifier agents; merge by main session (opus) | merged list per round |
+| 6 Review | three layered rounds; a verification agent whenever a claim, a definition or a number needs checking (`references/verification-agents.md`) | research-review skill's multi-round review | reviewer (sonnet); verifier agents; merge by main session (opus) | merged list per round |
 | 7 Revise and merge | after each round, a fixer applies the merged list only | research-review skill's multi-round review | fixer (opus) or main session (opus) | full text |
 | 8 Final read | cold read of the whole text by each reader | `references/narrative-outline.md` step 3 | reviewer (sonnet) | final |
 
@@ -36,7 +36,7 @@ Phases 6 and 7 (the multi-round review, its templates, and the fixer protocol) a
 
 ## Analysis rules (phase 0b)
 
-Analysis rules (what each comparison can show, assumption testing, outcomes/periods/groups/corrections fixed in advance, reporting everything in the rules, multiple-comparison correction, direct tests of differences, definitions read from code) are written with the research-analysis skill before any new analysis or ledger, and copied into the header of every new analysis script. `analysis_rules.md` and `analysis_index.md` are templates of the research-analysis skill; `scripts/init_writing.sh` fetches them from there if present.
+Analysis rules (what each comparison can show, assumption testing, outcomes/periods/groups/corrections fixed in advance, reporting everything in the rules, multiple-comparison correction, direct tests of differences, definitions read from code) are written with the research-analysis skill before any new analysis or evidence ledger, and copied into the header of every new analysis script. `analysis_rules.md` and `analysis_index.md` are templates of the research-analysis skill; `scripts/init_writing.sh` fetches them from there if present.
 
 ## Exhibit plan (phase 3)
 
@@ -52,14 +52,14 @@ For an observational paper, fill `reporting_checklist.md` (research-analysis ski
 
 ## Compaction and continuity
 
-Before each compaction point in the phases table, and whenever context use passes about 60%: update `STATUS.md` (phase, decisions, open questions, next step, key files), add the day's line to the project JOURNAL, and tell the researcher it is a good moment to compact. After compaction, read `STATUS.md`, the profile, `analysis_rules.md`, and the last JOURNAL lines first.
+Before each compaction point in the phases table, and whenever context use passes 60%: update `STATUS.md` (phase, decisions, open questions, next step, key files), add the day's line to the project JOURNAL, and tell the researcher it is a good moment to compact. After compaction, read `STATUS.md`, the profile, `analysis_rules.md`, and the last JOURNAL lines first.
 
 If the researcher says to continue without them, take the recommended option at each checkpoint and list every such choice under "Decided without the researcher" in `STATUS.md`. The analysis rules still apply; no choice made alone may change what a number is claimed to show.
 
 ## Starting a new document
 
 1. `bash <skills_dir>/research-writing/scripts/init_writing.sh <writing_dir>`
-2. Fill `writing_profile.md` with the researcher.
+2. Fill `writing_profile.md` with the researcher. If the project has no `project_profile.md` or `research_map.md`, create them as the research-plan skill's step 0 says.
 3. Check or build `analysis_index.md` for the project (research-analysis skill).
 4. Fill `analysis_rules.md` with the researcher (research-analysis skill, phase 0b).
 5. Phase 1.

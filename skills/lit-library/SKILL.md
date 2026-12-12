@@ -15,7 +15,7 @@ Terms used here. A DOI is the permanent identifier printed on most published pap
 
 | file | what it holds | who writes it |
 |---|---|---|
-| `catalog.tsv` | one row per paper with its key, metadata, DOI, reading status, file paths, Zotero key, topics and projects | lit only |
+| `catalog.tsv` | one row per paper with its key, metadata, DOI, reading status, file paths, Zotero key, free-text topics (set with `lit tag <key> --topics`) and projects | lit only |
 | `INDEX.md` | the catalog with each paper's one-sentence takeaway | `lit index` |
 | `answers.md` | questions already answered from the library, each with the answer and the keys it rests on | whoever answered |
 | `inbox.md` | questions the researcher asked in Zotero, ticked when answered | `lit zotero-annotations`, then whoever answered |
@@ -28,7 +28,7 @@ Terms used here. A DOI is the permanent identifier printed on most published pap
 | `pdf/<key>.pdf` | a working copy, legal sources only | lit |
 | `searches/` | every search run and its cached results | `lit search` |
 | `vocab.md` | the allowed `topic/` and `method/` tags | the researcher |
-| `measures.md` | one row per keyword list, lexicon, codebook or published model used as a measure in any project, with the paper or page that justifies it, its key, and the projects that use it | whoever adds the measure |
+| `measures.md` | one row per keyword list, lexicon, codebook or published model used as a measure in any project, with the paper or page that justifies it, its key, and the projects that use it | the main session, when a project first uses the measure |
 | `agent/` | the background watcher (see below), its tasks and logs | lit and the watcher |
 
 Each paper has a reading status, from least to most complete. The steps are listed (metadata only), abstract, pdf, text, noted, and verified (citation checked against the first page, recorded with `lit tag <key> --verified`).
@@ -37,7 +37,7 @@ Each paper has a reading status, from least to most complete. The steps are list
 
 1. Run `lit find <words>`. It searches the catalog, `answers.md`, `INDEX.md`, the reviews and the notes. If it answers the question, stop.
 2. Read the one note it points to, and the researcher's `.reader.md` for that paper if there is one.
-3. If the note lacks the detail, run `lit grep <key> <pattern>` or `lit pages <key> 4-5` and read only those pages. Never read a whole text file or PDF to answer one question.
+3. If the field the question needs is blank, marked "not reported", or does not contain the fact the question asks for, run `lit grep <key> <pattern>` or `lit pages <key> 4-5` and read only those pages. Never read a whole text file or PDF to answer one question.
 4. If the paper is not in the library, run `lit search "<query>"`. Then add it with `lit add <DOI, arXiv id or OpenAlex id>`, get the PDF with `lit fetch <key>`, extract the text with `lit text <key>`, and send one paper-reader agent to write the note.
 5. After answering, append the question and answer to `answers.md` with the keys and pages, and run `lit index` if a note was added.
 
@@ -59,7 +59,7 @@ The researcher reads in Zotero and Claude reads the researcher's marks. Run `lit
 
 The full design, with the reasons and the setup steps, is in `references/zotero-design.md`. In short:
 - Folders (collections) say which project a paper belongs to: `00 Inbox` (with `from me` and `from Claude`), `01 Projects/<paper>`, `02 To sort`, `03 Archive`. A paper may sit in several folders.
-- Everything else is a tag. The researcher sets `status/to-read`, `status/read`, `status/key`. Claude sets `topic/...` and `method/...` from `vocab.md` (`lit classify-export`, then `lit classify-apply`), `cited/<project>/<section>` from the paper's LaTeX (`lit cite-sections`), and `ai/noted`.
+- Everything else is a tag. The researcher sets `status/to-read`, `status/read`, `status/key`. Claude sets `topic/...` and `method/...` from `vocab.md` (`lit classify-export`, then `lit classify-apply`); `topic/` tags come only from `vocab.md`. The topics in `catalog.tsv` (set with `lit tag <key> --topics`) are a separate free-text list used for local search with `lit find`. Claude also sets `cited/<project>/<section>` from the paper's LaTeX (`lit cite-sections`), and `ai/noted`.
 - The researcher assigns work with the tags `@claude/read` (note and summary) and `@claude/related` (find related papers). `lit zotero-tasks` writes them to `agent/tasks.tsv`, and `lit zotero-untag` removes the tag when the work is done.
 - Claude's notes in Zotero carry the tag `ai-note` or `claude-reply`. Never edit or delete a Zotero note without one of these tags.
 - Before any change to many Zotero items (deleting, merging, moving), export the whole library to a backup file, run a dry run, show the counts to the researcher, and log every change.
@@ -81,7 +81,7 @@ A Slurm job checks Zotero every few minutes and starts Claude only when there is
 
 ## Rules that keep reading cheap
 
-- No agent reads a PDF that already has a text file, or a text file that already has a note, unless the note lacks the detail asked.
+- No agent reads a PDF that already has a text file, or a text file that already has a note, unless the field the question needs is blank, marked "not reported", or does not contain the fact the question asks for.
 - Agents get the key and the question, not the whole library.
 - Topic reviews are written from notes, never from PDFs.
 - API keys live only in the researcher's secrets file and are never printed.

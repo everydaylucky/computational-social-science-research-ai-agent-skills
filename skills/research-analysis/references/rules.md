@@ -9,7 +9,7 @@ For every comparison, state the question, how the data were produced, and what t
 If the data contradict an assumption, do not report results that depend on it. Either model all the paths, or report only what needs no such assumption. If modelling all paths is not feasible, say so and stop there. The checks for each design are in `designs.md`.
 
 ## 3. Outcomes, periods, groups and corrections are fixed in advance
-They follow an existing standard, which is an earlier paper of the project or the field's usual measures. Name the standard in the rules file. Name one primary outcome. Cover more than one side of the behaviour, such as whether it happens and how much, and short and long term. Fix the periods, where the clock starts, and who counts in each period (complete follow-up). Fix subgroups in advance together with the test of the difference between them.
+They follow an existing standard, which is an earlier paper of the project or the field's usual measures. Name the standard in `analysis_rules.md`. Name one primary outcome. Cover more than one side of the behaviour, such as whether it happens and how much, and short and long term. Fix the periods, where the clock starts, and who counts in each period (complete follow-up). Fix subgroups in advance together with the test of the difference between them.
 
 ## 4. Report everything in the rules
 The primary result comes first, then all other outcomes and all periods, including null results. Never show one window or one outcome alone.

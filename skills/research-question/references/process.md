@@ -1,27 +1,27 @@
 # Idea development process
 
-Turn observations and preliminary findings into a research idea with: a core tension, a reason it matters now, a theory that separates design options, comparable options with their costs, and a feasible study. Produce a project brief and an evidence ledger that later writing work and other agents can use.
+Turn observations and preliminary findings into a research idea with: a core tension, a reason it matters now, a theory that separates design options, comparable options with their costs, and a feasible study. Produce a project brief (`brief.md`) and an evidence ledger (`evidence.md`) that later writing work and other agents can use.
 
-This process works for any field and any output (research statement, proposal, grant, paper, thesis chapter, or a project that is not yet written up). Drafting the final text is out of scope; hand the brief and ledger to whatever writing and review process the researcher uses.
+This process works for any field and any output (research statement, proposal, grant, paper, thesis chapter, or a project that is not yet written up). Drafting the final text is out of scope; hand `brief.md` and `evidence.md` to whatever writing and review process the researcher uses.
 
 The widening process in this skill (see `widening.md`) helps with angles and vocabulary. Research-review's logic rebuild step helps build an argument spine for later drafts. Research-review's diagnostic critique process applies once a draft exists. The literature-scout agent, if installed, helps with broad search.
 
 ## Core stance
 
 - The researcher supplies the logic and the taste. The agent researches, widens options, verifies, and organizes. The researcher makes every framing choice.
-- Ideas come before literature. Do not run a broad literature search before the core tension is chosen, because the results will then steer the logic.
+- Ideas come before literature. Do not run a broad literature search before the core tension is chosen, because the papers found will then set the logic in place of the researcher.
 - Literature serves the argument. It never decides the argument.
 - Ask questions. Do not assert research gaps or causes that were not checked.
 - After feedback, first say what the feedback implies and what will change. For large changes, wait for confirmation before revising.
-- Prefer deleting a weak element over patching it with more text. If the same part is criticized twice, the problem is one level higher; go back a step.
+- Prefer deleting an element the idea critic flagged over patching it with more text. If the same part is criticized twice, the problem is one level higher; go back a step.
 
 ## Roles
 
 | Role | Who | Does | Does not |
 |---|---|---|---|
-| Main session | Main thread | Holds context and the researcher's taste, runs the steps, writes the brief and the ledger | Grade its own work |
-| Idea critic | A fresh subagent each time | Reviews the idea as a skeptical reviewer: confounds, novelty, question-plan match, finding vs hypothesis | Rewrite the idea |
-| Verifier | A fresh subagent, as needed | Checks each claim in the ledger against its source | Judge the idea |
+| Main session | Main thread | Holds context and the researcher's taste, runs the steps, writes `brief.md` and `evidence.md` | Grade its own work |
+| Idea critic | A fresh `reviewer` agent each time, given checks 1 to 7 of step 7 as its standard | Reviews the idea as a skeptical reviewer: confounds, novelty, question-plan match, finding vs hypothesis | Rewrite the idea |
+| Verifier | A fresh subagent at step 8 | Checks each claim in `evidence.md` against its source | Judge the idea |
 | Perspective questioner | A fresh subagent, optional | Writes the questions a given reader would ask | Answer them |
 
 Only the lead writes the idea text the researcher sees, so the voice stays consistent. Subagents return diagnoses in a fixed format (templates below). If subagents are not available, the lead runs the same checks itself, in a separate pass, before showing results.
@@ -41,11 +41,11 @@ GATE: confirm the goal and the reader.
 
 **Step 1. Inventory.** List each finding and what it leaves open. Do not restate a finding as a question.
 
-**Step 2. Align.** Compare candidate directions with the researcher's stated direction. Flag any direction that is too narrow (built on one finding or one past project) or that drifts from their direction.
+**Step 2. Align.** Compare candidate directions with the researcher's stated direction. Flag any direction that is too narrow (built on one finding or one past project) or that does not serve their stated direction.
 
 **Step 3. Core tension.** Offer 3 to 4 framings at different levels (mechanism, trade-off, population, system). Prefer a tension or trade-off beneath the phenomenon over a list of phenomena. For each framing give one line, what it explains, and what it leaves out. Run a generate, critique, rank pass: the lead generates, the idea critic attacks, the lead ranks with reasons. GATE: the researcher picks or rewrites one.
 
-**Step 4. Why now.** Identify what changed recently (a new technology, policy, dataset, or method) and whether it makes the problem worse or changes it. Mark the evidence status of each claim.
+**Step 4. Why now.** Ask the researcher for the time window that counts as "now" and record it in brief.md. Identify what changed within that window (a new technology, policy, dataset, or method) and whether it makes the problem worse or changes it. Mark the evidence status of each claim.
 
 **Step 5. Perspectives, then broad search.** Before searching, write questions from 3 to 4 reader perspectives (for example two neighboring academic fields, practitioners, and a skeptical reviewer). Use these questions to scope a broad search with a deep-research tool if one is available, or with a subagent or several targeted searches. Save the raw output to a file and treat it as a pool of candidates, not as text to reuse.
 
@@ -58,10 +58,22 @@ GATE: confirm the goal and the reader.
 4. Mechanism status. Is each proposed mechanism a finding, an author's interpretation, or our hypothesis?
 5. Scope. Is the study realistic for the time and resources available?
 6. Costs. Are the costs of each option stated, and for whom?
-7. Twelve distinctions. Check the idea against each pair in this list. Interest ≠ topic; topic ≠ research problem; research problem ≠ research question; research gap ≠ few studies (what knowledge does the shortage cost?); novelty ≠ nobody studied it; interesting ≠ important; important ≠ answerable; available source ≠ valid evidence; correlation ≠ mechanism; advanced method ≠ strong contribution; feasible study ≠ worthwhile project; AI judgment ≠ researcher judgment.
+7. Twelve distinctions. Check the idea against each pair in this list.
+   - Interest ≠ topic.
+   - Topic ≠ research problem.
+   - Research problem ≠ research question.
+   - Research gap ≠ few studies (what knowledge does the shortage cost?).
+   - Novelty ≠ nobody studied it.
+   - Interesting ≠ important.
+   - Important ≠ answerable.
+   - Available source ≠ valid evidence.
+   - Correlation ≠ mechanism.
+   - Advanced method ≠ strong contribution.
+   - Feasible study ≠ worthwhile project.
+   - AI judgment ≠ researcher judgment.
 GATE: the researcher decides how to respond to each point.
 
-**Step 8. Verify and hand off.** Verify every source used (status table below). Finalize brief.md and evidence.md, keep the bibliography in sync, and check that cited keys, ledger keys, and bibliography keys match exactly.
+**Step 8. Verify and hand off.** Verify every source used (status table below). Finalize brief.md and evidence.md, keep the bibliography in sync, and check that cited keys, `evidence.md` keys, and bibliography keys match exactly.
 
 ## Research type table
 
@@ -101,13 +113,13 @@ Always separate the authors' finding, the authors' interpretation, and our infer
 - **bibliography file** (for example references.bib): verified entries only.
 
 Rules:
-- The ledger is the single source of truth. Add a source to the ledger before citing it, and remove it from both the ledger and the bibliography when dropping it.
+- `evidence.md` is the single source of truth. Add a source to `evidence.md` before citing it, and remove it from both `evidence.md` and the bibliography when dropping it.
 - Give subagents files, not conversation summaries. Summaries blur findings and inferences.
 - Store the finished files where the researcher keeps project materials, so later sessions and other agents can reuse them.
 
 ## Taste profile
 
-Each researcher has their own standards for what a good idea and a good sentence look like. Keep a taste profile in brief.md and pass it to every subagent.
+Each researcher has their own standards for which ideas and sentences they accept. Keep a taste profile in brief.md and pass it to every subagent.
 
 Start from these defaults, which hold for most research:
 1. Look for the tension or trade-off beneath a phenomenon instead of listing phenomena.
@@ -126,7 +138,7 @@ Then learn the researcher's own taste:
 
 ## Subagent prompt templates
 
-**Idea critic.** "You are reviewing a research idea as a skeptical [field] reviewer. You have not seen how it was developed. Files: brief.md and evidence.md. Apply these checks: [paste checks 1 to 7]. Respect the taste profile in brief.md. For each problem return: check number; location in the brief; the problem in one sentence; why a reviewer would object; one possible fix. Do not rewrite the idea. Do not add claims without a source."
+**Idea critic** (sent to the `reviewer` agent). "You are reviewing a research idea as a skeptical [field] reviewer. You have not seen how it was developed. Files: brief.md and evidence.md. Apply these checks: [paste checks 1 to 7]. Respect the taste profile in brief.md. For each problem return: check number; location in the brief; the problem in one sentence; why a reviewer would object; one possible fix. Do not rewrite the idea. Do not add claims without a source."
 
 **Verifier.** "For each entry in evidence.md, open the source and mark it supported, partly supported, not supported, or could not open. Quote at most one short phrase per source. Note any hedge that our wording drops. Do not judge the argument."
 

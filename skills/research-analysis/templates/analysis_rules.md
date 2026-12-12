@@ -23,6 +23,10 @@ Changes after seeing results: add a DECISIONS entry (what changed, why, how many
 ## Multiple comparisons
 - Families and correction (e.g. Benjamini-Hochberg over ...):
 
+## Tolerance for independent recomputation
+- Counts and sample sizes: exact match.
+- Estimates and intervals: absolute difference at most ____ (state the number before the run; used by research-plan step 6 acceptance).
+
 ## Definitions checked in code
 | term | definition as in the code | script and line |
 |---|---|---|

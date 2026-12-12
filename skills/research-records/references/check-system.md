@@ -4,7 +4,7 @@
 | Layer | Tool | Answers |
 |---|---|---|
 | Invariants | `tests/`, run every time | Is anything broken: primary-key uniqueness, one-to-one joins, no data after the cutoff, no future information |
-| Independent recomputation | Check notebook | Is it correct: recompute key numbers with separately written code, compare against the pipeline |
+| Independent recomputation | Check notebook | Is it correct: recompute the numbers listed in numbers.md with separately written code, compare against the pipeline |
 | Fixed tracking sample | A fixed section of the check notebook | Is the same set of units correct at every layer |
 
 Fixed structure of the check notebook: module description; inputs, outputs and manifest; invariants; diff against the previous version; tracking sample; edge cases; distributions; summary written to `results/<module>_report.json`.

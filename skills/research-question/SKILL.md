@@ -5,7 +5,7 @@ description: Develop or sharpen a research idea, question, or study design befor
 
 # Research question
 
-Produces: `brief.md` (core tension, why now, theory lens, options and their costs, research questions, taste profile), `evidence.md` (one sourced row per claim), and, for any passage being developed, tables of widened angles and vocabulary. Drafting final text is out of scope; hand the brief and ledger to the research-writing skill or whatever writing process the researcher uses.
+Produces: `brief.md` (core tension, why now, theory lens, options and their costs, research questions, taste profile), `evidence.md` (one sourced row per claim), and, for any passage being developed, tables of widened angles and vocabulary. Drafting final text is out of scope; hand `brief.md` and `evidence.md` to the research-writing skill or whatever writing process the researcher uses.
 
 ## Core stance
 
@@ -21,12 +21,12 @@ Produces: `brief.md` (core tension, why now, theory lens, options and their cost
 ## Steps, in order
 
 1. **Intake.** Goal, output type, reader, constraints, the researcher's own findings (each marked published / under review / working paper / ongoing), their stated direction in their own words, style preferences. GATE: confirm goal and reader.
-2. **Inventory and align.** List each finding and what it leaves open; flag any candidate direction too narrow (one finding, one past project) or drifting from the researcher's stated direction.
+2. **Inventory and align.** List each finding and what it leaves open; flag any candidate direction too narrow (one finding, one past project) or not serving the researcher's stated direction.
 3. **Core tension.** Offer 3 to 4 framings at different levels; widen angles and vocabulary first (see `references/widening.md`). GATE: the researcher picks or rewrites one.
-4. **Why now.** What changed recently and how it changes the problem, with each claim's evidence status marked.
+4. **Why now.** What changed within the time window the researcher names as "now" (recorded in brief.md) and how it changes the problem, with each claim's evidence status marked.
 5. **Perspectives, then broad search.** Write reader questions before searching; search broadly only after the tension is set.
 6. **Theory lens and comparable options.** Find a distinction that separates options; state who bears each option's cost. GATE: the researcher confirms the options.
-7. **Idea review.** A fresh idea-critic subagent checks confounds, novelty, question-plan match, mechanism status, scope, costs, and the twelve distinctions. GATE: the researcher decides how to respond.
+7. **Idea review.** A fresh `reviewer` agent (`~/.claude/agents/reviewer.md`), given the idea-critic checks in `references/process.md` as its standard, checks confounds, novelty, question-plan match, mechanism status, scope, costs, and the twelve distinctions. GATE: the researcher decides how to respond.
 8. **Verify and hand off.** Verify every source, finalize `brief.md` and `evidence.md`, keep the bibliography in sync.
 
 Full steps, the roles table, the research-type table, search and verification rules, handoff file formats, the taste profile, subagent prompt templates, a worked example, and things to avoid are in `references/process.md`.

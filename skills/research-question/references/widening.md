@@ -70,7 +70,7 @@ Use this when one paragraph names two or more people (for example three faculty 
 
 Follow the writing-style skill, Part A, for language mechanics (no em dashes, no metaphors, no colon constructions, and the rest). In addition, specific to widening:
 - Plain, direct, academic where needed; precise field terms over vague phrases.
-- Hedge findings correctly: association vs. causal effect, ongoing vs. completed work.
+- Word each finding at the strength its design supports (association or causal effect) and by its status (ongoing or completed work).
 
 ## Things to avoid
 

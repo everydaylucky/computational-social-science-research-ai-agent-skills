@@ -9,7 +9,7 @@
 | Check | File | Pass when |
 |---|---|---|
 | stable over time | results/factor_summary.tsv | class is stable (walk-forward and era rules in SKILL.md section 4) |
-| multiple testing | results/factor_summary.tsv | pooled out-of-sample p, BHY-adjusted over all ledger trials, < 0.05 |
+| multiple testing | results/factor_summary.tsv | pooled out-of-sample p, BHY-adjusted over all trials in the trial ledger, < 0.05 |
 | overfitting | results/kept_set.tsv | PBO of all scored factors < 0.25 (needs at least 16 pre-test periods; otherwise the file states why and the search needs a longer panel) |
 | meaning | checks/cases_<id>.tsv | case-reader finds at least 16 of 20 sampled units match the factor's name |
 | recomputation | checks/audit_<id>.tsv (scripts/audit_compare.py) | auditor's separate code matches to 1e-6 on 3 periods |

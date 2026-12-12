@@ -7,7 +7,7 @@ Use literal, measurable terms in every question and entry. Each term is defined 
 
 ## One step
 Each step is one entry in the question's `README.md`, written in this order before the next step starts:
-1. **Question and why now.** The sub-question, and why it follows from the project goal or from the previous step's result. A question that does not follow from either is drift.
+1. **Question and why now.** The sub-question, and why it follows from the project goal or from the previous step's result. A question that follows from neither is narrowing. Narrowing is work that serves no row of `research_map.md`, or that narrowed to one question, one outcome or one hand-picked value while other rows had no running work. The main session records it in the scope log, the section of `research_map.md` that records each narrowing, its date and what was done.
 2. **Expectation.** What we expect to see and why, written before looking.
 3. **Data.** Tables used, units, periods, and what is left out and why.
 4. **Figure.** One figure that answers the question (the atlas views are the default forms), with its table of plotted numbers.
