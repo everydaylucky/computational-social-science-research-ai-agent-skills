@@ -30,6 +30,7 @@ Decided without the researcher: <choice, DECISIONS.md line>
 ```
 
 ## Rules
+- A queued job is not a checked job. Once per night, and after any new submission, import every queued script's packages under the python its job uses, and compile every script, so no job fails at start when the cluster returns.
 - At most one scheduler status query per heartbeat. Use `sbrun --after` or `--wait` chains so jobs start each other.
 - Never dispatch an agent to wait for a job.
 - A check that fails twice is parked for the researcher, not retried a third time.
