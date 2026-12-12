@@ -1,47 +1,51 @@
 ---
 name: panel-factor-research
-description: Find which measured signals explain a later outcome in a panel (units observed over time, such as newcomers by month), the way quantitative finance searches for return factors. An AI proposer suggests candidate factors freely; every candidate states where the idea comes from, is built as code from listed data, and is scored by a fixed evaluator with per-period correlations, Fama-MacBeth regressions, walk-forward periods and multiple-testing corrections that count every trial. Use when the researcher wants signals, weights or signs to come from the data rather than be set by hand, or asks for automated or LLM-assisted factor discovery.
+description: Find which measured signals explain a later outcome in a panel (units observed over time, such as newcomers by month), the way quantitative finance searches for return factors. An AI proposer suggests candidate factors freely; every candidate states where the idea comes from, is built as code from listed data, and is scored by a fixed evaluator with per-period correlations, Fama-MacBeth regressions, train, validation and sealed test periods, and multiple-testing corrections that count every trial. Use when the researcher wants signals, weights or signs to come from the data rather than be set by hand, or asks for automated or LLM-assisted factor discovery.
 ---
 
 # Panel factor research
 
 A **panel** follows many units (newcomers, accounts, firms) over many periods (days, months). A **factor** is a number per unit and period, computed only from information available at that period, that may help explain an **outcome** in a later period (leaving, growing, being blocked). The method follows quantitative finance, where analysts search for factors that explain future returns, with the safeguards that field built after finding that most published factors did not hold up.
 
-The proposer may suggest any factor. It may not invent data, invent a finding, or grade its own work.
+The proposer may suggest any factor. It may not invent data, invent a finding, or grade its own work. Each safeguard below is enforced by a script, not only stated as a rule.
 
 ## 1. Roles
 | Role | Who | May | May not |
 |---|---|---|---|
-| Proposer | main session or an agent | propose any factor, including ideas with no literature behind them | see validation or test results beyond the summary the evaluator returns; edit the evaluator |
+| Proposer | main session or an agent | propose any factor, including ideas with no literature behind them | read anything but the feedback folder; edit the evaluator |
 | Builder | `builder` agent | write the factor code from listed data | change a factor's definition after it is scored |
-| Evaluator | `scripts/evaluate_factors.py`, fixed per project | score every registered factor the same way | be edited during a search (a change starts a new registry) |
+| Evaluator | `scripts/evaluate_factors.py`, fixed per search | score every registered factor the same way | change during a search (it records its own hash and stops if changed) |
 | Auditor | `auditor` agent | recompute kept factors with separate code, read sampled cases | propose factors |
 
-## 2. Guardrails against made-up ideas
+## 2. Safeguards against made-up ideas
 1. **Every candidate is a registry row** (`templates/factor_registry.tsv`), written before it is built: id, one-sentence hypothesis, data columns, and the **source of the idea** in one of three forms:
    - `lit:<key>:<page>`, a note in the literature library with the page (lit-library);
    - `data:<file>:<row or figure>`, a pattern already seen in this project's results;
    - `new`, a new idea, allowed and encouraged but labeled, so nobody later cites it as known.
-   `scripts/registry.py check` rejects rows whose source is missing, whose literature note does not exist, or whose columns are not in the panel schema.
-2. **No look-ahead.** A factor at period t uses only data time-stamped before the end of t. The builder runs the truncation test (`references/checks.md`): compute the factor on data cut at t and on the full data, and require identical values at t.
-3. **Periods are fixed before the search:** train, validation, and a sealed test period. The proposer sees train and validation summaries only. The test period is opened once, at the end, with `--open-test`, and the evaluator logs that it was opened.
-4. **Every trial counts.** Corrections use the number of registry rows, including dropped and failed ones. Deleting a row is not allowed; mark it `dropped` with a reason.
-5. **A kept factor needs all of:** a validation correlation with the same sign as train; a Benjamini-Hochberg-Yekutieli adjusted p below 0.05 over all trials; a probability of backtest overfitting (PBO) below 0.25 for the kept set; 20 sampled cases read by a `case-reader` that show the factor measures what its name says; and an auditor's independent recomputation.
+
+   `scripts/registry.py check` rejects a row whose source is missing, whose literature note or data file does not exist, whose columns are not in the panel, or whose columns include the outcome.
+2. **Rows cannot be deleted.** `registry.py check` appends every id it sees to a ledger file next to the registry and fails if a ledger id is missing later. A failed idea is marked `dropped` with a reason. The evaluator counts trials from the ledger.
+3. **No look-ahead.** A factor at period t uses only data time-stamped before the end of t. The builder runs the truncation test in `references/checks.md` and writes `checks/truncation_<id>.tsv`; `registry.py check` reads that file itself. The evaluator also excludes any factor that ranks the outcome almost perfectly in some period (rank correlation beyond 0.99, or for a yes-or-no outcome an area under the ROC curve beyond 0.995), a sign that it copies the outcome.
+4. **Periods are fixed before the search:** train, validation, and a sealed test period. The evaluator writes full results to one folder and only the train and validation summary (`feedback.md`) to a separate feedback folder. The proposer's brief names only the feedback folder. The test period is opened once, at the end, with `--open-test`; a second opening is refused.
+5. **A kept factor needs all of the following.** Before the test period: the validation correlation has the same sign as in train; its p-value adjusted for every trial (Benjamini-Hochberg-Yekutieli method) is below 0.05; the probability of backtest overfitting of the scored set is below 0.25; a `case-reader` finds that at least 16 of 20 sampled units match the factor's name; and an auditor's separate recomputation matches (`scripts/audit_compare.py`). After the search: the test-period correlation has the same sign as in train.
 6. **Explanations stay hypotheses.** Why a factor works is written as a hypothesis until a separate check (an experiment, a natural experiment, a sampled-case reading) supports it. Association is not effect.
 
 ## 3. The search loop
 1. The proposer writes a batch of 5 to 20 candidates into the registry, spread across the data families in the project's data inventory, not only near the last success.
 2. `registry.py check` passes; the builder writes factor code into `factors/` and the panel columns; the truncation test passes.
 3. `evaluate_factors.py` scores the batch together with all earlier rows.
-4. The proposer reads only `results/feedback.md` (train and validation summaries) and writes the next batch. A batch must include at least two candidates from data families no earlier batch used.
+4. The proposer reads only `feedback.md` and writes the next batch. A batch must include at least two candidates from data families no earlier batch used.
 5. Stop after a preset number of batches, or when two batches in a row keep nothing new. Then open the test period once and run the auditor.
 
-## 4. Estimators
-- **Per-period rank correlation (information coefficient, IC)** between factor at t and outcome at t+1, and its mean divided by its standard deviation (IC information ratio).
-- **Fama-MacBeth**: one cross-sectional regression per period, coefficients averaged over periods with Newey-West standard errors (`linearmodels.FamaMacBeth`). The coefficient series over time shows how a factor's sign and size change across eras.
-- **IPCA** (instrumented principal components, `ipca.InstrumentedPCA`): a few latent factors whose loadings depend on the candidates; a comparison, not the main result.
-- **Competing-risks hazard** for outcomes with several ends: cause-specific Cox models with time-varying covariates (`lifelines.CoxTimeVaryingFitter`), one per end.
-- **Multiple testing and overfitting** (`deflated_alpha`, tested against the published examples): deflated Sharpe ratio of the best IC series, Harvey-Liu haircuts with BHY adjustment, and PBO by combinatorially symmetric cross-validation.
+## 4. Estimators and terms
+- **Information coefficient (IC):** the rank correlation, across units in one period, between the factor at t and the outcome at t+1. Its mean divided by its standard deviation over periods is the **IC information ratio**, the panel version of a **Sharpe ratio** (in finance, average return divided by its variability).
+- **Fama-MacBeth regression:** one regression across units per period, with coefficients averaged over periods. Factors are standardized within each period (mean 0, population standard deviation 1). Standard errors use the Newey-West correction, which allows a period's error to resemble the next period's (`linearmodels.FamaMacBeth`). The coefficient series over time shows how a factor's sign and size change across eras.
+- **Instrumented principal components (IPCA):** a few unobserved factors whose weights on each unit (loadings) depend on the candidates (`ipca.InstrumentedPCA`); used as a comparison, not the main result.
+- **Competing-risks hazard:** when an outcome can end in several ways, one Cox model per way of ending, with inputs that may change over time (`lifelines.CoxTimeVaryingFitter`).
+- **Multiple testing and overfitting** (`deflated_alpha`):
+  - adjusted p-values over every trial (Benjamini-Hochberg-Yekutieli and Holm); Harvey and Liu call the resulting reduction of a Sharpe ratio a **haircut**;
+  - the **deflated Sharpe ratio**, the chance that the best IC information ratio beats the best one expected from the same number of useless trials; the number of trials is the ledger count, and the spread of ratios comes from scored factors only;
+  - the **probability of backtest overfitting (PBO)**, estimated by splitting the periods into blocks and checking, over all halvings, how often the factor that looks best in one half falls below the median in the other. Each IC series is oriented by the registry's expected direction when one is given, else by its train mean; the second choice can make PBO look better, so the feedback reports how many factors were oriented each way.
 
 ## Details
 | File | Read when |
@@ -49,6 +53,7 @@ The proposer may suggest any factor. It may not invent data, invent a finding, o
 | `references/checks.md` | building a factor (truncation test) or accepting a kept factor |
 | `scripts/registry.py` | adding candidates or checking the registry |
 | `scripts/evaluate_factors.py` | scoring a batch |
+| `scripts/audit_compare.py` | the auditor's recomputation check |
 | `templates/factor_registry.tsv` | starting a search |
 
-Install once in the project's Python: `pip install linearmodels ipca lifelines` and `pip install -e <path to deflated-alpha>` (github.com/0scarito/deflated-alpha, MIT, reviewed 2026-12-12).
+Install once in the project's Python: `pip install linearmodels ipca lifelines` and `pip install -e <path to deflated-alpha>` (github.com/0scarito/deflated-alpha, MIT). On 2026-12-12 its deflated Sharpe ratio code was read against Bailey and Lopez de Prado (2014), it makes no network calls, and its 64 tests, which reproduce the papers' worked examples, passed.
