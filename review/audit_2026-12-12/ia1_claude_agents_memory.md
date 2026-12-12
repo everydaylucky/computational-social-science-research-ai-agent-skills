@@ -1,0 +1,11 @@
+# ia1 CLAUDE.md (global, wikipedia hub), agents, project memory (reviewer, 2026-12-12) - verified by main session
+- A1 + conflict: memory steersman-question-loop.md body uses "steersman", "north star" that its own addendum rejects -> rewrite body, rename file.
+- A1: ~/.claude/CLAUDE.md:34 "north star, principles, pillars and workstreams, waiting decisions, drift log" -> goal statement, principles, workstreams, waiting decisions, change log (Yubo approved renaming north star; show full diff).
+- B5: exhibit-maker.md step 4 (booktabs, thin grey rule) vs memory analysis-writing-lessons.md point 9 ("tables fully ruled, every cell bordered") -> one rule; mark memory clause superseded or ask Yubo which style.
+- B5: CLAUDE.md "still stop and ask for research-plan needs-the-researcher list" vs memory autonomous-when-away.md "skip user checkpoints, take the recommended option" -> state exception in memory.
+- A2: CLAUDE.md:26 "no filler caveats"; CLAUDE.md:20 "important files"; builder.md:9, auditor.md:12 "heavy work"; literature-scout "light/strict rigor" undefined there.
+- REJECTED: peek, texsec, sbrun, track, claude-usage reported unverified; all on PATH in ~/.local/bin (checked).
+- B3 valid: wikipedia hub CLAUDE.md "portfolio.py where" - portfolio.py not on PATH; lives at skills/research-records/scripts/portfolio.py -> give full invocation.
+- D1: reviewer.md description clipped dash list -> sentence. exhibit-maker step 5 "the correction" -> the multiple-testing correction named in analysis_rules.md. memory analysis-writing-lessons 2SLS, BH unexpanded.
+- D2: "no sleep-polling, wait with scheduler" in CLAUDE.md/memory, builder.md, auditor.md.
+- Clean: no tool mismatches; C1/C2 clean.
