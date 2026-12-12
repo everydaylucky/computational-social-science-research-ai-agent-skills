@@ -92,6 +92,7 @@ The table lists all ten skills and when each one is used. They come written. You
 | `research-review` | When a draft is ready. Several agents review it in rounds, and each round looks at one thing, such as the logic or the wording. |
 | `writing-style` | For the wording of any text. It gives rules for plain, direct sentences and a check an agent can run. |
 | `overnight-run` | For work done alone while the researcher is away for hours. It sets a written charter of what may be decided alone, a self-check every 45 to 60 minutes for narrowed or stalled work, and a morning report in LaTeX for a reader with no background. |
+| `panel-factor-research` | For finding which measured signals explain a later outcome in data that follow many units over time, in the way quantitative finance searches for return factors. An AI may propose any candidate, but every candidate states where its idea comes from and is scored by a fixed script that counts every attempt and corrects for trying many. |
 | `compute-slurm` | For jobs on a cluster that uses Slurm. |
 | `lit-library` | For any literature task, such as finding related work, reading a paper or checking a reference list. It keeps one library in which each paper is read once, and links it with your Zotero library. |
 
