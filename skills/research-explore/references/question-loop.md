@@ -1,6 +1,6 @@
 # The question loop
 
-Exploration is driven by a big question taken from the project goal (the goal statement at the top of the project's research_map.md), answered one step at a time. One agent owns one big question. It runs one step, writes it down, and returns to the main session, which checks the step against the north star, raises doubts, and approves or changes the next step. Several big questions run in parallel, each with its own agent and folder.
+Exploration is driven by a big question taken from the project goal (the goal statement at the top of the project's research_map.md), answered one step at a time. One agent owns one big question. It runs one step, writes it down, and returns to the main session, which checks the step against the project goal, raises doubts, and approves or changes the next step. Several big questions run in parallel, each with its own agent and folder.
 
 ## Terms
 Use literal, measurable terms in every question and entry. Each term is defined by the table and column it is computed from (for example "staying" = the newcomer has an edit at least t days after the first edit, for a stated set of t). Do not use metaphors (life, journey, health, fate) in questions, entries or captions; an undefined word lets the agent or the reader fill in a meaning the data do not support.
