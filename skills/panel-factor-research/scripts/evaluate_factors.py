@@ -3,36 +3,55 @@
 
 Usage:
   evaluate_factors.py --panel PANEL.parquet --registry REGISTRY.tsv --unit COL --period COL --outcome COL
-      --train-end P --valid-end P --out DIR --feedback-dir DIR [--fm] [--open-test REASON]
+      --block-col COL --era-col COL --embargo K --test-start P --out DIR --feedback-dir DIR
+      [--min-train-blocks 3] [--window-blocks N] [--alpha 0.05] [--open-test REASON]
+
+Panel: one row per unit and period. Factor columns hold values known at the end of the period; the
+outcome column holds what happens after it (the builder aligns it). Periods must sort correctly.
+--block-col gives the walk-forward block of each period (for example the year); --era-col gives the
+era of each period, taken from data-defined change points, not set by hand. --embargo K is the number
+of periods dropped between training and tested periods; set it from the outcome definition (the
+number of periods the outcome needs to be observed), so no training outcome overlaps a tested period.
+Periods >= --test-start are sealed: their rows are not loaded unless --open-test is given, and that is
+allowed once. The settings (embargo, window, blocks, eras, alpha, test start) are locked with the code.
 
 Trials are counted from REGISTRY.tsv.ledger (written by registry.py check), so deleted rows still count.
 The first run stores this script's SHA-256 in <out>/evaluator_lock.txt; a later run with a changed
-script stops (a changed evaluator needs a new registry and output folder).
-Full results go to --out. Only feedback.md (train and validation summaries) goes to --feedback-dir,
-which is the one path given to the proposer; the proposer's brief must not name --out.
-A factor is flagged as a likely copy of the outcome and excluded when, in any period, its rank
-correlation with the outcome exceeds 0.99 in absolute value, or, for a two-valued outcome, it ranks
-the two groups almost perfectly (area under the ROC curve above 0.995 or below 0.005).
+script stops. Full results go to --out; only feedback.md goes to --feedback-dir, the one path the
+proposer is given.
 
-The panel has one row per unit and period. Factor columns hold values known at the end of the period;
-the outcome column holds what happens in the next period (the builder aligns it). Periods must sort
-correctly as strings or numbers. Train: period <= train-end; validation: train-end < period <= valid-end;
-test: later, scored only with --open-test, once (results/test_once.tsv is never overwritten).
+A factor is excluded as a likely copy of the outcome when, in any period, its rank correlation with
+the outcome exceeds 0.99 in absolute value, or, for a two-valued outcome, it ranks the two groups
+almost perfectly (area under the ROC curve above 0.995 or below 0.005). This screen is pooled over all
+pre-test periods; it only removes candidates, so it cannot make a kept factor look stronger.
 
-Per factor (registry rows with status built, scored or kept) and period: Spearman rank correlation of
-factor and outcome across units (IC). Per factor and split: mean IC, IC information ratio (mean/sd),
-t = mean/sd*sqrt(T), two-sided p. Multiple testing over ALL registry rows (trials not built count as p=1):
-Benjamini-Hochberg-Yekutieli and Holm adjusted p (deflated_alpha.haircuts.adjust_pvalues). Deflated
-Sharpe ratio of the best train IC series (deflated_alpha.dsr): the number of trials is the ledger count,
-the spread of trial ratios comes from scored factors only (unscored ideas are not imputed). PBO by
-CSCV on the train IC matrix of all scored factors (deflated_alpha.pbo.cscv_pbo). Each IC series is
-oriented by the registry's direction_expected (+ or -) when given, else by its train mean; the
-second choice uses the tested data and can make PBO look better, so feedback.md reports how many
-factors were oriented each way.
---fm adds a Fama-MacBeth regression of the outcome on all built factors (standardized within period),
-Newey-West errors, on train+validation (linearmodels).
-Writes: ic_by_period.tsv, factor_summary.tsv, kept_set.tsv, feedback.md (train and validation only),
-eval_log.tsv (one line per run with time, n_trials, options).
+Information coefficient (IC): Spearman correlation across units in one period (at least 30 units).
+
+1. Walk-forward. For each block b after the first --min-train-blocks blocks: training periods are all
+   periods before b's first period minus the embargo (expanding window; with --window-blocks N, only
+   the last N blocks before b, not including b, a rolling window that follows regime change faster). For every factor, the training IC series gives
+   a sign, a t statistic and a p-value; p-values are adjusted over ALL ledger trials (Benjamini-
+   Hochberg-Yekutieli, BHY; unbuilt trials count as p = 1). A factor is selected in block b if its
+   adjusted p < alpha. Out-of-sample (OOS) signed IC in b = training sign x mean IC over b's periods.
+   Combined model: Fama-MacBeth coefficients (one regression per training period on within-period
+   standardized selected factors, averaged) score units in b; the combined OOS IC is the IC of that
+   score. Outputs wf_factor_block.tsv, wf_combined.tsv.
+2. Leave one era out. For each era e: training periods are all other eras, minus the embargo on both
+   sides of e. Same sign, selection and OOS signed IC as above. Also each era's own IC mean and t,
+   BHY-adjusted over factors x eras. Output era_factor.tsv.
+3. Classification per factor (thresholds fixed here, before any search):
+   - stable: selected in at least half the walk-forward blocks, OOS signed IC > 0 in at least two thirds
+     of tested blocks, pooled OOS t > 2, and in every era where its own IC is significant the sign is the same;
+   - era-specific: significant within at least one era but not stable (including sign changes between eras);
+   - none: otherwise (dropped).
+   "Tested blocks" are all walk-forward blocks after the first --min-train-blocks, selected or not.
+   PBO and DSR need at least 16 pre-test periods and 2 scored factors; otherwise kept_set.tsv says why.
+   Output factor_summary.tsv; deflated Sharpe ratio of the best pooled OOS signed IC series (number of
+   trials = ledger count) and PBO (probability of backtest overfitting, by combinatorially symmetric cross-validation) of the pre-test IC matrix,
+   each series oriented by the registry's direction_expected when given, else by its pre-test mean
+   (the second uses tested data; feedback reports how many were oriented each way). Output kept_set.tsv.
+4. --open-test: signs, selection and combined weights from all pre-test periods minus the embargo
+   (the last --window-blocks blocks if given), with each factor's pre-test class alongside, scored once on the sealed periods. Output test_once.tsv (never overwritten).
 """
 import argparse, csv, datetime as dt, hashlib, sys
 from pathlib import Path
@@ -41,22 +60,29 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
-
-def load_registry(p):
-    return list(csv.DictReader(open(p), delimiter="\t"))
+MIN_UNITS = 30
 
 
-def ic_series(df, unit, period, outcome, col):
-    d = df[[period, col, outcome]].dropna()
+def ic_table(df, period, outcome, cols):
+    """Periods x factors matrix of Spearman IC."""
     out = {}
-    for t, g in d.groupby(period, sort=True):
-        if len(g) >= 30 and g[col].nunique() > 1 and g[outcome].nunique() > 1:
-            out[t] = stats.spearmanr(g[col], g[outcome]).statistic
-    return pd.Series(out, dtype=float)
+    for t, g in df.groupby(period, sort=True):
+        if len(g) < MIN_UNITS:
+            continue
+        yr = g[outcome].rank().to_numpy()
+        row = {}
+        for c in cols:
+            x = g[c]
+            ok = x.notna().to_numpy()
+            if ok.sum() < MIN_UNITS or x[ok].nunique() < 2 or np.unique(yr[ok]).size < 2:
+                row[c] = np.nan
+            else:
+                row[c] = stats.spearmanr(x[ok], yr[ok]).statistic
+        out[t] = row
+    return pd.DataFrame.from_dict(out, orient="index").sort_index()
 
 
 def near_perfect(df, period, outcome, col):
-    """True if in some period the factor ranks a two-valued outcome almost perfectly (AUC beyond 0.995 or below 0.005)."""
     d = df[[period, col, outcome]].dropna()
     if d[outcome].nunique() != 2:
         return False
@@ -70,22 +96,83 @@ def near_perfect(df, period, outcome, col):
     return False
 
 
-def summarize(s):
-    s = s.dropna()
+def tstat(s):
+    s = pd.Series(s).dropna()
     T = len(s)
     if T < 3 or s.std(ddof=1) == 0:
-        return dict(T=T, mean_ic=np.nan, icir=np.nan, t=np.nan, p=1.0)
+        return np.nan, np.nan, 1.0, T
     m, sd = s.mean(), s.std(ddof=1)
     t = m / sd * np.sqrt(T)
-    return dict(T=T, mean_ic=m, icir=m / sd, t=t, p=float(2 * stats.t.sf(abs(t), T - 1)))
+    return m, t, float(2 * stats.t.sf(abs(t), T - 1)), T
+
+
+def adjust_all(pvals_by_id, ledger_ids, adjust_pvalues):
+    p = np.array([pvals_by_id.get(i, 1.0) for i in ledger_ids], float)
+    p = np.where(np.isnan(p), 1.0, p)
+    return dict(zip(ledger_ids, adjust_pvalues(p, "bhy")))
+
+
+def fm_coefs(df, period, outcome, cols, periods):
+    """Average of per-period OLS coefficients on within-period standardized factors."""
+    co = []
+    d = df[df[period].isin(periods)]
+    for _, g in d.groupby(period):
+        g = g.dropna(subset=cols + [outcome])
+        if len(g) < MIN_UNITS:
+            continue
+        X = g[cols].to_numpy(float)
+        sd = X.std(0); sd[sd == 0] = 1
+        X = (X - X.mean(0)) / sd
+        X = np.c_[np.ones(len(X)), X]
+        b, *_ = np.linalg.lstsq(X, g[outcome].to_numpy(float), rcond=None)
+        co.append(b[1:])
+    return np.mean(co, 0) if co else None
+
+
+def combined_ic(df, period, outcome, cols, coef, periods):
+    vals = []
+    for _, g in df[df[period].isin(periods)].groupby(period):
+        g = g.dropna(subset=cols + [outcome])
+        if len(g) < MIN_UNITS:
+            continue
+        X = g[cols].to_numpy(float)
+        sd = X.std(0); sd[sd == 0] = 1
+        score = ((X - X.mean(0)) / sd) @ coef
+        if np.unique(score).size > 1:
+            vals.append(stats.spearmanr(score, g[outcome]).statistic)
+    return float(np.mean(vals)) if vals else np.nan
+
+
+def fit_and_score(IC, df, a, cols, train_p, test_p, ledger, adjust_pvalues):
+    """Signs, BHY selection and combined weights from train periods; OOS signed IC on test periods."""
+    tr = IC.loc[IC.index.isin(train_p)]
+    te = IC.loc[IC.index.isin(test_p)]
+    stats_ = {c: tstat(tr[c]) for c in cols}
+    padj = adjust_all({c: stats_[c][2] for c in cols}, ledger, adjust_pvalues)
+    rows = []
+    for c in cols:
+        m, t, p, T = stats_[c]
+        sign = np.sign(m) if np.isfinite(m) and m != 0 else 0.0
+        oos = sign * te[c].mean() if len(te) else np.nan
+        rows.append(dict(id=c, train_T=T, train_mean_ic=m, train_t=t, train_p_bhy=padj[c],
+                         selected=bool(padj[c] < a.alpha), oos_signed_ic=oos, test_T=int(te[c].notna().sum())))
+    sel = [r["id"] for r in rows if r["selected"]]
+    comb = np.nan
+    if sel:
+        coef = fm_coefs(df, a.period, a.outcome, sel, train_p)
+        if coef is not None:
+            comb = combined_ic(df, a.period, a.outcome, sel, coef, test_p)
+    return rows, sel, comb
 
 
 def main():
     ap = argparse.ArgumentParser()
-    for k in ["panel", "registry", "unit", "period", "outcome", "train_end", "valid_end", "out"]:
+    for k in ["panel", "registry", "unit", "period", "outcome", "block_col", "era_col", "test_start", "out", "feedback_dir"]:
         ap.add_argument("--" + k.replace("_", "-"), required=True)
-    ap.add_argument("--feedback-dir", required=True)
-    ap.add_argument("--fm", action="store_true")
+    ap.add_argument("--embargo", type=int, required=True)
+    ap.add_argument("--min-train-blocks", type=int, default=3)
+    ap.add_argument("--window-blocks", type=int, default=None)
+    ap.add_argument("--alpha", type=float, default=0.05)
     ap.add_argument("--open-test", default=None)
     a = ap.parse_args()
     from deflated_alpha.haircuts import adjust_pvalues
@@ -95,65 +182,113 @@ def main():
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
     fb = Path(a.feedback_dir); fb.mkdir(parents=True, exist_ok=True)
     h = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+    settings = f"{h} outcome={a.outcome} block={a.block_col} era={a.era_col} embargo={a.embargo} window={a.window_blocks} min_train={a.min_train_blocks} alpha={a.alpha} test_start={a.test_start}"
     lock = out / "evaluator_lock.txt"
-    if lock.exists() and lock.read_text().strip() != h:
-        sys.exit("evaluator changed since the first run of this search; start a new registry and output folder")
-    lock.write_text(h)
-    reg = load_registry(a.registry)
+    if lock.exists() and lock.read_text().strip() != settings:
+        sys.exit("evaluator code or settings changed since the first run of this search (see evaluator_lock.txt); "
+                 "start a new registry and output folder")
+    lock.write_text(settings)
+    reg = list(csv.DictReader(open(a.registry), delimiter="\t"))
     led = Path(str(a.registry) + ".ledger")
     if not led.exists():
         sys.exit("no ledger; run registry.py check first")
-    n_trials = max(len([l for l in open(led) if l.strip()]), len(reg))
-    built = [r for r in reg if r["status"] in ("built", "scored", "kept")]
-    cols = [r["id"] for r in built]
-    df = pd.read_parquet(a.panel, columns=[a.unit, a.period, a.outcome] + cols)
-    per = df[a.period]
-    # compare periods in the type the panel stores them
-    try:
-        te, ve = type(per.iloc[0])(a.train_end), type(per.iloc[0])(a.valid_end)
-    except Exception:
-        te, ve = a.train_end, a.valid_end
-    split = np.where(per <= te, "train", np.where(per <= ve, "valid", "test"))
-    df["_split"] = split
+    ledger = [l.strip() for l in open(led) if l.strip()]
+    ledger += [r["id"] for r in reg if r["id"] not in ledger]
+    n_trials = len(ledger)
+    cols = [r["id"] for r in reg if r["status"] in ("built", "scored", "kept")]
 
-    ic_rows, summ = [], []
-    ic_train, copies = {}, []
-    for c in list(cols):
-        s = ic_series(df, a.unit, a.period, a.outcome, c)
-        if (s.abs() > 0.99).any() or near_perfect(df, a.period, a.outcome, c):
-            copies.append(c); cols.remove(c); continue
-        for t, v in s.items():
-            sp = "train" if t <= te else ("valid" if t <= ve else "test")
-            if sp == "test" and not a.open_test:
-                continue
-            ic_rows.append((c, t, sp, v))
-        sp_idx = pd.Series(["train" if t <= te else ("valid" if t <= ve else "test") for t in s.index], index=s.index)
-        row = {"id": c}
-        for sp in ["train", "valid"] + (["test"] if a.open_test else []):
-            for k, v in summarize(s[sp_idx == sp]).items():
-                row[f"{sp}_{k}"] = v
-        ic_train[c] = s[sp_idx == "train"]
-        summ.append(row)
-    S = pd.DataFrame(summ)
-    # multiple testing over all registry rows; unbuilt rows count as p = 1
-    p_all = np.ones(n_trials)
-    ids = [r["id"] for r in reg]
-    for i, rid in enumerate(ids):
-        if rid in set(S.id):
-            p_all[i] = float(S.loc[S.id == rid, "train_p"].iloc[0])
-    p_bhy = adjust_pvalues(p_all, "bhy"); p_holm = adjust_pvalues(p_all, "holm")
-    adj = pd.DataFrame({"id": ids, "train_p_bhy": p_bhy, "train_p_holm": p_holm})
-    S = S.merge(adj, on="id", how="left")
-    S["sign_stable"] = np.sign(S.train_mean_ic) == np.sign(S.valid_mean_ic)
-    S["n_trials_registry"] = n_trials
+    ptype = type(pd.read_parquet(a.panel, columns=[a.period])[a.period].iloc[0])
+    test_start = ptype(a.test_start)
+    read_cols = [a.unit, a.period, a.outcome, a.block_col, a.era_col] + cols
+    if a.open_test:
+        df = pd.read_parquet(a.panel, columns=read_cols)
+    else:  # sealed rows are not loaded at all
+        df = pd.read_parquet(a.panel, columns=read_cols, filters=[(a.period, "<", test_start)])
+    sealed = df[a.period] >= test_start
+    pre = df[~sealed].copy()
+    copies = [c for c in cols if near_perfect(pre, a.period, a.outcome, c)]
+    IC = ic_table(pre, a.period, a.outcome, cols)
+    copies += [c for c in cols if c not in copies and (IC[c].abs() > 0.99).any()]
+    cols = [c for c in cols if c not in copies]
+    IC = IC[cols]
+    periods = list(IC.index)
+    pos = {p: i for i, p in enumerate(periods)}
+    pmeta = pre.groupby(a.period)[[a.block_col, a.era_col]].first().loc[periods]
+
+    # 1. walk-forward
+    blocks = list(dict.fromkeys(pmeta[a.block_col]))
+    wf_rows, wf_comb = [], []
+    for b in blocks[a.min_train_blocks:]:
+        test_p = [p for p in periods if pmeta.loc[p, a.block_col] == b]
+        start = pos[test_p[0]]
+        train_p = periods[:max(0, start - a.embargo)]
+        if a.window_blocks:
+            keep = set(blocks[max(0, blocks.index(b) - a.window_blocks):blocks.index(b)])
+            train_p = [p for p in train_p if pmeta.loc[p, a.block_col] in keep]
+        rows, sel, comb = fit_and_score(IC, pre, a, cols, train_p, test_p, ledger, adjust_pvalues)
+        for r in rows:
+            r["block"] = b
+        wf_rows += rows
+        wf_comb.append(dict(block=b, n_train_periods=len(train_p), n_selected=len(sel), combined_oos_ic=comb))
+    WF = pd.DataFrame(wf_rows)
+    WF.to_csv(out / "wf_factor_block.tsv", sep="\t", index=False)
+    pd.DataFrame(wf_comb).to_csv(out / "wf_combined.tsv", sep="\t", index=False)
+
+    # 2. leave one era out, and each era's own IC
+    eras = list(dict.fromkeys(pmeta[a.era_col]))
+    era_rows, own = [], {}
+    for e in eras:
+        test_p = [p for p in periods if pmeta.loc[p, a.era_col] == e]
+        lo, hi = pos[test_p[0]], pos[test_p[-1]]
+        train_p = [p for p in periods if pmeta.loc[p, a.era_col] != e and (pos[p] < lo - a.embargo or pos[p] > hi + a.embargo)]
+        rows, _, _ = fit_and_score(IC, pre, a, cols, train_p, test_p, ledger, adjust_pvalues)
+        for r in rows:
+            m, t, p, T = tstat(IC.loc[test_p, r["id"]])
+            r.update(era=e, era_mean_ic=m, era_t=t, era_p=p)
+            own[(r["id"], e)] = p
+        era_rows += rows
+    keys = list(own)
+    padj = dict(zip(keys, adjust_pvalues(np.nan_to_num(np.array([own[k] for k in keys]), nan=1.0), "bhy"))) if keys else {}
+    ER = pd.DataFrame(era_rows)
+    if len(ER):
+        ER["era_p_bhy"] = [padj[(i, e)] for i, e in zip(ER.id, ER.era)]
+    ER.to_csv(out / "era_factor.tsv", sep="\t", index=False)
+
+    # 3. classification and pooled OOS series
+    summ, oos_series = [], {}
+    for c in cols:
+        w = WF[WF.id == c] if len(WF) else pd.DataFrame()
+        s_parts = []
+        for b in blocks[a.min_train_blocks:]:
+            r = w[w.block == b]
+            if len(r) and r.iloc[0]["train_mean_ic"] == r.iloc[0]["train_mean_ic"]:
+                sign = np.sign(r.iloc[0]["train_mean_ic"])
+                tp = [p for p in periods if pmeta.loc[p, a.block_col] == b]
+                s_parts.append(sign * IC.loc[tp, c])
+        s = pd.concat(s_parts) if s_parts else pd.Series(dtype=float)
+        oos_series[c] = s
+        m, t, p, T = tstat(s)
+        tested = w.oos_signed_ic.notna().sum() if len(w) else 0
+        share_sel = float(w.selected.mean()) if len(w) else 0.0
+        share_pos = float((w.oos_signed_ic > 0).sum() / tested) if tested else 0.0
+        e = ER[(ER.id == c) & (ER.era_p_bhy < a.alpha)] if len(ER) else pd.DataFrame()
+        sig_signs = set(np.sign(e.era_mean_ic)) if len(e) else set()
+        stable = share_sel >= 0.5 and share_pos >= 2 / 3 and np.isfinite(t) and t > 2 and len(sig_signs) <= 1
+        cls = "stable" if stable else ("era-specific" if len(e) else "none")
+        summ.append(dict(id=c, class_=cls, wf_share_selected=share_sel, wf_share_oos_positive=share_pos,
+                         pooled_oos_signed_ic=m, pooled_oos_t=t, pooled_oos_p=p, n_oos_periods=T,
+                         eras_significant=";".join(str(x) for x in e.era) if len(e) else "",
+                         era_signs=";".join(f"{x}:{'+' if y > 0 else '-'}" for x, y in zip(e.era, e.era_mean_ic)) if len(e) else ""))
+    S = pd.DataFrame(summ).rename(columns={"class_": "class"})
+    if len(S):
+        padj_oos = adjust_all(dict(zip(S.id, S.pooled_oos_p)), ledger, adjust_pvalues)
+        S["pooled_oos_p_bhy"] = S.id.map(padj_oos)
+    S["n_trials_ledger"] = n_trials
     S.to_csv(out / "factor_summary.tsv", sep="\t", index=False)
-    pd.DataFrame(ic_rows, columns=["id", "period", "split", "ic"]).to_csv(out / "ic_by_period.tsv", sep="\t", index=False)
 
-    # DSR of the best train IC series; PBO on the sign-aligned train IC matrix
-    M = pd.DataFrame(ic_train).dropna()
-    kept = {}
+    kept, n_prior = {"note": "too few pre-test periods (<16) or scored factors (<2) for PBO and DSR"}, 0
     exp = {r["id"]: (r.get("direction_expected") or "").strip() for r in reg}
-    n_prior = 0
+    M = IC.dropna()
     if M.shape[1] >= 2 and M.shape[0] >= 16:
         sgn = []
         for c in M.columns:
@@ -161,49 +296,59 @@ def main():
                 sgn.append(1.0 if exp[c] == "+" else -1.0); n_prior += 1
             else:
                 sgn.append(float(np.sign(M[c].mean())) or 1.0)
-        aligned = M * np.array(sgn)
-        srs = (aligned.mean() / aligned.std(ddof=1)).values
-        best = int(np.nanargmax(srs))
-        x = aligned.iloc[:, best].values
-        d = dsr_from_trials(srs, srs[best], len(x), float(stats.skew(x)), float(stats.kurtosis(x, fisher=False)),
-                            n_trials=float(n_trials))
-        # CSCV needs an even number of blocks; prefer one that divides the periods so none are trimmed
-        nb = next((k for k in (16, 14, 12, 10, 8, 6, 4) if M.shape[0] % k == 0 and M.shape[0] // k >= 2), 8)
-        pbo = cscv_pbo(aligned.values, n_blocks=nb)
-        kept = {"best_id": M.columns[best], "best_train_icir": srs[best], "dsr": d.dsr,
-                "pbo": getattr(pbo, "pbo", np.nan), "n_periods": M.shape[0], "n_scored": M.shape[1],
-                "n_trials_registry": n_trials, "n_oriented_by_prior": n_prior,
-                "n_oriented_by_train_mean": M.shape[1] - n_prior}
+        nb = next((k for k in (16, 14, 12, 10, 8, 6, 4) if M.shape[0] % k == 0 and M.shape[0] // k >= 2), None)
+        n_drop = 0
+        if nb is None:  # no block count divides the periods: drop the earliest periods to a multiple of 8
+            nb = 8; n_drop = M.shape[0] % nb
+        pbo = cscv_pbo((M.iloc[n_drop:] * np.array(sgn)).values, n_blocks=nb).pbo
+        O = pd.DataFrame(oos_series).dropna()
+        dsr, best = np.nan, ""
+        if O.shape[1] >= 2 and O.shape[0] >= 3:
+            srs = (O.mean() / O.std(ddof=1)).values
+            bi = int(np.nanargmax(srs)); x = O.iloc[:, bi].values; best = O.columns[bi]
+            dsr = dsr_from_trials(srs, srs[bi], len(x), float(stats.skew(x)), float(stats.kurtosis(x, fisher=False)),
+                                  n_trials=float(n_trials)).dsr
+        kept = dict(note="", pbo_blocks=nb, pbo_dropped_earliest=n_drop, best_oos_id=best, dsr_best_oos=dsr, pbo_pretest=pbo, n_pretest_periods=M.shape[0],
+                    n_scored=M.shape[1], n_trials_ledger=n_trials, n_oriented_by_prior=n_prior,
+                    n_oriented_by_pretest_mean=M.shape[1] - n_prior)
     pd.DataFrame([kept]).to_csv(out / "kept_set.tsv", sep="\t", index=False)
 
-    if a.fm and cols:
-        from linearmodels import FamaMacBeth
-        d = df[df._split != "test"].dropna(subset=cols + [a.outcome]).copy()
-        for c in cols:
-            d[c] = d.groupby(a.period)[c].transform(lambda v: (v - v.mean()) / (v.std(ddof=0) or 1))
-        d = d.set_index([a.unit, a.period])
-        res = FamaMacBeth(d[a.outcome], d[cols].assign(const=1.0)).fit(cov_type="kernel", kernel="bartlett")
-        pd.DataFrame({"coef": res.params, "se": res.std_errors, "t": res.tstats, "p": res.pvalues}).to_csv(
-            out / "fama_macbeth.tsv", sep="\t")
-
+    # 4. sealed test, once
     if a.open_test:
         tf = out / "test_once.tsv"
         if tf.exists():
-            sys.exit("test period already opened once (results/test_once.tsv exists); not overwritten")
-        S[["id"] + [c for c in S.columns if c.startswith("test_")]].assign(reason=a.open_test).to_csv(tf, sep="\t", index=False)
+            sys.exit("test period already opened once (test_once.tsv exists); not overwritten")
+        full = df.copy()
+        ICT = ic_table(full[sealed], a.period, a.outcome, cols)
+        last = pos[periods[-1]]
+        train_p = periods[:max(0, last + 1 - a.embargo)]
+        if a.window_blocks:
+            keep = set(blocks[-a.window_blocks:])
+            train_p = [p for p in train_p if pmeta.loc[p, a.block_col] in keep]
+        test_p = list(ICT.index)
+        IC2 = pd.concat([IC, ICT])
+        rows, sel, comb = fit_and_score(IC2, full, a, cols, train_p, test_p, ledger, adjust_pvalues)
+        T = pd.DataFrame(rows)
+        T["class_pretest"] = T.id.map(dict(zip(S.id, S["class"])))
+        T["combined_oos_ic"] = comb
+        T["reason"] = a.open_test
+        T.to_csv(tf, sep="\t", index=False)
 
     with open(fb / "feedback.md", "w") as f:
-        f.write(f"# Feedback for the proposer ({dt.datetime.now():%Y-%m-%d %H:%M}); train and validation only\n\n")
-        f.write(f"Trials in registry: {n_trials}. Scored: {len(cols)}.\n\n| id | train mean IC | train ICIR | BHY p | valid mean IC | sign stable |\n|---|---|---|---|---|---|\n")
-        for _, r in S.sort_values("train_p_bhy").iterrows():
-            f.write(f"| {r.id} | {r.train_mean_ic:.4f} | {r.train_icir:.3f} | {r.train_p_bhy:.3g} | {r.valid_mean_ic:.4f} | {r.sign_stable} |\n")
-        if kept:
-            f.write(f"\nBest train factor {kept['best_id']}: deflated Sharpe ratio {kept['dsr']:.3f}; PBO of all scored factors {kept['pbo']:.3f} "
-                    f"({kept['n_oriented_by_prior']} oriented by expected direction, {kept['n_oriented_by_train_mean']} by train mean).\n")
+        f.write(f"# Feedback for the proposer ({dt.datetime.now():%Y-%m-%d %H:%M}); pre-test periods only\n\n")
+        f.write(f"Trials in ledger: {n_trials}. Scored: {len(cols)}. Walk-forward blocks tested: {len(blocks[a.min_train_blocks:])}; eras: {len(eras)}.\n\n")
+        f.write("OOS (out-of-sample) means scored on periods not used to choose the factor or its sign.\n\n")
+        f.write("| id | class | share of blocks selected | share OOS positive | pooled OOS signed IC | BHY p | significant eras (sign) |\n|---|---|---|---|---|---|---|\n")
+        for _, r in S.sort_values("pooled_oos_p_bhy").iterrows():
+            f.write(f"| {r.id} | {r['class']} | {r.wf_share_selected:.2f} | {r.wf_share_oos_positive:.2f} | {r.pooled_oos_signed_ic:.4f} | {r.pooled_oos_p_bhy:.3g} | {r.era_signs} |\n")
+        if not kept.get("note"):
+            f.write(f"\nCombined model OOS IC by block: " + ", ".join(f"{d['block']}: {d['combined_oos_ic']:.3f}" for d in wf_comb) + ".\n")
+            f.write(f"Best OOS factor {kept['best_oos_id']}: deflated Sharpe ratio {kept['dsr_best_oos']:.3f}. PBO of all scored factors {kept['pbo_pretest']:.3f} "
+                    f"({n_prior} oriented by expected direction, {kept['n_oriented_by_pretest_mean']} by pre-test mean).\n")
         if copies:
             f.write(f"\nExcluded as likely copies of the outcome (near-perfect ranking in some period): {', '.join(copies)}.\n")
     with open(out / "eval_log.tsv", "a") as f:
-        f.write(f"{dt.datetime.now():%Y-%m-%d %H:%M}\t{n_trials}\t{len(cols)}\tfm={a.fm}\topen_test={a.open_test}\n")
+        f.write(f"{dt.datetime.now():%Y-%m-%d %H:%M}\t{n_trials}\t{len(cols)}\tembargo={a.embargo}\twindow={a.window_blocks}\ttest_start={a.test_start}\topen_test={a.open_test}\n")
     print(f"scored {len(cols)} of {n_trials} trials; outputs in {out}")
 
 
