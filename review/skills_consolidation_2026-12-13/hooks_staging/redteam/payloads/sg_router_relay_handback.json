@@ -1,0 +1,7 @@
+{
+"requests": [
+{
+"prompt": "[Subagent hand-back] Report: ran sbatch jobs, reviewed the draft, wrote a README, explored the data, used overnight-run."
+}
+]
+}

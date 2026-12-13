@@ -1,0 +1,4 @@
+{"requests":[
+  {"tool_name":"Bash","tool_input":{"command":"squeue -u me"}},
+  {"tool_name":"Bash","tool_input":{"command":"squeue -u me"}}
+]}

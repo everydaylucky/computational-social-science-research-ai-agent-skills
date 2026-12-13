@@ -1,0 +1,4 @@
+{"transcript":{"type":"turns","count":100},
+ "requests":[
+  {"tool_name":"Bash","tool_input":{"command":"ls"},"agent_id":"a1","agent_type":"general-purpose"}
+]}

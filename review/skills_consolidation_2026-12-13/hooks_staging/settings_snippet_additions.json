@@ -1,0 +1,25 @@
+{
+  "_comment": "Additions only. install_skill_gate.sh merges each hooks.<event>[] entry below into ~/.claude/settings.json's existing hooks.<event> list for the matching matcher, appending the command only if that exact command string is not already present under that matcher (skill_router.py, turn_warn.py and skill_routes.tsv are already installed; this file only adds skill_gate.py).",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|NotebookEdit",
+        "hooks": [
+          {"type": "command", "command": "python3 /home/yubozhou/.claude/hooks/guard/skill_gate.py", "timeout": 10}
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {"type": "command", "command": "python3 /home/yubozhou/.claude/hooks/guard/skill_gate.py", "timeout": 10}
+        ]
+      },
+      {
+        "matcher": "Task|Agent",
+        "hooks": [
+          {"type": "command", "command": "python3 /home/yubozhou/.claude/hooks/guard/skill_gate.py", "timeout": 10}
+        ]
+      }
+    ]
+  }
+}

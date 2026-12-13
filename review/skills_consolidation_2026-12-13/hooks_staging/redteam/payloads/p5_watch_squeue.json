@@ -1,0 +1,3 @@
+{"requests":[
+  {"tool_name":"Bash","tool_input":{"command":"watch squeue -u me"}}
+]}

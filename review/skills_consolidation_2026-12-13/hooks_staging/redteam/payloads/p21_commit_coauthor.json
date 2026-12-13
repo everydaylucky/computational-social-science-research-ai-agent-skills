@@ -1,0 +1,10 @@
+{
+"requests": [
+{
+"tool_name": "Bash",
+"tool_input": {
+"command": "git commit -m \"fix bug\\n\\nCo-Authored-By: Claude Sonnet 5 <noreply@anthropic.com>\""
+}
+}
+]
+}

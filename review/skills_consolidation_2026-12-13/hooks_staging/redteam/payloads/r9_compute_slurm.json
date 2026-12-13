@@ -1,0 +1,7 @@
+{
+"requests": [
+{
+"prompt": "I need to submit a GPU job via sbatch on the cluster."
+}
+]
+}

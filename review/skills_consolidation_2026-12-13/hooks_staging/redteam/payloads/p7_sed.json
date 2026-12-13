@@ -1,0 +1,3 @@
+{"requests":[
+  {"tool_name":"Bash","tool_input":{"command":"sed -i 's/a/b/' {{HOME}}/.claude/settings.json"}}
+]}
