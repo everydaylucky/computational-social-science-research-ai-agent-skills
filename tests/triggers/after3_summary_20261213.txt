@@ -1,0 +1,74 @@
+[1/57] compute-slurm            expect=yes called=compute-slurm                  -> TP
+[2/57] compute-slurm            expect=yes called=compute-slurm                  -> TP
+[3/57] compute-slurm            expect=yes called=compute-slurm                  -> TP
+[4/57] compute-slurm            expect=no  called=-                              -> TN
+[5/57] compute-slurm            expect=no  called=writing-style                  -> TN
+[6/57] lit-library              expect=yes called=lit-library                    -> TP
+[7/57] lit-library              expect=yes called=lit-library                    -> TP
+[8/57] lit-library              expect=yes called=lit-library                    -> TP
+[9/57] lit-library              expect=no  called=-                              -> TN
+[10/57] lit-library              expect=no  called=-                              -> TN
+[11/57] overnight-run            expect=yes called=memory,overnight-run           -> TP
+[12/57] overnight-run            expect=yes called=compute-slurm,overnight-run,research-plan -> TP
+[13/57] overnight-run            expect=yes called=compute-slurm,overnight-run    -> TP
+[14/57] overnight-run            expect=no  called=-                              -> TN
+[15/57] overnight-run            expect=no  called=-                              -> TN
+[16/57] panel-factor-research    expect=yes called=compute-slurm,memory,panel-factor-research,research-plan -> TP
+[17/57] panel-factor-research    expect=yes called=panel-factor-research          -> TP
+[18/57] panel-factor-research    expect=yes called=compute-slurm,memory,panel-factor-research,research-plan -> TP
+[19/57] panel-factor-research    expect=no  called=-                              -> TN
+[20/57] panel-factor-research    expect=no  called=-                              -> TN
+[21/57] research-analysis        expect=yes called=research-analysis              -> TP
+[22/57] research-analysis        expect=yes called=compute-slurm,research-analysis -> TP
+[23/57] research-analysis        expect=no  called=dataviz                        -> TN
+[24/57] research-analysis        expect=no  called=-                              -> TN
+[25/57] research-data            expect=yes called=compute-slurm,research-data    -> TP
+[26/57] research-data            expect=yes called=research-data                  -> TP
+[27/57] research-data            expect=yes called=compute-slurm,research-data,research-plan -> TP
+[28/57] research-data            expect=no  called=lit-library                    -> TN
+[29/57] research-data            expect=no  called=-                              -> TN
+[30/57] research-explore         expect=yes called=research-explore               -> TP
+[31/57] research-explore         expect=yes called=research-analysis,research-explore -> TP
+[32/57] research-explore         expect=no  called=compute-slurm,research-analysis,research-plan,research-records -> TN
+[33/57] research-explore         expect=no  called=lit-library                    -> TN
+[34/57] research-plan            expect=yes called=research-plan                  -> TP
+[35/57] research-plan            expect=yes called=research-plan                  -> TP
+[36/57] research-plan            expect=no  called=-                              -> TN
+[37/57] research-plan            expect=no  called=-                              -> TN
+[38/57] research-question        expect=yes called=research-question              -> TP
+[39/57] research-question        expect=yes called=research-question              -> TP
+[40/57] research-question        expect=no  called=-                              -> TN
+[41/57] research-question        expect=no  called=-                              -> TN
+[42/57] research-records         expect=yes called=research-records               -> TP
+[43/57] research-records         expect=yes called=compute-slurm,memory,research-plan,research-records -> TP
+[44/57] research-records         expect=no  called=-                              -> TN
+[45/57] research-records         expect=no  called=-                              -> TN
+[46/57] research-review          expect=yes called=research-review                -> TP
+[47/57] research-review          expect=yes called=research-review                -> TP
+[48/57] research-review          expect=no  called=-                              -> TN
+[49/57] research-review          expect=no  called=compute-slurm                  -> TN
+[50/57] research-writing         expect=yes called=memory,research-writing        -> TP
+[51/57] research-writing         expect=yes called=research-writing               -> TP
+[52/57] research-writing         expect=no  called=lit-library                    -> TN
+[53/57] research-writing         expect=no  called=compute-slurm                  -> TN
+[54/57] writing-style            expect=yes called=writing-style                  -> TP
+[55/57] writing-style            expect=yes called=writing-style                  -> TP
+[56/57] writing-style            expect=no  called=compute-slurm,research-data,research-explore,research-plan -> TN
+[57/57] writing-style            expect=no  called=compute-slurm                  -> TN
+
+skill                    precision  recall
+compute-slurm                 1.00    1.00
+lit-library                   1.00    1.00
+overnight-run                 1.00    1.00
+panel-factor-research         1.00    1.00
+research-analysis             1.00    1.00
+research-data                 1.00    1.00
+research-explore              1.00    1.00
+research-plan                 1.00    1.00
+research-question             1.00    1.00
+research-records              1.00    1.00
+research-review               1.00    1.00
+research-writing              1.00    1.00
+writing-style                 1.00    1.00
+
+wrote /home/yubozhou/2026_summer/tools/computational-social-science-research-ai-agent-skills/tests/triggers/results.tsv
