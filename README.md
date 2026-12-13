@@ -83,7 +83,7 @@ Some decisions stay with you. Claude Code asks you before it changes what the pa
 
 ## The skills
 
-The table lists all ten skills and when each one is used. They come written. You can read them, and you can edit them if your field works differently.
+The table lists all sixteen skills and when each one is used. They come written. You can read them, and you can edit them if your field works differently.
 
 | Skill | When it is used |
 |---|---|
@@ -100,6 +100,9 @@ The table lists all ten skills and when each one is used. They come written. You
 | `panel-factor-research` | For finding which measured signals explain a later outcome in data that follow many units over time, in the way quantitative finance searches for return factors. An AI may propose any candidate, but every candidate states where its idea comes from and is scored by a fixed script that counts every attempt and corrects for trying many. |
 | `compute-slurm` | For jobs on a cluster that uses Slurm. |
 | `lit-library` | For any literature task, such as finding related work, reading a paper or checking a reference list. It keeps one library in which each paper is read once, and links it with your Zotero library. |
+| `literature-review` | For writing a related-work or literature review section as one argument. It builds a table of concepts from the library notes, a chain of reasoning the researcher confirms, and a gap that follows from that table. |
+| `field-experiment-design` | For planning or reviewing a randomized field experiment on a platform or online community: sample size and power, the unit that is randomized, the estimate to report, and which incentive a treatment tests. |
+| `slides-and-talks` | For anything presented from slides, such as a lecture, a conference or job talk, or a lab meeting. It builds the slides, writes a script the speaker can read aloud slide by slide, plans the time, and drafts replies to a course discussion thread. |
 
 ## Reading literature with Zotero
 

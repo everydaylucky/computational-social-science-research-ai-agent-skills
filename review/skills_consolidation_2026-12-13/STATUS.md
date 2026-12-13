@@ -39,3 +39,6 @@ Kept for Yubo to decide: lecture-script, discussion-reply, restrained-narrative-
 - Archived to ~/.claude/skills_archive/2026-12-13/: greatlakes, writing-clearly-and-concisely, econ-experiment-thinking, incentive-mechanisms, 6 da-*, 3 kw-* (18 items in archive, 19 skills installed).
 - M1/M2 capped-agent reports moved from repo root STATUS.md to agent_reports_M1_M2.md.
 - Trigger test after install running: tests/triggers/results_after3_20261213.tsv.
+- Yubo 2026-12-13: discussion-reply, restrained-narrative-writing archived; lecture-script kept (may be used for slides later).
+- 2026-12-13 lecture-script generalized (any talk or class, slide making, absorbs discussion-reply as references/discussion-reply.md; course_context.md renamed context_si650.md); backup in skills_archive/2026-12-13/lecture-script_backup_*. restrained-narrative-writing stays archived (fiction, no fit).
+- 2026-12-13 lecture-script became slides-and-talks in the repo (installed copy replaced; lecture-script archived). Course context files live in ~/.config/slides-and-talks/ so the public repo carries only a template.
