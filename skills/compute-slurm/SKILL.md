@@ -18,40 +18,18 @@ Personal notes (your accounts, job sizes that worked, waiting times, failures an
 1. **Never compute on login nodes.** Login nodes are shared and for editing, compiling, submitting jobs, and light monitoring ONLY. Any real work (model fits, bootstraps, large data processing, notebooks, ML) goes through the scheduler:
    - Batch: `sbatch job.sbatch`
    - Interactive: `salloc --account=<account> --partition=<partition> --time=... --mem=... --cpus-per-task=...` then work on the compute node.
-   - Most centers actively kill heavy login-node processes and email warnings; treat this as a certainty, not a risk to chance.
+   - Most centers actively kill a login-node process that uses too much CPU, memory or I/O, and email a warning; treat this as a certainty, not a risk to chance. `clusters/greatlakes.md` names a dated case (2026-09-04, about 47 minutes, process killed by the sysadmin).
+   - Enforced by: explanation only (the center's own process killer catches this; no repo hook detects a heavy compute process by name).
 
 2. **Never scan a whole shared/automounted storage tree.** Shared group-storage trees (for example a "Turbo"-style automounted filesystem) mount **on access**. Any `ls <shared-storage-root>/*`, `find <shared-storage-root> ...`, `stat`, `du`, or a shell loop over `<shared-storage-root>/*/` forces every share or volume to mount at once. This can overload the login node for every user on it, for a long time, and may prompt administrators to intervene. Accessing ONE specific, named share is fine. To check which groups or shares you have access to, use account/group-membership commands, not a directory scan. If a guard hook or policy blocks these scans, treat that as correct behavior, not an obstacle to route around.
+   - Enforced by: E0 (`hooks/greatlakes-guard.py`, Bash) and E16 (the same guard extended to the Grep and Glob tools).
 
 3. **No sensitive or regulated data (e.g. HIPAA-covered data) on a general-purpose cluster** unless the cluster is specifically certified for it. Regulated data belongs on a cluster or enclave built for that purpose.
 
 4. **Never skip hooks or verification** (`--no-verify` and similar); follow the researcher's and organization's commit-attribution rules exactly as given.
+   - Enforced by: E9 (`hooks/guard_push.py`) for the push-side check; explanation only for `--no-verify` on a commit (no hook yet blocks it).
 
-## Slurm quick reference
-
-| Task | Command |
-|------|---------|
-| Submit batch job | `sbatch script.sbatch` |
-| Interactive session | `salloc --account=<account> --partition=<partition> --time=1:00:00 --mem=8G --cpus-per-task=4` |
-| My queued/running jobs | `squeue -u $USER` |
-| Job history + efficiency | `sacct -j <jobid> --format=JobID,JobName,State,Elapsed,MaxRSS,ReqMem` |
-| Cancel a job | `scancel <jobid>` |
-| Job/partition details | `scontrol show job <jobid>` |
-| Scheduled cron-style jobs | `scrontab -l` (Slurm cron, if enabled on your cluster) |
-| Modules | `module load <name>` · `module spider <name>` · `module list` |
-
-Batch script header template:
-```bash
-#!/bin/bash
-#SBATCH --account=<account>
-#SBATCH --partition=<partition>
-#SBATCH --time=HH:MM:SS
-#SBATCH --cpus-per-task=N
-#SBATCH --mem=NG
-#SBATCH --job-name=NAME
-#SBATCH --output=<project_dir>/logs/NAME_%j.out
-set -euo pipefail
-```
-Set `--time`, `--mem` and `--cpus-per-task` from the `Elapsed` and `MaxRSS` that `sacct` reports for the last comparable job (the same script, on input whose row count or file size is within a factor of two). If there is no comparable job, run one small test job first and use its `sacct` values. Over-requesting wastes the account's allocation (usage is typically tracked or billed) and slows scheduling for everyone. After each run, check `sacct` again and update the next request.
+The command table and the batch script header template moved to `references/quick-reference.md`; read it when submitting a job or sizing one from `sacct`.
 
 ## Storage tiers
 
@@ -68,8 +46,8 @@ Set `--time`, `--mem` and `--cpus-per-task` from the `Elapsed` and `MaxRSS` that
 ## Etiquette and good citizenship
 
 - Wrap long interactive sessions in `tmux` or `screen` so a dropped connection doesn't kill the job.
-- Keep login-node monitoring light (`squeue`, `sacct`, `tail -f`, small `cat`/`grep`). Loops, big scans, and compression jobs belong in a scheduled job.
-- Size every request from the last comparable job's `sacct` values (see the batch script template above). End an interactive allocation (`exit` or `scancel <jobid>`) as soon as you stop working in it.
+- Keep login-node monitoring light (`squeue`, `sacct`, `tail -f`, small `cat`/`grep`). Loops, big scans, and compression jobs belong in a scheduled job. Enforced by: E1 (`hooks/guard_slurm.py`) and E2 (`tools/slurm_wrappers/{squeue,sacct}`), which deny a repeated `squeue`/`sacct`/`scontrol show` within 60 seconds of the last call.
+- Size every request from the last comparable job's `sacct` values (see `references/quick-reference.md`). End an interactive allocation (`exit` or `scancel <jobid>`) as soon as you stop working in it.
 - Check your center's documentation and support contact before guessing at policy.
 
 ## Agent-specific reminders

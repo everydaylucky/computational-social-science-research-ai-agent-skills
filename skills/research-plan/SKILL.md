@@ -1,6 +1,6 @@
 ---
 name: research-plan
-description: How the main session plans a research task, decides what runs inline, on a scheduler, or in subagents (which agent, which model, in parallel or not), where the line sits between what it decides alone and what needs the researcher, and how finished work is checked and accepted. Use at the start of any task with more than one step, before dispatching any subagent or Slurm job, and when the researcher asks how to split work. Keeps the project's research map, data inventory and scope checkpoints so work does not narrow onto one question. Works with research-data (data checks), research-writing (writing), research-records (records).
+description: How the main session plans a research task, decides what runs inline, on a scheduler, or in subagents (which agent, which model, in parallel or not), where the line sits between what it decides alone and what needs the researcher, and how finished work is checked and accepted. Use at the start of any task with more than one step, before you dispatch a subagent, parallel agents, or a Slurm job, and when the researcher asks how to split a task. Keeps the project's research map, data inventory and scope checkpoints so work does not narrow onto one question. Works with research-data (data checks), research-writing (writing), research-records (records).
 ---
 
 # Research plan
@@ -8,7 +8,7 @@ description: How the main session plans a research task, decides what runs inlin
 The main session (the opus tier in `references/task-types.md`) plans, decides and accepts. Subagents do one bounded task each. A batch scheduler (e.g. Slurm) does computation.
 
 ## 0. Research map, data inventory, scope checkpoints
-Every project keeps `research_map.md` at its root and, if it models data, a data inventory. The map has six sections: the project goal (the goal statement, in the researcher's words, with its date), principles, research areas and workstreams, decisions waiting, map reviews, and the scope log. A research area is a lettered row group (A, B, C...), each a part of the project goal with its own workstreams. Narrowing is work that serves no row of the map, or that narrowed to one question, one outcome or one hand-picked value while other rows had no running work. The scope log is the section of the map that records each narrowing, its date and what was done.
+Every project keeps `research_map.md` at its root and, if it models data, a data inventory. The map has six sections: the project goal (the goal statement, in the researcher's words, with its date), principles, research areas and workstreams, decisions waiting, map reviews, and the scope log. A research area is a lettered row group (A, B, C...), each a part of the project goal with its own workstreams. The scope log is the section of the map that records each narrowing, its date and what was done; the definition of narrowing is in `references/vision-and-drift.md` section 1.6.
 
 If `research_map.md` or `project_profile.md` is missing at the project root, create it before planning. Copy `<skills_dir>/research-plan/templates/research_map.md`, and copy `templates/project_profile.md` from the root of the skills repository (the folder `install.sh` was run from; the installer does not copy it into `<skills_dir>`). Fill in only what the project's files state, leave the other fields blank, and ask the researcher for the goal statement.
 
@@ -22,7 +22,7 @@ Answer four questions per subtask:
 | Question | Rule |
 |---|---|
 | Does it need judgment? | If not, it is a script or a scheduled job, not an agent. |
-| Is its input ready? | If not, chain it with scheduler dependencies and dispatch the agent only when the data exist. Never dispatch an agent to wait for a job. |
+| Is its input ready? | If not, chain it with scheduler dependencies and dispatch the agent only when the data exist. Never dispatch an agent to wait for a job (details in `references/token-rules.md`; polling enforced by E1/E2). |
 | Can it be split by period, section, question or file? | If so, split it into job arrays or parallel agents. |
 | Who checks it? | A different agent with fresh context, which does not read the executor's code first where possible. |
 

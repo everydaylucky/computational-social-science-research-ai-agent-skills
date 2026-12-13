@@ -1,0 +1,121 @@
+{
+  "_comment": "Merge this `hooks` block by hand into ~/.claude/settings.json (back up the file first). Do not let an agent apply this merge for you -- an agent edits settings.json via this same repo's guard_config.py (E3), which denies the write. All commands point at the INSTALLED copies under ~/.claude/hooks/guard/ (written by install.sh), not at this repo -- the repo can live anywhere or be moved/deleted without breaking the hooks. This snippet only adds entries; it does not repeat the main session's existing ~/.claude/hooks/greatlakes-guard.py, log-prompt.sh, `track pending`, log-conversation.sh or ensure-memory-stub.sh entries -- merge by hand, keeping those.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 /home/yubozhou/.claude/hooks/guard/session_check.py",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 /home/yubozhou/.claude/hooks/guard/context_warn.py",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "python3 /home/yubozhou/.claude/hooks/guard/skill_router.py",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 /home/yubozhou/.claude/hooks/guard/guard_slurm.py",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "python3 /home/yubozhou/.claude/hooks/guard/guard_config.py",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "python3 /home/yubozhou/.claude/hooks/guard/guard_push.py",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "python3 /home/yubozhou/.claude/hooks/guard/guard_gate.py",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "Edit|Write|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 /home/yubozhou/.claude/hooks/guard/guard_config.py",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "python3 /home/yubozhou/.claude/hooks/guard/guard_backup.py",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "python3 /home/yubozhou/.claude/hooks/guard/guard_tableblock.py",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "python3 /home/yubozhou/.claude/hooks/guard/guard_gate.py",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "Task|Agent",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 /home/yubozhou/.claude/hooks/guard/guard_agent.py",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "python3 /home/yubozhou/.claude/hooks/guard/guard_gate.py",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "Grep|Glob",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 /home/yubozhou/.claude/hooks/guard/guard_search.py",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 /home/yubozhou/.claude/hooks/guard/turn_warn.py",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

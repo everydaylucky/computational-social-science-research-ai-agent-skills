@@ -81,7 +81,7 @@ A Slurm job checks Zotero every few minutes and starts Claude only when there is
 
 ## Rules that keep reading cheap
 
-- No agent reads a PDF that already has a text file, or a text file that already has a note, unless the field the question needs is blank, marked "not reported", or does not contain the fact the question asks for.
+- No agent reads a PDF that already has a text file, or a text file that already has a note, unless the field the question needs is blank, marked "not reported", or does not contain the fact the question asks for. Enforced by: explanation only (`scripts/lit.py` tracks reading status and names the lookup order in `INDEX.md`, but nothing in the code stops the Read tool from opening a PDF directly).
 - Agents get the key and the question, not the whole library.
 - Topic reviews are written from notes, never from PDFs.
 - API keys live only in the researcher's secrets file and are never printed.

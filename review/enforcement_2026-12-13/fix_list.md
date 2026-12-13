@@ -1,0 +1,27 @@
+# Merged fix list, 2026-12-13 (from findings.md; decided without the researcher unless marked YUBO)
+
+General rule for every item: one home per rule; other files name the home in one line. Each hard rule (must, never, always) gets one line "Enforced by: E<n> <name>" or "Enforced by: explanation only". Mechanism IDs are in docs/enforcement.md (E0-E17 after item D1).
+
+## Group F1 (fixer 1): research-plan, research-records, overnight-run, compute-slurm, agents/, docs/enforcement.md
+- D1 docs/enforcement.md: add rows E0 greatlakes-guard (exists in ~/.claude/hooks/greatlakes-guard.py; source to be copied into hooks/ by the main session), E14 stage gate (Agent hook and sbrun read checks/gate<N>.tsv; deny on any failing row; edit to a frozen analysis_rules.md without a same-day DECISIONS.md line is denied), E15 backup before edit (Edit/Write on *.tex under paper/ or an Overleaf clone denied when no backup of that file in the last 60 min), E16 recursive-search guard extended to Grep and Glob tools, E17 edits inside "% BEGIN table" ... "% END table" denied; extend E9 row: reportpush also runs writing-style/scripts/audit_text.py and, for papers, `lit verify`; add commit check to guard_push (deny Co-Authored-By Claude or Anthropic). Add the existing script mechanisms of panel-factor-research (registry.py check, append-only ledger, evaluator hash) as E18.
+- research-plan: description adds trigger words (dispatch, subagent, parallel agents, Slurm job, split a task); "never dispatch an agent to wait for a job / no polling" lives once in references/token-rules.md; narrowing definition lives once in references/vision-and-drift.md (SKILL.md step 0 keeps a pointer); "decided without the researcher" one wording in step 4 ("in STATUS.md or DECISIONS.md").
+- overnight-run: description also fires on "away for several hours", "in meetings until", not only night; steps 2.1-2.2 point to research-plan for polling and the decision label instead of restating.
+- compute-slurm: move SKILL.md lines ~29-53 (command table, batch template) to references/quick-reference.md; line ~21 "heavy" replaced by a pointer to the dated 2026-09-04 incident in clusters/greatlakes.md; "Enforced by" lines (E0, E1, E2).
+- research-records: backup rule gets "Enforced by: E15"; daily wrap-up mentions agentaudit summary.
+- agents/*.md: add maxTurns from E5 (reviewer 30, paper-reader 30, section-writer 30, literature-scout 25, verifier 50, fixer 60, auditor 100, case-reader 80, exhibit-maker 80, builder 150); fixer model sonnet; literature-scout gets Write with the rule "write only the output file named in the brief"; one line per agent stating its boundary (literature-scout = search and existence; verifier = one stated fact or evidence-ledger rows; reviewer = lenses on a draft; auditor = independent recomputation at acceptance); "Enforced by" lines for polling (E1/E2), recursive search (E0/E16), table blocks (E17).
+- Check that the labels reviewer.md cites ("writing-style Layers 1-6", "narrative-outline Steps 3-5") exist; fix the references if not.
+
+## Group F2 (fixer 2): research-data, research-analysis, research-explore, panel-factor-research, research-writing, research-review, writing-style, research-question, lit-library
+- "No fixed thresholds" lives once in research-explore §1.2. "Post-freeze change needs a DECISIONS entry" lives once in research-analysis references/rules.md rule 3 (SKILL.md:22,38 and spec.md:26 point to it; Enforced by: E14). Fixed-seed sampling lives once in research-data (research-explore and designs.md point to it).
+- panel-factor-research: §4 estimators glossary moves to references/estimators.md; description says "a search over several candidate signals; one pre-chosen predictor goes to research-analysis (designs.md, prediction design)".
+- research-data description: also when re-checking the freshness or coverage of an existing table. research-explore description: cross-sectional data too, not only panels.
+- research-analysis spec.md:33 names E9 texnums.
+- writing-style: split references/layered-check.md into layered-check-structure.md (Layers 1-3) and layered-check-language.md (Layers 4-6); update SKILL.md Details and research-review multi-round-review.md round table to load only the needed half. Description names README, documentation, report sections.
+- research-review: stop rule lives once in references/multi-round-review.md (critique.md and research-writing narrative-outline.md point to it); rename critique.md "Layers 0-7" to "Steps 0-7" and every reference to them; SKILL.md table keeps file pointers without restating each file's trigger.
+- research-writing: description names report section, README; add a short "single section" path: a single results-bearing section still runs the analysis-rules check and texnums; narrative-outline Step 1 says "if widening was not done, run research-question widening first".
+- research-question: description says a one-line phrasing question uses references/widening.md only, not the eight steps; add boundary: question or angle not fixed -> research-question; question fixed and building the related-work argument -> literature-review.
+- lit-library: state whether "no PDF read when text exists" is enforced in scripts/lit.py (read the code; write "Enforced by: lit.py" or "explanation only").
+
+## YUBO (not done by fixers)
+- Disable (move out of ~/.claude/skills): design-taste-frontend, ux-audit, ux-journey-architect, da-* (6), kw-* (3), writing-clearly-and-concisely. Borderline: autodev.
+- Move literature-review into the repo.

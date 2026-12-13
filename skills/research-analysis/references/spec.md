@@ -23,14 +23,14 @@ Write it before confirmatory results are seen and freeze it. It contains these f
 - Checks (the design checks from `designs.md`).
 - What would change the plan.
 
-Write it from `templates/analysis_rules.md`. Changes after freezing are recorded in DECISIONS with the reason and how many changes there have been so far.
+Write it from `templates/analysis_rules.md`. The post-freeze-change rule is in `references/rules.md`, intro.
 
 ## Gate 4. Analysis
 The gate writes `checks/gate4.tsv` (check, value, expected, pass) and a line in README.md. A failing gate stops the chain. Later scheduled jobs use a "run only if the previous step succeeded" dependency, and no agent is dispatched past a failed gate.
 - `analysis_rules.md` frozen before results were seen, with its change count.
 - Independent recomputation of the primary estimate by an auditor agent with separate code.
 - Leakage audit. Treatment or outcome information never enters features or selection. Folds and test sets are used once.
-- Every number that may enter a paper traces to a result file, a script and its code version.
+- Every number that may enter a paper traces to a result file, a script and its code version. Enforced by: E9 texnums.
 
 Hand-off to the auditor. Give it the frozen `analysis_rules.md`, the results folders with their manifests, the builder's summary of claims, the builder's `choices.md` (every choice `analysis_rules.md` did not fix), and an `audit/` folder to write into. It returns pass or fail per check with evidence. The main session accepts the analysis only when every check passes or the researcher has decided on each failure in DECISIONS.
 

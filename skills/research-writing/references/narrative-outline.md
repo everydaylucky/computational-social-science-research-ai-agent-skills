@@ -8,6 +8,8 @@ The method draws on three sources. Reverse outlining, from university writing ce
 
 ## Step 1. The reader's questions
 
+If widening was not done for this piece (angles, vocabulary, framing not yet checked), run the research-question skill's widening first (`references/widening.md`), then come back here.
+
 1. Name the reader and what they already know. Say what they do not know and will need. Anything the reader already knows stays out of the text, even if a cold reader asks about it.
 2. List, in order, the questions this reader will ask. Use the reader's words, not the researcher's analysis steps. Example: "Did the new feature make users more active?" rather than "intent-to-treat estimate".
 3. Each section answers one question. Each paragraph answers one smaller question. The first sentence of the section or paragraph is the answer.
@@ -53,7 +55,7 @@ Check every sentence against these eight problems. Each one was found in a real 
    - Added: any fact without a source, any cause introduced only to join two sentences, any detail the named reader already knows or the research question does not need. A cold reader asking "why?" about a detail is not a reason to explain it in the text; first ask whether the target reader needs it.
    - Removed: any premise, term, or reason that a later sentence still uses.
 4. **Second reflection.** Read the whole outline again from Step 3. A fix in one paragraph often breaks the first-sentence list or repeats a point made elsewhere.
-5. **Stop rule.** If the same part is criticized twice, do not edit sentences again. Go back to Step 1 and rewrite the reader's questions for that part.
+5. **Stop rule** (home is research-review's `references/multi-round-review.md`, Stop rule). If the same part is criticized twice, go back to Step 1 and rewrite the reader's questions for that part, instead of editing sentences again.
 
 ## Step 6. Hand over
 

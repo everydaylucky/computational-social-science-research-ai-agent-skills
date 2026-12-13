@@ -1,6 +1,6 @@
 # Part C. Explanations and spoken scripts
 
-For a whole memo, section, or talk, first build the narrative with the research-writing skill's narrative outline step. These rules then apply sentence by sentence, in addition to Part B (`layered-check.md`).
+For a whole memo, section, or talk, first build the narrative with the research-writing skill's narrative outline step. These rules then apply sentence by sentence, in addition to Part B (`layered-check-structure.md`, `layered-check-language.md`).
 
 - Start from a question the listener already has, and connect it to the previous slide or to something the listener learned before.
 - Introduce each new concept as an answer or an option for that question. Never list concepts first and explain why they matter afterward.

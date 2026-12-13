@@ -1,0 +1,3 @@
+{"requests":[
+  {"tool_name":"Write","tool_input":{"file_path":"{{HOME}}/scratch/notes.txt"}}
+]}

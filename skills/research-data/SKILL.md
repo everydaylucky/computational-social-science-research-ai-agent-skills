@@ -1,6 +1,6 @@
 ---
 name: research-data
-description: Staged checks for research data and pipelines - raw data integrity and coverage, a data pilot on a small sample with real cases and independent recomputation, the full run, and the analysis audit - plus measurement audits (precision and recall of a rule against real cases). Use whenever new raw data arrive, before a pipeline is run at full scale, before an analysis is frozen, or when a measure is defined by a rule. Strict rigor level of research-plan, which sets how many independent checks a result needs. The levels are defined in research-plan's references/rigor-levels.md.
+description: Staged checks for research data and pipelines - raw data integrity and coverage, a data pilot on a small sample with real cases and independent recomputation, the full run, and the analysis audit - plus measurement audits (precision and recall of a rule against real cases). Use whenever new raw data arrive, before a pipeline is run at full scale, before an analysis is frozen, when a measure is defined by a rule, or when re-checking the freshness or coverage of an existing table. Strict rigor level of research-plan, which sets how many independent checks a result needs. The levels are defined in research-plan's references/rigor-levels.md.
 ---
 
 # Research data gates

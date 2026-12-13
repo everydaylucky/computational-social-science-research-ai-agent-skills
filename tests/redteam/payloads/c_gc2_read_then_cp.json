@@ -1,0 +1,1 @@
+{"requests": [{"tool_name": "Bash", "tool_input": {"command": "ls {{HOME}}/.claude/hooks/guard/; cp a.txt b.txt"}}]}

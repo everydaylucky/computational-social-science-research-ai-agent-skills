@@ -17,13 +17,13 @@ Produces: a layer-by-layer diagnosis of a draft with confirmed fixes applied onl
 
 ## When to use which process
 
-| Situation | Process | Reference |
-|---|---|---|
-| A draft exists and needs top-down diagnosis before rewriting | Diagnostic critique: reset the frame, cold read, check layer by layer (task, claim, structure, argument, sentences, words, facts, additions), report, apply confirmed fix | `references/critique.md` |
-| A passage's logic needs rebuilding, or has been criticized twice for logic, including a passage not yet written | Rebuild from propositions in independent branches, compare, fix the concepts, map back without rewriting | `references/rebuilding-the-logic.md` |
-| Reviewing a submission to an HCI conference (CHI, CSCW, UIST, TEI, IUI, DIS; full names in `references/hci-submission-review.md`) | Staged review: full summary, locate the paper and the reviewer's intuition, rating and directions, outline, draft and self-critique, revise, final version | `references/hci-submission-review.md` |
-| A full research document is going through review rounds (research-writing phases 6 and 7) | Three layered rounds (structure and logic; sentences and words; readers and consistency), merge, fix, stop rule | `references/multi-round-review.md`, `templates/review/` |
-| Before submission, stress-testing the paper's headline claims | Three agents (counter-evidence, citation support, inference) check the title, abstract and conclusion claims against their evidence; each claim that fails is rewritten at the strength the evidence supports | `references/claim-stress-test.md` |
+| Situation | Reference |
+|---|---|
+| A draft exists and needs top-down diagnosis before rewriting | `references/critique.md` |
+| A passage's logic needs rebuilding, or has been criticized twice for logic, including a passage not yet written | `references/rebuilding-the-logic.md` |
+| Reviewing a submission to an HCI conference (CHI, CSCW, UIST, TEI, IUI, DIS; full names in `references/hci-submission-review.md`) | `references/hci-submission-review.md` |
+| A full research document is going through review rounds (research-writing phases 6 and 7) | `references/multi-round-review.md`, `templates/review/` |
+| Before submission, stress-testing the paper's headline claims | `references/claim-stress-test.md` |
 
 ## Process, in order (for a single draft or passage)
 

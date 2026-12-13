@@ -1,6 +1,6 @@
 ---
 name: research-question
-description: Develop or sharpen a research idea, question, or study design before drafting, or widen the angles, vocabulary, and framings for any piece of writing (SOP, paper, email) before writing full sentences. Use before the researcher starts drafting, or when stuck on wording or framing.
+description: Develop or sharpen a research idea, question, or study design before drafting, or widen the angles, vocabulary, and framings for any piece of writing (SOP, paper, email) before writing full sentences. Use before the researcher starts drafting, or when stuck on wording or framing. For a one-line phrasing question, use `references/widening.md` alone, not the eight steps.
 ---
 
 # Research question
@@ -30,6 +30,10 @@ Produces: `brief.md` (core tension, why now, theory lens, options and their cost
 8. **Verify and hand off.** Verify every source, finalize `brief.md` and `evidence.md`, keep the bibliography in sync.
 
 Full steps, the roles table, the research-type table, search and verification rules, handoff file formats, the taste profile, subagent prompt templates, a worked example, and things to avoid are in `references/process.md`.
+
+## Boundary with literature-review
+
+The question or angle not fixed yet goes here (research-question). The question already fixed and the task is building the related-work argument goes to literature-review instead.
 
 ## Widening, for any writing
 

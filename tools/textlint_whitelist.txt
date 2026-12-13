@@ -1,0 +1,17 @@
+# Abbreviations textlint.py never flags as undefined, across every report.
+# Add a report-specific one next to the .tex file (textlint_whitelist.txt) instead
+# of editing this file for a one-off case.
+CSCW
+ICWSM
+HCI
+NG
+AUC
+ARI
+PCA
+HDBSCAN
+GPU
+CPU
+URL
+ID
+OLS
+LLM

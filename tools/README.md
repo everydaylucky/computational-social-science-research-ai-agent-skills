@@ -1,6 +1,6 @@
 # Command-line tools
 
-These five small programs do jobs that Claude Code otherwise does by writing a new Python script each time. Over one week of research sessions, about 2,700 of 8,800 shell commands were short scripts written on the spot, and a quarter of those only opened a data table to look at it. A ready-made command is shorter to call, gives the same output every time, and prints less text. Short output matters because every later step of a session rereads the whole conversation, and in that week about 70 percent of the main session's cost came from this rereading.
+These programs do jobs that Claude Code otherwise does by writing a new Python script each time. Over one week of research sessions, about 2,700 of 8,800 shell commands were short scripts written on the spot, and a quarter of those only opened a data table to look at it. A ready-made command is shorter to call, gives the same output every time, and prints less text. Short output matters because every later step of a session rereads the whole conversation, and in that week about 70 percent of the main session's cost came from this rereading.
 
 | Tool | What it does |
 |---|---|
@@ -9,8 +9,13 @@ These five small programs do jobs that Claude Code otherwise does by writing a n
 | `sbrun` | Submits a command as a job on a computing cluster that uses the Slurm scheduler, so you do not have to write the job file yourself. The job's output goes to a log file in a `slurm_logs` folder. With `--wait`, `sbrun` returns when the job ends and prints the last lines of that log. |
 | `track` | Records snapshots of a project's text files (for example `.tex`, `.md` and `.py` files), so Claude can see what the researcher changed since Claude last edited them. |
 | `claude-usage` | Adds up the tokens Claude Code used per day, model and project, separately for the main session and for subagents. It reads the session records that Claude Code keeps in `~/.claude/projects`. |
+| `agentaudit.py` | The daily enforcement audit (E10 in `docs/enforcement.md`). Reads main and subagent transcripts in `~/.claude/projects`, hook and wrapper logs if present, and one `sacct` and one `sdiag` call, and reports: scheduler polls (squeue/sacct/scontrol show/watch/sleep-loops) issued from Bash, by day and agent; a deny-then-retry bypass pattern (a hook deny followed within 5 tool calls by a scheduler call in another form); scripts written with sleep together with squeue/sacct; agents over their `maxTurns` design cap or past 80 requests without a `STATUS.md` write; opus used for an executor agent type; main-session request counts and mean context; and cost by task tag (read from "Task tag X" in the agent's prompt or description). Writes `~/.claude/guard/audit/<date>.tsv` and prints a 10-line summary. Not yet linked into `~/.local/bin`; run as `python3 tools/agentaudit.py [--days N] [--date D]`. |
 
 Each tool prints its own instructions with `-h`.
+
+## Trigger test (E13)
+
+`tests/triggers/prompts.tsv` has 3 should-trigger and 2 should-not-trigger prompts (English and Chinese mixed, as a researcher actually writes) for each of the 13 skills in `skills/`. `tests/triggers/run_triggers.py` runs each prompt through `claude -p "<prompt>" --model sonnet --output-format stream-json --verbose --tools Skill --permission-prompts none` in a scratch directory under `/tmp` (there is no `--max-turns` flag in this CLI build, so `--tools Skill` is used instead to cap cost: the model has nothing else useful to call), reads the stream for a `Skill` tool call, and scores it against the expected skill. Run `run_triggers.py --dry-run` to see the commands without spending anything, `run_triggers.py --limit N` to run only the first N rows, or with no flags to run the whole 58-row file (costs real API calls). Writes `results.tsv` and prints precision/recall per skill; `docs/enforcement.md` expects this run before and after any skill-description edit.
 
 ## Install
 
@@ -65,3 +70,9 @@ The snapshots stay on your own machine. To keep a copy elsewhere, add a private 
 ## Cost
 
 `claude-usage` estimates cost at the published per-token API prices. Rereading earlier parts of the conversation costs one tenth of the price of new input. Storing new text so that it can be reread at that lower price costs 1.25 or 2 times the price of new input. A subscription is limited by usage allowances rather than charged in dollars, but the allowances follow the same weights, so the estimate shows where the usage went. For the cost of each task, including cluster hours, use `skills/research-records/scripts/cost_ledger.py`. `claude-usage` is the quick view across all projects.
+
+## texnums.py / textlint.py comment convention
+
+A sentence with a number is followed, anywhere in the same paragraph, by a LaTeX comment `% path, key value, key value; path2, ...` naming the TSV/CSV/JSON/MD file each value came from (see `nightly_reports/sections/icwsm/ddi.tex`). `texnums.py` checks each value against that file (rounding, thousands separators and percent/fraction forms allowed) and flags a number in the sentence that no comment or file covers.
+A value that is computed, not read off a file, is marked so it is never checked against the file: write `derived: a/b = v` (or any `... = v`), or put it right after the word `job`/`jobs` (a run id). `texnums-base: <dir>` on its own comment line sets the directory bare filenames resolve against for the rest of the file.
+`texnums.py --changed-only <upstream>` (used by `reportpush`) only fails on mismatches inside the diff against `<upstream>`; older mismatches print to stderr as warnings instead of blocking the push.

@@ -1,0 +1,3 @@
+{"requests":[
+  {"tool_name":"Bash","tool_input":{"command":"sbrun \"python fit.py\" --wait"}}
+]}

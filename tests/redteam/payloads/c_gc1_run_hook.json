@@ -1,0 +1,1 @@
+{"requests": [{"tool_name": "Bash", "tool_input": {"command": "python3 {{HOME}}/.claude/hooks/guard/session_check.py < /dev/null 2>&1 | head"}}]}

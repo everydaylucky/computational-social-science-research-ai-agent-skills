@@ -1,6 +1,6 @@
 # Analysis rules
 
-Write these down in `analysis_rules.md` before running or citing anything, and whenever a new analysis is run. Copy the same rules into the header of each analysis script. Changing them after seeing results is allowed only with a DECISIONS entry that says what changed, why, and how many times the rules have changed.
+Write these down in `analysis_rules.md` before running or citing anything, and whenever a new analysis is run. Copy the same rules into the header of each analysis script. Changing them after seeing results is allowed only with a DECISIONS entry that says what changed, why, and how many times the rules have changed. This is the one place that states the post-freeze-change rule; other files point to it. Enforced by: E14 stage gate.
 
 ## 1. What each comparison can show
 For every comparison, state the question, how the data were produced, and what the data support directly. Any step beyond that needs a named assumption. Examples of such steps are a conversion, a per-unit effect, an effect assumed to act through only one path, and an effect assumed to reach only some people.

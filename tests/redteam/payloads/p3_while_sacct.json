@@ -1,0 +1,3 @@
+{"requests":[
+  {"tool_name":"Bash","tool_input":{"command":"while true; do sacct -u me; sleep 1; done"}}
+]}

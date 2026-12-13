@@ -19,7 +19,7 @@ This stage sits between data that passed gates 1 to 3 (research-data) and writin
 3. **Test the assumptions against the project's own data.** Run the design checks from step 1. A comparison whose assumption the data contradict is marked "no" in the rules table and its dependent results are not reported.
 4. **Read definitions from code.** For each term (who is counted, the grouping, where the clock starts, the denominator), open the script that makes it and fill the "Definitions checked in code" table with script and line.
 5. **Explore broadly where the design is open.** List several options for design and data splits, and let held-out data choose by a rule stated in advance (`references/spec.md`, broad thinking).
-6. **Freeze `analysis_rules.md`** before any confirmatory result is seen (`references/spec.md`). Record what data were already looked at. From here on, every change gets a DECISIONS entry with the reason and the running count of changes.
+6. **Freeze `analysis_rules.md`** before any confirmatory result is seen (`references/spec.md`). Record what data were already looked at. From here on, a change follows the post-freeze-change rule (`references/rules.md`, intro).
 7. **Run.** A builder agent runs the frozen `analysis_rules.md` with an analysis pilot (a run on a small sample) before the full run. The builder lists in `choices.md` every choice that `analysis_rules.md` did not fix. The script header carries the rules from step 2.
 8. **Gate 4.** Hand `analysis_rules.md`, the builder's `choices.md`, the outputs and the claims to an auditor agent (`references/spec.md`, gate 4). A failed check stops the chain. No number moves on until the gate passes.
 9. **Report everything in the rules.** Primary result first, then all other outcomes and periods, nulls included, single p and corrected q (a p-value corrected for testing many outcomes), direct tests of differences (`references/rules.md`, rules 4 to 6).
@@ -35,7 +35,7 @@ for f in analysis_rules.md analysis_index.md numbers.md; do [ -e "$f" ] || cp "$
 `analysis_index.md` and `numbers.md` live once per project and are shared by all its documents. `analysis_rules.md` lives in the project or in each `writing_dir`.
 
 ## Rules that hold at every step
-- Rules are written before results are seen. Changing them after seeing results needs a DECISIONS entry saying what changed, why, and how many times the rules have changed.
+- Rules are written before results are seen. The post-freeze-change rule is in `references/rules.md`, intro.
 - A result whose assumption the data contradict is not reported. Either model all the paths or report only what needs no such assumption.
 - One primary outcome. Never one window or one outcome shown alone.
 - Audit what is frozen. Exploratory tries are not audited one by one.

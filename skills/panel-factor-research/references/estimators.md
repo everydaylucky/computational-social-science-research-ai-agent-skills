@@ -1,0 +1,18 @@
+# Estimators and terms
+
+Moved from SKILL.md section 4. Read when scoring a batch, naming a term in feedback, or checking what an acceptance number means (`references/checks.md`).
+
+- **Information coefficient (IC):** the rank correlation, across units in one period, between the factor at t and the outcome at t+1. Its mean divided by its standard deviation over periods is the **IC information ratio**, the panel version of a **Sharpe ratio** (in finance, average return divided by its variability).
+- **Fama-MacBeth regression:** one regression across units per period, with coefficients averaged over periods. Factors are standardized within each period (mean 0, population standard deviation 1). The evaluator uses the averaged coefficients of the selected factors to score units in the tested periods (the combined model). For standard errors on the coefficients themselves, use `linearmodels.FamaMacBeth` with the Newey-West correction, which allows a period's error to resemble the next period's. The coefficient series over time shows how a factor's sign and size change across eras.
+- **Walk-forward testing:** for each block (year), the evaluator selects factors and fixes their signs using earlier periods only, then scores that block, as a trader would have done at the time. Scores on periods not used to choose the factor or its sign are called out-of-sample (OOS). Training uses all earlier periods (expanding window) or, with `--window-blocks N`, only the last N blocks (rolling window), which follows a change of regime faster. The tested blocks are every walk-forward block after the first `--min-train-blocks` blocks (default 3), whether or not the factor was selected there. A factor is **stable** when all four conditions hold.
+  - It is selected in at least half the blocks.
+  - Its out-of-sample correlation has the training sign in at least two thirds of tested blocks.
+  - Its pooled out-of-sample t statistic exceeds 2.
+  - Every era where it is significant on its own shows the same sign.
+- **Leave one era out:** each era in turn is held out, signs come from the other eras (minus the embargo on both sides), and the held-out era is scored. The same run reports each era's own correlation, adjusted over factors times eras. A factor significant in some era but not stable is **era-specific**.
+- **Instrumented principal components (IPCA):** a few unobserved factors whose weights on each unit (loadings) depend on the candidates (`ipca.InstrumentedPCA`); used as a comparison, not the main result.
+- **Competing-risks hazard:** when an outcome can end in several ways, one Cox model per way of ending, with inputs that may change over time (`lifelines.CoxTimeVaryingFitter`).
+- **Multiple testing and overfitting** (`deflated_alpha`):
+  - adjusted p-values over every trial (Benjamini-Hochberg-Yekutieli and Holm); Harvey and Liu call the resulting reduction of a Sharpe ratio a **haircut**;
+  - the **deflated Sharpe ratio**, the chance that the best IC information ratio beats the best one expected from the same number of useless trials; the number of trials is the count of ids in the trial ledger, and the spread of ratios comes from scored factors only;
+  - the **probability of backtest overfitting (PBO)**, estimated by splitting the periods into blocks and checking, over all halvings, how often the factor that looks best in one half falls below the median in the other. Each IC series is oriented by the registry's expected direction when one is given, else by its pre-test mean; the second choice can make PBO look better, so the feedback reports how many factors were oriented each way.

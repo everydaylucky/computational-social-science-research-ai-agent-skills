@@ -1,6 +1,6 @@
 ---
 name: research-writing
-description: End-to-end workflow for writing a research document (paper section, memo, report, response letter) from analysis results. Runs in phases with researcher checkpoints - profile, analysis rules, narrative outline, evidence ledger, exhibit plan, exhibits, parallel section drafting, review, revision, final cold read. Use when asked to write or rewrite a full document or several sections from results.
+description: End-to-end workflow for writing a research document (paper section, memo, report section, README, response letter) from analysis results. Runs in phases with researcher checkpoints - profile, analysis rules, narrative outline, evidence ledger, exhibit plan, exhibits, parallel section drafting, review, revision, final cold read. Use when asked to write or rewrite a full document or several sections from results; for a single results-bearing section, see "Single section" below.
 ---
 
 # Research writing workflow
@@ -29,8 +29,10 @@ Agents never contain project paths. Each agent call names the writing_dir; the a
 | 4 Exhibits | script reads result files; no number typed by hand | `references/writing-for-readers.md` | exhibit-maker (sonnet); reviewer (sonnet) | look at every exhibit; it passes when it meets the table and figure rules in `references/writing-for-readers.md` and every number in it matches its evidence ledger row, and is then marked approved in `exhibits_plan.md` |
 | 5 Drafting | one agent per section group, in parallel; summary written last by the main session | writing-style skill | section-writer (sonnet) | |
 | 6 Review | three layered rounds; a verification agent whenever a claim, a definition or a number needs checking (`references/verification-agents.md`) | research-review skill's multi-round review | reviewer (sonnet); verifier agents; merge by main session (opus) | merged list per round |
-| 7 Revise and merge | after each round, a fixer applies the merged list only | research-review skill's multi-round review | fixer (opus) or main session (opus) | full text |
-| 8 Final read | cold read of the whole text by each reader | `references/narrative-outline.md` step 3 | reviewer (sonnet) | final |
+| 7 Revise and merge | after each round, a fixer applies the merged list only | research-review skill's multi-round review | fixer (sonnet) or main session (opus) | full text |
+| 8 Final read | cold read of the whole text by each reader, on the final version: any edit after it, including the main session's own inline edits, reopens this phase | `references/narrative-outline.md` step 3 | reviewer (sonnet) | final |
+
+Every review that covers exhibits opens each figure image (Read on the png) with its caption, without the body text first, and says what it sees over the whole figure and what it cannot read; the main session also opens every figure before accepting it. Use haiku for caption and label checks and sonnet for the image-only description of data patterns (2026-12-12 calibration: haiku missed all four known pattern problems, sonnet found them); the main session checks each item on the image and compares it with the text's claims.
 
 Phases 6 and 7 (the multi-round review, its templates, and the fixer protocol) are run with the research-review skill; see its `references/multi-round-review.md`.
 
@@ -55,6 +57,10 @@ For an observational paper, fill `reporting_checklist.md` (research-analysis ski
 Before each compaction point in the phases table, and whenever context use passes 60%: update `STATUS.md` (phase, decisions, open questions, next step, key files), add the day's line to the project JOURNAL, and tell the researcher it is a good moment to compact. After compaction, read `STATUS.md`, the profile, `analysis_rules.md`, and the last JOURNAL lines first.
 
 If the researcher says to continue without them, take the recommended option at each checkpoint and list every such choice under "Decided without the researcher" in `STATUS.md`. The analysis rules still apply; no choice made alone may change what a number is claimed to show.
+
+## Single section
+
+Writing one results-bearing section (a README's results paragraph, one report section, one reply-letter paragraph with a number) still runs the analysis-rules check (research-analysis, step 2 and 6) and the numbers check (`references/verification-agents.md`, texnums/`numbers.md`) before the section is written. Skip the phases that do not apply to one section (exhibit plan across several exhibits, parallel drafting, the full multi-round review); still run phase 6 round 2 (sentences and words) and the final read on that section.
 
 ## Starting a new document
 

@@ -20,7 +20,7 @@ Before reading the draft closely:
 2. List the researcher's evidence (experiences, results, facts) without looking at the current thesis.
 3. Ask what these pieces of evidence actually share. Write that down as a candidate claim.
 4. Generate at least two other organizing approaches that differ in kind, not just wording (e.g. answer the prompt's sub-questions in order; start from recent actions and use background only as explanation; organize by the different roles or positions the person has held).
-5. Separate the researcher's text from yours. Compare with their earlier versions where available and mark every sentence they did not write or ask for. These sentences go through Layer 7 in Step 3.
+5. Separate the researcher's text from yours. Compare with their earlier versions where available and mark every sentence they did not write or ask for. These sentences go through Step 7 in Step 3.
 
 ## Step 2. Cold read
 
@@ -39,7 +39,7 @@ Read the draft as the target reader, ignoring earlier outlines and conversation.
 
 Stop at the highest layer that has problems and report those first.
 
-| Layer | Question | Typical failure |
+| Step | Question | Typical failure |
 |---|---|---|
 | 0. Task | Does the draft answer what the prompt asks, for this reader? | Telling a story the prompt did not ask for |
 | 1. Claim | Can the main claim be stated in one sentence? Is it what the evidence supports? Does any sentence or proposed project contradict the position the draft takes elsewhere, or presuppose an answer to the question the findings raise? | Claim changes between revisions; claim broader than the evidence; "platforms decide" given as a reason in a draft arguing that users should decide; a project that assumes a question-answering assistant when the finding is that people do not ask |
@@ -77,7 +77,7 @@ After the researcher confirms an option:
 
 ## Stop rule
 
-If the same kind of complaint has been raised twice about the same part, the problem is one layer higher than the one being fixed. Move up a layer and restart from Step 1 for that part.
+The home for this rule is `multi-round-review.md`, Stop rule. If the same kind of complaint has been raised twice about the same part, the problem is one layer higher than the one being fixed. Move up a layer and restart from Step 1 for that part.
 
 If a fix you applied is itself criticized, do not patch it with another addition. First consider deleting the sentence, then check whether the problem is one layer higher.
 

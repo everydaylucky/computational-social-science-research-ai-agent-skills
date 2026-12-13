@@ -1,6 +1,6 @@
 ---
 name: writing-style
-description: Apply to every piece of writing or rewriting the researcher asks for (drafts, edits, emails, papers, memos, summaries, explanations). Keeps the language plain, direct, logical, and human, strips the patterns that mark text as AI-generated, and gives a layered check an agent can run and report on. Skip for quoted source text, code, or an explicitly different register.
+description: Apply to every piece of writing or rewriting the researcher asks for (drafts, edits, emails, papers, memos, summaries, explanations, README files, documentation, report sections). Keeps the language plain, direct, logical, and human, strips the patterns that mark text as AI-generated, and gives a layered check an agent can run and report on. Skip for quoted source text, code, or an explicitly different register.
 ---
 
 # Writing style
@@ -25,7 +25,7 @@ The rules below (Part A) are the default house style and hold at every moment of
 - **Every fact must trace to the researcher's own text or a source that was checked.** This covers what a system does, what a study found, numbers, roles, and whether something has already happened. If it cannot be traced, do not guess; write [TO ADD: ...] and ask. Do not strengthen a word beyond the evidence ("proposed" to "organized", "worse experience" to "harm", "built" to "deployed"). Do not present part of a list as the whole list.
 - **Keep the researcher's meaning when rewording, splitting, or merging.** Compare the edit with the original for who did what, in which role, and how certain. Nothing may be lost or shifted. When in doubt, reuse the original wording.
 - **Do not add interpretation.** No sentence whose job is to tie a point back to the theme, label it, generalize across the researcher's studies, prove the researcher is qualified, or say what something does not do.
-- **Match the level of detail the researcher set.** Keep a detail only if it answers one of the Layer 1 reader questions (`references/layered-check.md`).
+- **Match the level of detail the researcher set.** Keep a detail only if it answers one of the Layer 1 reader questions (`references/layered-check-structure.md`).
 - **Ask the question directly; do not assert your way to it.** Delete a sentence whose only job is to justify a question or motivate the next one, if the paragraph reads fine without it.
 - **Never claim a research gap that has not been checked.** Do not write "it is not yet known" or similar unless a search was done and found it true, and say what was searched.
 - **Do not label the researcher's work with someone else's concept unless every part of its definition holds.** If one condition is unmet or untested, describe the work in plain words instead.
@@ -45,11 +45,11 @@ The rules below (Part A) are the default house style and hold at every moment of
 
 ## How to use the layer lists
 
-Items in Layer 5 (`references/layered-check.md`) are flagged on clustering, the same shape used by default several times in a passage (twice in one paragraph, three times in one section); one instance is not a problem. Part A and Layers 1 to 4 are not frequency-based; one instance is a problem.
+Items in Layer 5 (`references/layered-check-language.md`) are flagged on clustering, the same shape used by default several times in a passage (twice in one paragraph, three times in one section); one instance is not a problem. Part A and Layers 1 to 4 are not frequency-based; one instance is a problem.
 
 ## Process
 
-1. Run the layers in order (Layer 1 reader and purpose, Layer 2 structure, Layer 3 logic, Layer 4 sentences, Layer 5 words, Layer 6 final scan). A later layer never undoes an earlier one; after a fix, recheck the earlier layers for the paragraph touched. Full layer content in `references/layered-check.md`.
+1. Run the layers in order (Layer 1 reader and purpose, Layer 2 structure, Layer 3 logic, Layer 4 sentences, Layer 5 words, Layer 6 final scan). A later layer never undoes an earlier one; after a fix, recheck the earlier layers for the paragraph touched. Full layer content in `references/layered-check-structure.md` (Layers 1-3) and `references/layered-check-language.md` (Layers 4-6).
 2. For a memo, section, or spoken script, also apply the sentence-by-sentence explanation rules in `references/explanations-and-checking.md` (Part C).
 3. When checking (not writing) someone else's document, follow the checking-agent protocol in `references/explanations-and-checking.md` (Part D): report only the earliest failing layer per paragraph, and edit only when asked.
 
@@ -57,6 +57,7 @@ Items in Layer 5 (`references/layered-check.md`) are flagged on clustering, the 
 
 | File | Read when |
 |---|---|
-| `references/layered-check.md` | Running or reporting against Layers 1 to 6 |
+| `references/layered-check-structure.md` | Running or reporting against Layers 1 to 3 (reader, structure, logic) |
+| `references/layered-check-language.md` | Running or reporting against Layers 4 to 6 (sentences, words, final scan) |
 | `references/explanations-and-checking.md` | Writing a memo, section, or spoken script (Part C), or acting as a checking agent on someone else's document (Part D) |
 | `scripts/audit_text.py` | Layer 6, final scan: `python3 <skills_dir>/writing-style/scripts/audit_text.py <file>` |

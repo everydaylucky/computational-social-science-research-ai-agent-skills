@@ -1,0 +1,3 @@
+{"requests":[
+  {"tool_name":"Task","tool_input":{"subagent_type":"builder","model":"opus","prompt":"Build the data pipeline for table 3."}}
+]}

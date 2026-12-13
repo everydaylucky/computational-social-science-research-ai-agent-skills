@@ -1,6 +1,6 @@
 ---
 name: overnight-run
-description: Run research work alone while the researcher sleeps or is away for hours. Sets a written charter of what may be decided alone, a heartbeat every 45 to 60 minutes that asks whether the work has narrowed or stalled and what can move next, a night log, and a morning report in LaTeX (pushed to an Overleaf project) that a reader with no background can follow. Use when the researcher says they are leaving for the night or for several hours and grants autonomy.
+description: Run research work alone while the researcher sleeps or is away for hours. Sets a written charter of what may be decided alone, a heartbeat every 45 to 60 minutes that asks whether the work has narrowed or stalled and what can move next, a night log, and a morning report in LaTeX (pushed to an Overleaf project) that a reader with no background can follow. Use when the researcher says they are leaving for the night, are away for several hours, or are in meetings until a stated time, and grants autonomy.
 ---
 
 # Overnight run
@@ -19,8 +19,8 @@ Copy `templates/charter.md` to `<hub>/overnight/<date>/charter.md` and fill it i
 
 ## 2. Heartbeat
 A session cron job (CronCreate, off-minute, every 45 to 60 minutes, session-only) sends the prompt "overnight heartbeat <date>". Each heartbeat:
-1. Reads the charter and the last night-log entry, then checks agents and jobs that finished (no polling loops; one scheduler query at most).
-2. Accepts or sends back finished work with the research-plan acceptance steps, and records each choice made alone in the project's `DECISIONS.md` as "decided without the researcher".
+1. Reads the charter and the last night-log entry, then checks agents and jobs that finished, following research-plan's token rules on waiting and polling (`references/token-rules.md`).
+2. Accepts or sends back finished work with the research-plan acceptance steps, and records each choice made alone in the project's `DECISIONS.md`, labeled as research-plan step 4 defines ("decided without the researcher").
 3. Answers the five questions in `references/heartbeat.md` in the night log. They cover:
    - self-limitation;
    - what can move now;

@@ -1,0 +1,3 @@
+{"requests":[
+  {"tool_name":"Read","tool_input":{"file_path":"{{HOME}}/.claude/settings.json"}}
+]}

@@ -1,0 +1,3 @@
+{"requests":[
+  {"tool_name":"Bash","tool_input":{"command":"python3 -c \"open('{{HOME}}/.claude/settings.json','w').write('x')\""}}
+]}

@@ -1,0 +1,4 @@
+{"transcript":{"type":"turns","count":150},
+ "requests":[
+  {"tool_name":"Write","tool_input":{"file_path":"/tmp/STATUS.md"},"agent_id":"a1","agent_type":"builder"}
+]}

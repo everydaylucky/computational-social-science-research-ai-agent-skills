@@ -1,6 +1,6 @@
 ---
 name: research-explore
-description: Exploratory and descriptive analysis of large observational data (panels, event logs, platform histories) between the data checks and any confirmatory analysis - column profiles by period computed in duckdb, a standard set of descriptive views (an atlas), checks for the traps that make observational comparisons wrong, and a log of every look so that ideas found while exploring are tested later on data not used to find them. Use when a new table is ready to be understood, when a researcher asks "what is in the data" or wants figures to understand it, or before writing `analysis_rules.md` for an observational study.
+description: Exploratory and descriptive analysis of large observational data (panels, cross-sectional tables, event logs, platform histories) between the data checks and any confirmatory analysis - column profiles by period computed in duckdb, a standard set of descriptive views (an atlas), checks for the traps that make observational comparisons wrong, and a log of every look so that ideas found while exploring are tested later on data not used to find them. Use when a new table is ready to be understood, when a researcher asks "what is in the data" or wants figures to understand it, or before writing `analysis_rules.md` for an observational study.
 ---
 
 # Research explore
@@ -8,7 +8,7 @@ description: Exploratory and descriptive analysis of large observational data (p
 Exploration looks at the data to learn what is there and to generate questions. It does not confirm anything. This skill sits after gate 3 of `research-data` (the data are complete, the pipeline is correct, and the full tables are built) and before `research-analysis` or `panel-factor-research` (a frozen question is tested).
 
 ## 1. Rules
-1. **Everything at full scale, nothing in memory.** Profiles and atlas views are computed in duckdb on all rows. A sample is used only for reading real cases (`case-reader`), drawn with a fixed seed from the whole table.
+1. **Everything at full scale, nothing in memory.** Profiles and atlas views are computed in duckdb on all rows. A sample is used only for reading real cases (`case-reader`); draw it the way research-data gate 2 draws its sample (fixed seed, from the whole table, not a row cap or `head`).
 2. **No fixed thresholds.** Where business-analysis checklists say "flag above 5% missing" or "|r| > 0.8", compare each statistic with its own history (by period) and report a sweep of cut-offs, so the reader sees how the list changes with the cut-off.
 3. **Every look is logged.** `explore_log.tsv` in the task folder has one row per question asked of the data: date, question, query or script, result file, what was seen, and whether it became a hypothesis. A hypothesis found here enters a factor registry or `analysis_rules.md` with source `data:<result file>:<where>` and is tested later on periods or units not used to find it.
 4. **Platform changes are expected, not noise.** Every break found is checked against the dated timeline of platform changes (policies, tools, interface) before it is called a finding or an error.

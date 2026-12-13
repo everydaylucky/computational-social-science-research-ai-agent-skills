@@ -41,4 +41,21 @@ done
 for f in "$here"/agents/*.md; do
   install_item "$f" "$dest/agents/$(basename "$f")"
 done
+
+[ "$dry" -eq 1 ] || mkdir -p "$dest/hooks/guard" "$dest/guard/bin"
+for f in "$here"/hooks/*.py "$here"/hooks/*.tsv; do
+  [ -e "$f" ] || continue
+  install_item "$f" "$dest/hooks/guard/$(basename "$f")"
+done
+for f in "$here"/tools/slurm_wrappers/*; do
+  [ -e "$f" ] || continue
+  install_item "$f" "$dest/guard/bin/$(basename "$f")"
+done
+if [ "$dry" -eq 1 ]; then
+  echo "(dry-run) would run: python3 $here/tools/guard_checksums.py --write"
+else
+  python3 "$here/tools/guard_checksums.py" --write || echo "warning: guard_checksums.py --write failed"
+fi
+
 echo "done. Templates stay in $here/templates; copy templates/project_profile.md into your project."
+echo "hooks copied to $dest/hooks/guard, Slurm wrappers to $dest/guard/bin -- merge hooks/settings_snippet.json into $dest/settings.json by hand (hooks/README.md), nothing here edits settings.json itself."

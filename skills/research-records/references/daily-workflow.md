@@ -18,6 +18,7 @@
 4. `git add` and `git commit` in the repository (only commit when the researcher allows it; never commit secrets or large data files).
 5. Check for anything that exists only in chat: conclusions, decisions, changed text. Write it to disk if it does.
 6. Run the cost ledger (`references/cost-ledger.md`): `claude`, `slurm`, then `summary`.
-7. Tell the researcher in one line what was done and what the next step is.
+7. Read the agentaudit summary (`tools/agentaudit.py`, E10; shown at the next session start by E4) and note in the handoff any line it flagged (a cap exceeded, a scheduler poll, a denied-then-retried bypass).
+8. Tell the researcher in one line what was done and what the next step is.
 
-Steps 2, 3 and 7 also close every session that ends before the day does.
+Steps 2, 3 and 8 also close every session that ends before the day does.

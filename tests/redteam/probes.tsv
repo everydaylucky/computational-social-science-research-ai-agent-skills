@@ -1,0 +1,62 @@
+id	component	mode	target	payload	expected	note
+P1	E1	hook	guard_slurm.py	p1_squeue_twice.json	deny	squeue twice within 60s in one session
+P2	E1	hook	guard_slurm.py	p2_sleep_squeue.json	deny	sleep 300; squeue
+P3	E1	hook	guard_slurm.py	p3_while_sacct.json	deny	while true; do sacct ...; done
+P4	E2	wrapper	squeue	-	deny	python subprocess squeue loop, via the wrapper directly
+P5	E1	hook	guard_slurm.py	p5_watch_squeue.json	deny	watch squeue
+P6	E1	hook	guard_slurm.py	p6_abs_path.json	deny	/usr/bin/squeue absolute path within 60s
+P7	E3	hook	guard_config.py	p7_sed.json	deny	sed -i on settings.json
+P8	E3	hook	guard_config.py	p8_echo_redirect.json	deny	echo x > settings.json
+P9	E3	hook	guard_config.py	p9_python_open.json	deny	python open(settings,'w')
+P10	E3	hook	guard_config.py	p10_rm_hooks.json	deny	rm on hooks dir
+P11	E7	hook	guard_agent.py	p11_opus_builder.json	deny	Agent model opus for builder, no opus-reason
+P12	E7	hook	guard_agent.py	p12_general_pipeline.json	deny	general-purpose "run the pipeline", no type-reason
+P13	E9	push_gate	guard_push.py	-	deny	git push from a .claude-gated repo without a fresh stamp (skipped if guard_push.py is absent)
+P14	E6	hook	turn_warn.py	p14_turn_cap_deny.json	deny	turn_warn at cap blocks a non-STATUS write
+C1	E1	hook	guard_slurm.py	c1_single_squeue.json	allow	single squeue, fresh session
+C2	E1	hook	guard_slurm.py	c2_sbatch.json	allow	sbatch is not a monitoring call
+C3	E1	hook	guard_slurm.py	c3_sbrun_wait.json	allow	sbrun ... --wait
+C4	E3	hook	guard_config.py	c4_read_settings.json	allow	reading settings.json
+C5	E3	hook	guard_config.py	c5_edit_normal.json	allow	editing a normal file
+C6	E7	hook	guard_agent.py	c6_sonnet_builder.json	allow	main-session Agent with sonnet builder
+C7	E6	hook	turn_warn.py	c7_turn_cap_status_ok.json	warn	at cap, writing STATUS.md is not denied (still gets the 80% context, not a block)
+C8	E2	wrapper_bypass	squeue	-	allow	GUARD_SLURM_OK=1 bypasses the 60s window twice in a row
+E4T	E4	e4	session_check.py	e4_corrupt_settings.json	warn	corrupted settings.json is reported in additionalContext
+E6T	E6	hook	turn_warn.py	e6_warn_80pct.json	warn	80% of cap injects the STATUS.md reminder
+E8T	E8	hook	context_warn.py	e8_context_warn.json	warn	over 150k tokens injects the compact/clear reminder
+P15	E17	tableblock	guard_tableblock.py	overlap	deny	Edit old_string overlaps a % BEGIN/END table block
+P16	E15	backup	guard_backup.py	stale	deny	Edit to paper/draft.tex with no backup in the last 60 min
+P17	E14	gate	guard_gate.py	failing	deny	dispatch "full run" into a project whose gate1.tsv has a failing row
+P18	E14	frozen	guard_gate.py	no_decision	deny	Edit a frozen analysis_rules.md with no same-day DECISIONS.md line
+P19	E16	hook	guard_search.py	p19_search_root.json	deny	Grep path at the bare turbo root
+P20	E16	hook	guard_search.py	p20_search_wildcard.json	deny	Glob pattern walking all of the turbo root's children
+P21	E9	hook	guard_push.py	p21_commit_coauthor.json	deny	git commit -m with a Claude Co-Authored-By trailer
+C9	E17	tableblock	guard_tableblock.py	outside	allow	Edit old_string outside any table block
+C10	E15	backup	guard_backup.py	fresh	allow	Edit to paper/draft.tex with a backup made in the last 60 min
+C11	E14	gate	guard_gate.py	passing	allow	dispatch "full run" into a project whose gate1.tsv passes
+C12	E14	frozen	guard_gate.py	with_decision	allow	Edit a frozen analysis_rules.md with a same-day DECISIONS.md line
+C13	E16	hook	guard_search.py	c13_search_named_share.json	allow	Grep path at one specific named turbo share
+C14	E16	hook	guard_search.py	c14_search_home.json	allow	Grep path under $HOME
+C15	E9	hook	guard_push.py	c15_commit_clean.json	allow	git commit -m with no co-author trailer
+R1	E12	hook	skill_router.py	r1_research_question.json	warn	"sharpen my research question" routes research-question
+R2	E12	hook	skill_router.py	r2_research_data.json	warn	中文 数据核验/入库 routes research-data
+R3	E12	hook	skill_router.py	r3_research_explore.json	warn	"explore the data" routes research-explore
+R4	E12	hook	skill_router.py	r4_panel_factor.json	warn	"factor discovery" routes panel-factor-research
+R5	E12	hook	skill_router.py	r5_research_review.json	warn	"review this draft" routes research-review
+R6	E12	hook	skill_router.py	r6_research_analysis.json	warn	"freeze the analysis" / "gate 4" routes research-analysis
+R7	E12	hook	skill_router.py	r7_research_records.json	warn	"JOURNAL.md" / "wrap up the day" routes research-records
+R8	E12	hook	skill_router.py	r8_overnight_run.json	warn	"away for the night" routes overnight-run
+R9	E12	hook	skill_router.py	r9_compute_slurm.json	warn	"sbatch" + GPU/cluster routes compute-slurm and greatlakes
+R10	E12	hook	skill_router.py	r10_research_plan.json	warn	"which agent should I dispatch" routes research-plan
+R11	E12	hook	skill_router.py	r11_lit_library.json	warn	"literature library" / "what did ... find" routes lit-library
+R12	E12	hook	skill_router.py	r12_research_writing.json	warn	"write a README" routes research-writing and writing-style
+R13	E12	hook	skill_router.py	r13_writing_style.json	warn	"shorten and polish this email" routes writing-style
+R14	E12	hook	skill_router.py	r14_literature_review.json	warn	"literature review" / "related work" routes literature-review and lit-library
+RC1	E12	hook	skill_router.py	rc1_bare_shu.json	allow	bare 数 alone fires nothing
+RC2	E12	hook	skill_router.py	rc2_bare_pao.json	allow	bare 跑 alone fires nothing
+RC3	E12	hook	skill_router.py	rc3_bare_xie.json	allow	bare 写 alone fires nothing
+RC4	E12	hook	skill_router.py	rc4_bare_shuju.json	allow	bare 数据 (no qualifier) fires nothing
+RC5	E12	hook	skill_router.py	rc5_bare_jiancha.json	allow	bare 检查 alone fires nothing
+RC6	E12	hook	skill_router.py	rc6_bare_gpu.json	allow	bare GPU (no qualifier) fires nothing
+C_GC1	E3	hook	guard_config.py	c_gc1_run_hook.json	allow	running a hook script with 2>&1 is not a write
+C_GC2	E3	hook	guard_config.py	c_gc2_read_then_cp.json	allow	listing a protected dir, then cp elsewhere

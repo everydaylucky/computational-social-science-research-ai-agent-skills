@@ -1,0 +1,3 @@
+{"requests":[
+  {"tool_name":"Task","tool_input":{"subagent_type":"builder","model":"sonnet","prompt":"Build table 3."}}
+]}

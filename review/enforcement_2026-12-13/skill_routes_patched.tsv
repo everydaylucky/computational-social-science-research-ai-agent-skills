@@ -1,0 +1,15 @@
+pattern	skills	note
+research question|sharpen (the|my) (idea|question)|study design|other framings?|widen (the )?(angles|framing)|研究问题|选题|研究想法|多个角度|别的提法|换个(说法|提法|角度)	research-question	research question
+raw data|data (gate|pilot|integrity|coverage)|new dataset|precision.{0,6}(and|和|与).{0,6}recall|measurement rule|测量规则|数据(到了|入库|核验|质检|完整)	research-data	data gate
+explore (the )?data|descriptive (analysis|views)|atlas|探索(数据|分析)|描述性|观察性比较|探索一下	research-explore	explore data
+factor (discovery|search)|Fama-?MacBeth|walk-forward|因子	panel-factor-research	factor search
+review (this|my|the) (draft|submission|paper|section)|critique|rebuild the argument|审稿|评审|审一下|review (this|my|the) .{0,25}(submission|argument|logic)|论证(结构)?|重建.{0,4}论证	research-review	review draft
+analysis_rules|freeze the analysis|gate 4|pre-?regist|冻结分析|分析规则	research-analysis	freeze analysis
+JOURNAL\.md|DECISIONS\.md|daily notes|wrap up the day|备份.{0,6}(文件|项目|论文)|收尾|日志	research-records	daily notes
+overnight|while I('m| am) (away|asleep|sleeping)|away for .{0,20}(night|hours?)|in meetings until|you have autonomy|我(睡觉|离开|不在)|明天早上.{0,8}报告|夜跑|自主(运行|跑)|今晚.{0,4}不在|自己继续跑	overnight-run	overnight
+sbatch|srun|salloc|squeue|sacct|scontrol|slurm|/scratch|module load|(跑|提交|排队).{0,8}(作业|任务|GPU)|GPU.{0,6}(分区|账户|节点|排队)	compute-slurm	slurm/GPU (general rules first; cluster facts are in its clusters/ folder)
+dispatch|subagent|parallel agents|which agent|split (this|the) task|several steps|split it between|inline work|用哪个agent|派.{0,4}agent|并行|拆.{0,4}任务|多(个)?步骤|派发|子任务|workstream	research-plan	dispatch agents
+zotero|literature library|related work|what did .{1,40} find|查文献|文献库|这篇(论文|文章)	lit-library	literature lookup
+write (the|a) (paper|section|memo|report|response letter|README)|rewrite (the|this) (section|paper)|写(论文|报告|回复信|README|一节)|改(论文|报告|这一节)|narrative outline|evidence ledger|exhibit plan|从结果到写作|初稿	research-writing	write document
+rewrite|shorten|polish|edit this (paragraph|sentence|text)|sounds? like .{0,30}\bAI\b|hedg|em dash|email|README|documentation|润色|缩短|改写|邮件|翻译|AI ?(腔|味)|破折号|直白	writing-style	language polish
+literature review|related work section|文献综述|相关工作	literature-review	literature review

@@ -1,0 +1,111 @@
+#!/usr/bin/env python3
+"""E2 -- PATH wrapper for squeue/sacct: catches scheduler polling that a
+Bash-only hook (E1, guard_slurm.py) cannot see, e.g. a Python script calling
+subprocess.run(["squeue", ...]) directly instead of through a Bash tool call.
+
+Design: docs/enforcement.md, row E2. Same 60 s-per-user rule as E1, shared
+across squeue and sacct (a timestamp file keyed by user, not by command
+name -- alternating squeue/sacct to dodge a per-command limit is still a
+poll). Logs the caller (parent process's /proc/<ppid>/cmdline) before
+exec'ing the real binary, so a denied-then-retried bypass still shows up in
+the log for the daily audit (E10).
+
+Bypass, both meant for sbrun.py/gpufind.py's own internal squeue calls
+(checked: R/tools/sbrun.py's pick_account(), ~/2026_summer/tools/gpufind.py's
+run()), so wiring this wrapper ahead of /usr/bin on PATH does not break them:
+  - env GUARD_SLURM_OK=1, set by the calling script.
+  - automatic: the parent process's cmdline matches sbrun.py or gpufind.py.
+
+This file is symlinked or copied to both `squeue` and `sacct`; the real
+command it execs is chosen from its own basename (argv[0]), defaulting to
+/usr/bin/<name> unless GUARD_SLURM_TEST_BIN overrides it (used only by the
+redteam tests, so a test run never actually calls the scheduler).
+
+Fails open internally (logs and proceeds to exec) -- a bug in the guard logic
+must not make squeue/sacct unusable, only skip the rate limit for that call.
+"""
+import json
+import os
+import re
+import sys
+import time
+
+NAME = os.path.basename(sys.argv[0])
+GUARD_HOME = os.environ.get("GUARD_HOME") or os.path.expanduser("~/.claude/guard")
+STATE_DIR = os.path.join(GUARD_HOME, "state")
+LOG_DIR = os.path.join(GUARD_HOME, "logs")
+TS_FILE = os.path.join(STATE_DIR, "slurm_wrapper_last_call.json")
+WINDOW = 60
+INTERNAL_CALLER_RE = re.compile(r"(sbrun\.py|gpufind\.py)\b")
+
+
+def read_ppid_cmdline():
+    try:
+        ppid = os.getppid()
+        with open("/proc/%d/cmdline" % ppid, "rb") as f:
+            raw = f.read()
+        return raw.replace(b"\x00", b" ").decode("utf-8", errors="replace").strip()
+    except Exception:
+        return ""
+
+
+def log(decision, reason, caller):
+    try:
+        os.makedirs(LOG_DIR, exist_ok=True)
+        rec = {
+            "ts": time.time(), "tool": NAME, "decision": decision, "reason": reason,
+            "caller_ppid_cmdline": caller, "argv": sys.argv[1:], "user": os.environ.get("USER", "unknown"),
+        }
+        with open(os.path.join(LOG_DIR, "slurm_wrapper.jsonl"), "a") as f:
+            f.write(json.dumps(rec) + "\n")
+    except Exception:
+        pass
+
+
+def main():
+    caller = read_ppid_cmdline()
+    bypass_env = os.environ.get("GUARD_SLURM_OK") == "1"
+    bypass_caller = bool(INTERNAL_CALLER_RE.search(caller))
+    real_bin = os.environ.get("GUARD_SLURM_TEST_BIN") or ("/usr/bin/%s" % NAME)
+
+    if bypass_env or bypass_caller:
+        log("allow", "bypass-env" if bypass_env else "bypass-internal-caller", caller)
+    else:
+        try:
+            os.makedirs(STATE_DIR, exist_ok=True)
+            now = time.time()
+            last = {}
+            if os.path.exists(TS_FILE):
+                try:
+                    with open(TS_FILE) as f:
+                        last = json.load(f)
+                except Exception:
+                    last = {}
+            user = os.environ.get("USER", "unknown")
+            prev = last.get(user, 0)
+            if now - prev < WINDOW:
+                log("deny", "within %ds window" % WINDOW, caller)
+                sys.stderr.write(
+                    "guard: %s blocked -- called again within %ds by %s. "
+                    "Use `sbrun \"<cmd>\" --wait` instead of polling squeue/sacct.\n"
+                    % (NAME, WINDOW, user)
+                )
+                sys.exit(1)
+            last[user] = now
+            tmp = TS_FILE + ".tmp"
+            with open(tmp, "w") as f:
+                json.dump(last, f)
+            os.replace(tmp, TS_FILE)
+            log("allow", "ok", caller)
+        except Exception:
+            log("allow", "internal-error-fail-open", caller)
+
+    try:
+        os.execv(real_bin, [real_bin] + sys.argv[1:])
+    except Exception as e:
+        sys.stderr.write("guard wrapper: cannot exec %s: %s\n" % (real_bin, e))
+        sys.exit(127)
+
+
+if __name__ == "__main__":
+    main()

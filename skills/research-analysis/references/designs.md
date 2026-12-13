@@ -70,7 +70,7 @@ One checklist per common design. Each item is a check to run on the project's ow
 
 ## Text and rule-based measurement
 - Write the rule or codebook before labelling, with examples counted and not counted.
-- Validate against real cases read by people or by the case-reader agent, sampled with a fixed seed and stratified by group and channel. Include cases the rule did not count, so that recall can be estimated.
+- Validate against real cases read by people or by the case-reader agent, drawn the way research-data gate 2 draws its sample (fixed seed), and stratified by group and channel. Include cases the rule did not count, so that recall can be estimated.
 - Report precision and recall per compared group. If they differ by group, a difference between groups may come from the measure, so correct for it or do not compare.
 - For human labels, report agreement between coders on a shared sample.
 - For a language model used as a coder, fix the model version and prompt, and validate the same way as a rule.

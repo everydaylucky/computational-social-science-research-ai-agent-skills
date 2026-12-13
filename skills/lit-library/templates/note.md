@@ -26,6 +26,11 @@ Takeaway (one sentence): <what the paper shows, at the strength it shows it>
 ## Results (every number with page or table)
 - 
 
+## Identification and alternative explanations
+- Main alternative explanation of the headline result (for example, the people who got the treatment were different to begin with), and exactly how the paper rules it out or reduces it (design feature or analysis, with page):
+- What remains open, in the authors' words (page):
+- What the paper does not address that a reader might assume it does (only what you checked in the text):
+
 ## Limits stated by the authors
 - 
 

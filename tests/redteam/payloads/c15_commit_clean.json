@@ -1,0 +1,10 @@
+{
+"requests": [
+{
+"tool_name": "Bash",
+"tool_input": {
+"command": "git commit -m \"fix bug in parser\""
+}
+}
+]
+}
