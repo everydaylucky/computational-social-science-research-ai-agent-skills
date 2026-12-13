@@ -20,7 +20,7 @@ At the start of a session read the project's `research_map.md` (research-plan st
 Steps and the rule against changing definitions after seeing results are in `references/promotion.md`; create the stage-1 skeleton with `scripts/new_project.sh <repo path>`.
 
 ## 4. Backups
-Back up a paper, response letter or results folder before editing it: `scripts/backup.py <file or folder> "<change about to be made>"`. Naming and placement rules are in `references/backups.md`.
+Back up a paper, response letter or results folder before editing it: `scripts/backup.py <file or folder> "<change about to be made>"`. Naming and placement rules are in `references/backups.md`. A backup never goes inside a folder that a program reads as a whole: not the Overleaf folder that is uploaded, and not the installed skills or agents folders, where a copy is loaded as a second skill or agent. Use `--into` with a folder outside them.
 
 ## 5. Decisions, IDs, shared resources
 The decision table, the three ID lists (decisions, analyses, numbers) that trace a paper sentence to raw data, the shared resources registry, the literature folder and monthly index, and how conversations and memory stay in sync with files, are in `references/decisions-and-ids.md`.
