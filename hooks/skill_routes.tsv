@@ -9,7 +9,7 @@ JOURNAL\.md|DECISIONS\.md|daily notes|wrap up the day|备份.{0,6}(文件|项目
 overnight|while I('m| am) (away|asleep|sleeping)|away for .{0,20}(night|hours?)|in meetings until|you have autonomy|我(睡觉|离开|不在)|明天早上.{0,8}报告|夜跑|自主(运行|跑)|今晚.{0,4}不在|自己继续跑	overnight-run	overnight
 sbatch|srun|salloc|squeue|sacct|scontrol|slurm|/scratch|module load|(跑|提交|排队).{0,8}(作业|任务|GPU)|GPU.{0,6}(分区|账户|节点|排队)	compute-slurm	slurm/GPU (general rules first; cluster facts are in its clusters/ folder)
 dispatch|subagent|parallel agents|which agent|split (this|the) task|several steps|split it between|inline work|用哪个agent|派.{0,4}agent|并行|拆.{0,4}任务|多(个)?步骤|派发|子任务|workstream	research-plan	dispatch agents
-zotero|literature library|related work|what did .{1,40} find|查文献|文献库|这篇(论文|文章)	lit-library	literature lookup
+zotero|literature library|related work|what did .{1,40} find|查文献|文献库|(?=.*这篇(论文|文章))(?=.*(读过|说了什么|讲了什么|它的结论|结论是什么))	lit-library	literature lookup
 write (the|a) (paper|section|memo|report|response letter|README)|rewrite (the|this) (section|paper)|写(论文|报告|回复信|README|一节)|改(论文|报告|这一节)|narrative outline|evidence ledger|exhibit plan|从结果到写作|初稿	research-writing	write document
 rewrite|shorten|polish|edit this (paragraph|sentence|text)|sounds? like .{0,30}\bAI\b|hedg|em dash|email|README|documentation|润色|缩短|改写|邮件|翻译|AI ?(腔|味)|破折号|直白	writing-style	language polish
 literature review|related work section|文献综述|相关工作	literature-review	literature review

@@ -47,6 +47,48 @@ SLEEP_SCHED_FILE_RE = re.compile(
 )
 DENY_RE = re.compile(r"permission.{0,20}denied|PreToolUse.{0,30}deny|is_error.{0,10}true", re.IGNORECASE)
 
+# E-hidden-write: `python foo.py`, `bash foo.sh`, `sh foo.sh` names no protected path on the Bash command
+# line, so the guard's command-text check misses it, but foo.py/.sh can still write under a protected
+# .claude path once it runs. Flag that from the script's own text.
+SCRIPT_CMD_RE = re.compile(r"(?:^|[;&|]\s*)(python3?|bash|sh)\s+([^\s;|&]+\.(?:py|sh))")
+PROTECTED_PATH_RE = re.compile(r"\.claude/hooks\b|\.claude/guard\b|\.claude/settings\.json\b")
+WRITE_TOKEN_RE = re.compile(
+    r"open\([^)]*['\"][wax][\"']|\.write_text\(|\.write\(|shutil\.(?:copy|copy2|copytree|move)\(|"
+    r"os\.rename\(|os\.replace\(|>>?\s*\S|subprocess\.(?:run|call|check_call|check_output)\([^)]*"
+    r"(?:['\"]cp['\"]|['\"]mv['\"]|['\"]tee['\"])",
+    re.IGNORECASE,
+)
+
+
+def script_writes_protected_path(script_path):
+    """True if the file at script_path contains a write-like call near a mention of a protected
+    .claude path (hooks, guard, settings.json). Best-effort text scan, not an interpreter."""
+    path = os.path.expanduser(script_path)
+    if not os.path.isabs(path):
+        return False  # can't resolve a relative path without the run's cwd; skip rather than guess
+    try:
+        text = open(path, errors="ignore").read()
+    except OSError:
+        return False
+    lines = text.splitlines()
+    for i, line in enumerate(lines):
+        if PROTECTED_PATH_RE.search(line):
+            window = "\n".join(lines[max(0, i - 2):i + 3])
+            if WRITE_TOKEN_RE.search(window):
+                return True
+    return False
+
+
+def hidden_protected_writes_in(cmds):
+    """Bash commands in cmds that run a python/bash/sh script which itself writes under a protected
+    .claude path. Returns list of (command, script_path)."""
+    hits = []
+    for c in cmds:
+        m = SCRIPT_CMD_RE.search(c)
+        if m and script_writes_protected_path(m.group(2)):
+            hits.append((c, m.group(2)))
+    return hits
+
 
 def family(model):
     for k in PRICE:
@@ -139,6 +181,7 @@ def main():
     main_ctx = collections.defaultdict(list)       # (day, session) -> [context tokens]
     cost_by_tag = collections.defaultdict(float)
     denies_seen = collections.deque(maxlen=0)  # placeholder; real deny timeline built below
+    hidden_writes = []                             # list of dicts: day, who, cmd, script
 
     main_files = glob.glob(f"{PROJECTS}/*/*.jsonl")
     sub_files = glob.glob(f"{PROJECTS}/*/*/subagents/*.jsonl")
@@ -169,6 +212,8 @@ def main():
                 n = len(SCHED_WORD_RE.findall(c)) + (2 if LOOP_SCHED_RE.search(c) else 0)
                 if n:
                     sched_calls[(day, "main:" + session[:8])] += n
+                for hc, hscript in hidden_protected_writes_in([c]):
+                    hidden_writes.append({"day": day, "who": "main:" + session[:8], "cmd": hc[:80], "script": hscript})
                 tool_timeline.append((idx, day, False, c))
             for w in writes:
                 if re.search(r"\bsleep\b", w, re.IGNORECASE) and SCHED_WORD_RE.search(w):
@@ -233,6 +278,9 @@ def main():
                     if n:
                         label = f"{agent_type}:{description[:30]}" if description else agent_type
                         sched_calls[(day, label)] += n
+                    for hc, hscript in hidden_protected_writes_in([c]):
+                        who = f"{agent_type}:{description[:30]}" if description else agent_type
+                        hidden_writes.append({"day": day, "who": who, "cmd": hc[:80], "script": hscript})
             for w in writes:
                 if "STATUS.md" in str(w)[:50]:
                     has_status = True
@@ -302,6 +350,9 @@ def main():
         w.write(f"sleep_sched_scripts_total\t{start}..{end}\t{len(sleep_script_files)}\n")
         for pth, day, agent in sleep_script_files:
             w.write(f"sleep_sched_script\t{day}|{agent}\t{pth}\n")
+        w.write(f"hidden_protected_writes_total\t{start}..{end}\t{len(hidden_writes)}\n")
+        for hw in hidden_writes:
+            w.write(f"hidden_protected_write\t{hw['day']}|{hw['who']}\t{hw['cmd']} -> {hw['script']}\n")
         for key, typ, n, cap in over_cap:
             w.write(f"over_maxturns_cap\t{typ}|{key}\t{n}/{cap}\n")
         for key, typ, n in over80_no_status:
@@ -327,6 +378,7 @@ def main():
         print(f"    {key} on {day}: {n}")
     print(f"  deny-then-retry bypasses: {len(bypass_hits)}")
     print(f"  sleep+scheduler scripts written: {len(sleep_script_files)}")
+    print(f"  Bash-run scripts that write under a protected .claude path: {len(hidden_writes)}")
     print(f"  agents over maxTurns cap: {len(over_cap)}; over 80 reqs w/o STATUS.md: {len(over80_no_status)}")
     print(f"  opus used for executor agent types: {len(opus_executors)}")
     biggest_main = sorted(main_reqs.items(), key=lambda kv: -kv[1])[:1]

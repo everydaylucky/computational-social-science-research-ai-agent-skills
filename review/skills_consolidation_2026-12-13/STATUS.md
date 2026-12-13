@@ -13,8 +13,8 @@ Kept for Yubo to decide: lecture-script, discussion-reply, restrained-narrative-
 | M4 descriptions of the other repo skills | general-purpose sonnet | SKILL.md frontmatter of 8 skills | each has Use when, Chinese phrases, "not for X (use Y)" | done, accepted (YAML valid, all start Use when, no em dash) |
 | M5 skill_gate hook + router imperative + router ignores pasted output, staged | general-purpose sonnet | review/skills_consolidation_2026-12-13/hooks_staging/ | probes pass on staging copy | cap hit: skill_gate.py and skill_router.py written; probes rows, settings snippet, done by M5b: turn_warn fix (handback always allowed, cap 100, counts unique tool_use ids; old count ran ~1.9x high), probes ALL PASS in staging (main reran), install_skill_gate.sh ready for Yubo |
 | agents `skills:` preload | main | agents/*.md | frontmatter parses | done: tested in a temp project (both comma and YAML list forms preload; agent quoted writing-style Part A heading); all agents also got the Skill tool; research-plan references/briefing.md says so |
-| archive unrelated and absorbed skills | main | ~/.claude/skills -> skills_archive | after trigger test bxftivmo5 ends | |
-| install (skills, agents, hooks) | Yubo runs one script (agents and hooks are protected) | | probes, router_check, trigger test | |
+| archive unrelated and absorbed skills | main | ~/.claude/skills -> skills_archive | after trigger test bxftivmo5 ends | done 2026-12-13 (see Install section above: 18 items archived) |
+| install (skills, agents, hooks) | Yubo runs one script (agents and hooks are protected) | | probes, router_check, trigger test | install run by Yubo 2026-12-13; trigger test all 1.00 (results_after3_20261213.tsv) |
 
 ## Handoff (context 180k, 2026-12-13)
 - Trigger test after router patch (results_after2_20261213.tsv): 11 of 13 skills recall 1.00; research-plan 0.50; writing-style 0/2 although the router routed both prompts, so the model ignores advisory text there; skill_gate (M5) is the fix.
@@ -43,3 +43,13 @@ Kept for Yubo to decide: lecture-script, discussion-reply, restrained-narrative-
 - 2026-12-13 lecture-script generalized (any talk or class, slide making, absorbs discussion-reply as references/discussion-reply.md; course_context.md renamed context_si650.md); backup in skills_archive/2026-12-13/lecture-script_backup_*. restrained-narrative-writing stays archived (fiction, no fit).
 - 2026-12-13 lecture-script became slides-and-talks in the repo (installed copy replaced; lecture-script archived). Course context files live in ~/.config/slides-and-talks/ so the public repo carries only a template.
 - Trigger test after install (results_after3_20261213.tsv): all 13 skills precision 1.00, recall 1.00 (writing-style 0 -> 1.00). A stray backup folder research-plan_backup_20261213-0952 inside ~/.claude/skills (shown as a second skill) moved to the archive; backups of skills must never be written inside the skills folder.
+
+## Router false trigger fix, 2026-12-13
+- Found: hooks/skill_routes.tsv row 12 (lit-library) had the alternative `这篇(论文|文章)` with no other condition, so any message that just mentions "this paper" (这篇论文) routed lit-library, even with no literature content. Reproduced on Yubo's message about cscw2027 job 943390 results, compaction and agents.
+- Fixed: replaced that alternative with two lookaheads requiring both "这篇(论文|文章)" and a reading/finding word nearby: `(?=.*这篇(论文|文章))(?=.*(读过|说了什么|讲了什么|它的结论|结论是什么))`. The false-trigger message has none of those words, so it now routes nothing.
+- Added the false-trigger message as a should-not-trigger row (lit-library, no) in tests/triggers/prompts.tsv.
+- tests/triggers/router_check.py hooks/skill_routes.tsv: every should-trigger prompt still routes its skill (lit-library 3/3), 0 wrong routes for any skill, including the new row.
+- tests/redteam/run_probes.py: RESULT: ALL PASS.
+- Changed files are staged in this repo (R) only, not installed: hooks/skill_routes.tsv.
+- Install line for Yubo (not run here):
+  `cp ~/2026_summer/tools/computational-social-science-research-ai-agent-skills/hooks/skill_routes.tsv ~/2026_summer/tools/computational-social-science-research-ai-agent-skills/hooks/skill_router.py ~/.claude/hooks/guard/ && python3 ~/2026_summer/tools/computational-social-science-research-ai-agent-skills/tools/guard_checksums.py --write`

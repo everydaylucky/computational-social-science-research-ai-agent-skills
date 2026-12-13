@@ -56,3 +56,4 @@ writing-style	yes	Can you edit this paragraph so it doesn't sound like it was wr
 writing-style	yes	这段摘要里是不是有破折号和一些AI腔的词，帮我改得更直白一点
 writing-style	no	Can you add a data pilot step before we scale this pipeline?
 writing-style	no	这个 Slurm job 一直 pending，是不是账户配额用完了
+lit-library	no	另外，这篇论文（cscw2027）原来的研究任务还在等：Model B 的评估结果（eval_summary，作业 943390）还没看。这个呢,前面的可以给agent做一下,然后以后都不用clear我都compact,clear会导致缺失很多必要的上下文
