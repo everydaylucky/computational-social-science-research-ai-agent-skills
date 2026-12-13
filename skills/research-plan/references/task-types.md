@@ -8,7 +8,7 @@
 | Read real cases and judge them | `case-reader` agent | sonnet; haiku if the rubric is mechanical | by stratum |
 | Independent recomputation, leakage audit | `auditor` agent | sonnet | alongside the next step |
 | Literature search and citation check | `literature-scout` agent | sonnet | by topic |
-| Design, `analysis_rules.md`, interpretation, merging reviews | main session | opus | no |
+| Design, `analysis_rules.md`, briefs, interpretation, merging reviews, acceptance, diagnosing a failed agent | main session (never executor tasks) | opus | no |
 | Draft a section | `section-writer` | sonnet | sections together |
 | Review text | `reviewer` | sonnet | groups together |
 | Edit the paper from a merged list | `fixer` | opus | one file at a time |

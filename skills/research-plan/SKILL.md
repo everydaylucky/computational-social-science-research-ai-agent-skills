@@ -5,7 +5,7 @@ description: "Use when any task has more than one step, before dispatching a sub
 
 # Research plan
 
-The main session (the opus tier in `references/task-types.md`) plans, decides and accepts. Subagents do one bounded task each. A batch scheduler (e.g. Slurm) does computation.
+The main session (the opus tier in `references/task-types.md`) plans, writes briefs, decides and accepts. It does not do an executor's work (fetching, labeling, coding, writing a section), even when that work looks small or an agent has just failed at it. Subagents do one bounded task each. A batch scheduler (e.g. Slurm) does computation.
 
 ## 0. Research map, data inventory, scope checkpoints
 Every project keeps `research_map.md` at its root and, if it models data, a data inventory. The map has six sections: the project goal (the goal statement, in the researcher's words, with its date), principles, research areas and workstreams, decisions waiting, map reviews, and the scope log. A research area is a lettered row group (A, B, C...), each a part of the project goal with its own workstreams. The scope log is the section of the map that records each narrowing, its date and what was done; the definition of narrowing is in `references/vision-and-drift.md` section 1.6.
@@ -26,7 +26,7 @@ Answer four questions per subtask:
 | Can it be split by period, section, question or file? | If so, split it into job arrays or parallel agents. |
 | Who checks it? | A different agent with fresh context, which does not read the executor's code first where possible. |
 
-Do not spawn an agent for a task smaller than its own startup cost. Small lookups, one grep, one table, reading one file stay inline.
+Do not spawn an agent for a task smaller than its own startup cost. The main session may do lookups it needs in order to judge (one grep, reading one file or one table, a one-line count). It does not produce a deliverable inline; a deliverable goes to an agent.
 
 ## 2. Task types, models, rigor
 Which executor and model fits a task, and how parallel it can be, is in `references/task-types.md`. The rigor level (strict, broad, light) that each kind of task needs is in `references/rigor-levels.md`.
@@ -42,7 +42,7 @@ Every plan states this boundary explicitly and the main session records which si
 | Implementation details | Anything that changes a claim of the paper |
 | A choice among options that were written down in advance | A change to `analysis_rules.md` made after results were seen |
 | Merging review rounds into one list | Publishing |
-| Reruns after a fix | Deleting or moving real files |
+| Reruns after a fix (the rerun is a re-dispatch with a revised brief, not inline work; see "Agent failure" below) | Deleting or moving real files |
 | | A new analysis direction outside `analysis_rules.md` |
 | | The same check failing twice |
 
@@ -55,6 +55,15 @@ Every stage (data build, data pilot, analysis pilot, full run, analysis, draft) 
 Three layers: the executor's own self-check against `analysis_rules.md` and its checks files; for strict-rigor work, an independent agent that recomputes the numbers listed in numbers.md or reads sampled cases; then the main session reading the summary and the checks table and spot-checking one or two numbers.
 
 Accept when every row of the stage's `checks/*.tsv` passes and the independent recomputation matches the executor's numbers within the tolerance stated in `analysis_rules.md` (exact for counts). Otherwise send the work back with the failing rows. Escalate to the researcher instead when an item is on the "needs the researcher" list in step 4 or the same check fails twice. Full detail in `references/acceptance.md`.
+
+### Agent failure
+When an agent returns blocked, stopped at its cap, partial, or with work that fails acceptance:
+1. Read its STATUS.md, its final report and `~/.claude/guard/logs/*.jsonl` for that agent.
+2. Name the cause as one of: brief (unclear, missing input or path), limits (turn cap, tools, time), infrastructure (hook, quota, cluster), or the task itself (too large, wrong question).
+3. Fix that cause: rewrite the brief, split the task, adjust the cap, or fix the hook. Protected config (hooks, agents, settings) is changed only with the researcher's approval.
+4. Re-dispatch, and record cause and fix in STATUS.md.
+5. If the same cause stops the agent a second time, stop and ask the researcher.
+The main session never finishes the failed task itself.
 
 ## 7. Token rules
 Waiting, context hygiene, and model-tier defaults are in `references/token-rules.md`. Tag every agent description and Slurm job name with a task tag that matches a row of the cost ledger's `tags.tsv`, so research-records' cost ledger can group costs by task, and give each workstream its own conversation, compacted at milestones, since the main session is the largest token cost when its context runs long.
