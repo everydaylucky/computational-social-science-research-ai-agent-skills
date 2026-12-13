@@ -15,6 +15,13 @@ Goal. each sentence is understood on the first reading by the Layer 1 reader.
 7. **Be specific where the content is specific.** Replace an abstract, impressive-sounding phrase with a concrete, checkable detail. Every claim should carry information.
 8. **Start with the content and stop when it is done.** Cut opening sentences that only announce what follows, and a closing recap of what the reader just read.
 9. **Reread each sentence as the Layer 1 reader.** If it cannot be understood on the first reading, rewrite it in plainer, more explicit words.
+10. **Active voice by default.** Use the active voice unless the passive keeps the subject consistent across a paragraph, or the actor is unknown or not the point. Failure. "The regression was run and the results were checked by the team." Fix. "The team ran the regression and checked the results."
+11. **Positive form over negative.** State what is true, not what is not, unless the negative is itself the point (a denial or a contrast). Failure. "The data did not show a large effect." Fix. name the effect size that was found, for example "The data showed a 2-point effect."
+12. **No comma splices.** Two independent clauses need a period, a semicolon, or a conjunction with a comma, not a comma alone. Failure. "The sample was small, the estimate was noisy." Fix. "The sample was small, so the estimate was noisy," or split into two sentences.
+13. **No dangling or misplaced participial phrase.** An opening participial phrase must describe the sentence's grammatical subject. Failure. "Looking at the retention curve, the drop was obvious." (the drop was not looking). Fix. "Looking at the retention curve, we saw an obvious drop."
+14. **Parallel construction for co-ordinate ideas.** Items joined by "and", "or", or a correlative pair ("not only, but also", "either, or") take the same grammatical form. Failure. "The pipeline cleans the data, checks for duplicates, and the results are logged." Fix. "The pipeline cleans the data, checks for duplicates, and logs the results."
+15. **Keep the subject and verb together, and keep a modifier next to the word it modifies.** Do not interrupt a short main clause with a phrase that could move to the start or the end. Failure. "The estimate, after dropping outliers and re-running the model on the restricted sample, changed little." Fix. "After dropping outliers and re-running the model on the restricted sample, the estimate changed little."
+16. **Omit needless stock phrases.** Cut "the fact that", "due to the fact that", "he is a man who", and "there is" or "there are" followed by a relative clause, when a shorter form says the same thing. Failure. "Due to the fact that the sample was small, there is a need for caution in reading the estimate." Fix. "Because the sample was small, read the estimate with caution."
 
 Done when. each sentence carries one idea that follows from the one before, and nothing can be deleted without loss.
 
@@ -40,6 +47,8 @@ Goal. precise terms used consistently, and no machine-made patterns.
    - *Over-balanced hedging*: "while X, it also Y" where a direct statement would do.
    - *Too-perfect wrap-up*: a closing paragraph that repeats what the reader just read.
    - *Structural evenness*: vary sentence shape and length. Flag every sentence the same length, every paragraph the same shape, a summary sentence closing every paragraph, a bullet list where a sentence would do. Human prose is uneven; let some sentences be plain and flat.
+   - *Hackneyed filler nouns*: case, factor, feature, nature, character, system, used as padding rather than carrying content. Failure, "acts of a hostile character". Fix, "hostile acts".
+6. **Usage glossary (always flag, not pattern-based).** "Data" takes a plural verb ("these data were tabulated", not "was"). "Due to" modifies a noun ("losses due to fire"), not a verb phrase; for an adverbial use, write "because of" or "owing to". "Fewer" is for countable items, "less" is for amount or quantity. "Literally" marks something that actually happened; do not use it to intensify a figure of speech ("literally dead with fatigue" should be "almost dead with fatigue").
 
 Done when. every key term has one name and a first-use definition, and no pattern above clusters.
 

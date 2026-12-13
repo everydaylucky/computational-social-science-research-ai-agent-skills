@@ -1,6 +1,6 @@
 ---
 name: writing-style
-description: Apply to every piece of writing or rewriting the researcher asks for (drafts, edits, emails, papers, memos, summaries, explanations, README files, documentation, report sections). Keeps the language plain, direct, logical, and human, strips the patterns that mark text as AI-generated, and gives a layered check an agent can run and report on. Skip for quoted source text, code, or an explicitly different register.
+description: Use when writing, editing, polishing or rewriting prose a human will read, such as papers, reports, README files, emails, commit messages, error messages or UI text. Covers 润色, 改写, 去AI腔 and removing 破折号, keeps language plain, direct and human-sounding, and runs a layered check an agent can use and report on. Not for research-writing, which handles structure, logic chain and multi-round review of a whole paper.
 ---
 
 # Writing style
