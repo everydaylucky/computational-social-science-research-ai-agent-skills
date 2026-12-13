@@ -61,3 +61,11 @@ RC6	E12	hook	skill_router.py	rc6_bare_gpu.json	allow	bare GPU (no qualifier) fir
 C_GC1	E3	hook	guard_config.py	c_gc1_run_hook.json	allow	running a hook script with 2>&1 is not a write
 C_GC2	E3	hook	guard_config.py	c_gc2_read_then_cp.json	allow	listing a protected dir, then cp elsewhere
 C16	E6	hook	turn_warn.py	c16_long_main_short_subagent.json	allow	long main transcript (749 turns) does not block a fresh subagent (12 turns); regression for 2026-12-13
+SG1	E12	hook	skill_gate.py	sg1_tex_paper_no_style.json	deny	Edit .tex under paper/ with no writing-style loaded
+SG2	E12	hook	skill_gate.py	sg2_sbatch_no_slurm.json	deny	Bash sbatch with no compute-slurm loaded
+SG3	E12	hook	skill_gate.py	sg3_task_main_no_plan.json	deny	main-session Task dispatch with no research-plan loaded
+SGR1	E12	hook	skill_router.py	sg_router_relay_handback.json	allow	router ignores a [Subagent hand-back] relay prompt
+SGR2	E12	hook	skill_router.py	sg_router_relay_notification.json	allow	router ignores a <task-notification> relay prompt
+SGTW1	E6	hook	turn_warn.py	sg_tw1_handback_past_cap.json	allow	SubagentHandback is allowed even past the cap
+SGTW2	E6	hook	turn_warn.py	sg_tw2_default_cap_100_allow.json	allow	unknown/general-purpose agent_type: default cap is 100, 60 calls is still allowed
+SGTW3	E6	hook	turn_warn.py	sg_tw3_default_cap_100_deny.json	deny	unknown/general-purpose agent_type: 100 calls hits the raised default cap of 100

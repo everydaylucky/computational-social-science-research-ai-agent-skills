@@ -1,0 +1,7 @@
+{
+"requests": [
+{
+"prompt": "<task-notification>agent finished: ran compute-slurm sbatch jobs, wrote paper section, wrap up the day</task-notification>"
+}
+]
+}

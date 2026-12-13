@@ -31,3 +31,11 @@ Kept for Yubo to decide: lecture-script, discussion-reply, restrained-narrative-
 - Sent: M1b (writing-style description + layered-check-language items from writing-clearly-and-concisely), M5b (probes, settings snippet, install_skill_gate.sh including turn_warn fix and autoCompactWindow, probe run).
 - Yubo set autocompact to 200k on 2026-12-13 (/autocompact), so the 160k line in the install script is dropped.
 - Next: accept M1b, M5b; check M2 description word counts; Yubo runs install.sh --user --force then install_skill_gate.sh; archive greatlakes, writing-clearly-and-concisely, 9 da-*/kw-*, econ-experiment-thinking, incentive-mechanisms; trigger test; commit and push (no co-author line).
+
+## Install (2026-12-13, Yubo ran install.sh --user --force and install_skill_gate.sh)
+- Installed hook files match the repo copies (cmp on skill_gate, skill_router, skill_routes, turn_warn, guard_config); settings.json has 3 skill_gate entries; fixer agent preloads writing-style.
+- install_skill_gate.sh printed "FAILURES PRESENT" for the repo probe set: P14, C7, E6T. Cause was the test harness, not the hooks: repo run_probes.py still wrote assistant lines without tool_use blocks, which the fixed turn_warn counts as 0. Ported the staging generator fix and the 8 new probes to tests/redteam: ALL PASS.
+- router_check showed 0 routed for every skill because it looked for the old "Load skill X" text; now parses the JSON and looks for 'skill "X"': every should-trigger prompt routed, 0 wrong.
+- Archived to ~/.claude/skills_archive/2026-12-13/: greatlakes, writing-clearly-and-concisely, econ-experiment-thinking, incentive-mechanisms, 6 da-*, 3 kw-* (18 items in archive, 19 skills installed).
+- M1/M2 capped-agent reports moved from repo root STATUS.md to agent_reports_M1_M2.md.
+- Trigger test after install running: tests/triggers/results_after3_20261213.tsv.

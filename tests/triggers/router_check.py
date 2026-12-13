@@ -21,7 +21,8 @@ try:
                    "hook_event_name": "UserPromptSubmit"}
         out = subprocess.run(["python3", os.path.join(tmp, "skill_router.py")],
                              input=json.dumps(payload), capture_output=True, text=True, env=env).stdout
-        hit = ("Load skill %s " % r["skill"]) in out
+        ctx = json.loads(out)["hookSpecificOutput"].get("additionalContext", "") if out.strip() else ""
+        hit = ('skill "%s"' % r["skill"]) in ctx  # router message: call the Skill tool with skill "<name>"
         s = stats.setdefault(r["skill"], [0, 0, 0, 0])  # yes-hit, yes-total, no-hit, no-total
         if r["expect"] == "yes":
             s[0] += hit; s[1] += 1

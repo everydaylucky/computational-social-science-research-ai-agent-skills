@@ -76,8 +76,11 @@ def build_transcript(tmp_dir, spec, agent_ids=()):
 def _write_transcript(path, spec):
     with open(path, "w") as f:
         if spec.get("type") == "turns":
-            for _ in range(spec.get("count", 0)):
-                f.write(json.dumps({"type": "assistant", "message": {"content": []}}) + "\n")
+            # turn_warn.py counts unique tool_use ids, so each simulated turn
+            # carries one tool_use block with its own id.
+            for i in range(spec.get("count", 0)):
+                tool_use = {"type": "tool_use", "id": "probe-tool-%d" % i, "name": "Bash", "input": {}}
+                f.write(json.dumps({"type": "assistant", "message": {"content": [tool_use]}}) + "\n")
         elif spec.get("type") == "usage":
             usage = {
                 "input_tokens": spec.get("tokens", 0), "output_tokens": 0,
