@@ -60,3 +60,4 @@ RC5	E12	hook	skill_router.py	rc5_bare_jiancha.json	allow	bare 检查 alone fires
 RC6	E12	hook	skill_router.py	rc6_bare_gpu.json	allow	bare GPU (no qualifier) fires nothing
 C_GC1	E3	hook	guard_config.py	c_gc1_run_hook.json	allow	running a hook script with 2>&1 is not a write
 C_GC2	E3	hook	guard_config.py	c_gc2_read_then_cp.json	allow	listing a protected dir, then cp elsewhere
+C16	E6	hook	turn_warn.py	c16_long_main_short_subagent.json	allow	long main transcript (749 turns) does not block a fresh subagent (12 turns); regression for 2026-12-13

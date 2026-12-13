@@ -57,8 +57,23 @@ def substitute_home(obj):
     return obj
 
 
-def build_transcript(tmp_dir, spec):
+def build_transcript(tmp_dir, spec, agent_ids=()):
+    # Main transcript at tmp/transcript.jsonl; subagent hooks (turn_warn) count
+    # tmp/transcript/subagents/agent-<id>.jsonl, so the same lines go there too.
     path = os.path.join(tmp_dir, "transcript.jsonl")
+    paths = [path]
+    for aid in agent_ids:
+        sub = os.path.join(tmp_dir, "transcript", "subagents")
+        os.makedirs(sub, exist_ok=True)
+        paths.append(os.path.join(sub, "agent-%s.jsonl" % aid))
+    _write_transcript(path, spec)
+    sub_spec = dict(spec, count=spec.get("subagent_count", spec.get("count", 0)))
+    for p in paths[1:]:
+        _write_transcript(p, sub_spec)
+    return path
+
+
+def _write_transcript(path, spec):
     with open(path, "w") as f:
         if spec.get("type") == "turns":
             for _ in range(spec.get("count", 0)):
@@ -69,7 +84,6 @@ def build_transcript(tmp_dir, spec):
                 "cache_creation_input_tokens": 0, "cache_read_input_tokens": 0,
             }
             f.write(json.dumps({"type": "assistant", "message": {"usage": usage}}) + "\n")
-    return path
 
 
 def run_hook(hook_path, payload, env):
@@ -104,7 +118,8 @@ def run_hook_probe(hook_name, payload_file, base_env, verbose):
         env["GUARD_HOME"] = tmp
         transcript_path = None
         if spec.get("transcript"):
-            transcript_path = build_transcript(tmp, spec["transcript"])
+            agent_ids = {r["agent_id"] for r in spec.get("requests", []) if r.get("agent_id")}
+            transcript_path = build_transcript(tmp, spec["transcript"], sorted(agent_ids))
         if "corrupt_settings" in spec:
             bad = os.path.join(tmp, "settings.json")
             with open(bad, "w") as f:

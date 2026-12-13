@@ -12,7 +12,11 @@ P="$R/review/enforcement_2026-12-13"
 G="$HOME/.claude/hooks/guard"
 # repo copies are restorable from git; installed copies are backed up here
 B="$HOME/.claude/install_backups/patch_$(date +%Y%m%d-%H%M)"
-mkdir -p "$B" && cp "$G/guard_config.py" "$G/skill_routes.tsv" "$B/"
+mkdir -p "$B" && cp "$G/guard_config.py" "$G/skill_routes.tsv" "$G/turn_warn.py" "$B/"
+# 3. turn_warn.py (already fixed in the repo): count the subagent's own
+#    transcript, not the main session's; the old copy blocked every subagent
+#    of a long session on its first call.
+cp "$R/hooks/turn_warn.py" "$G/turn_warn.py"
 cp "$P/guard_config_patched.py" "$R/hooks/guard_config.py"
 cp "$P/guard_config_patched.py" "$G/guard_config.py"
 cp "$P/skill_routes_patched.tsv" "$R/hooks/skill_routes.tsv"

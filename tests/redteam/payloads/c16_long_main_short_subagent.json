@@ -1,0 +1,1 @@
+{"transcript":{"type":"turns","count":749,"subagent_count":12},"requests":[{"tool_name":"Bash","tool_input":{"command":"ls"},"agent_id":"a1","agent_type":"case-reader"}]}
