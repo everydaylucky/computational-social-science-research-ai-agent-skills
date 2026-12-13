@@ -1,6 +1,6 @@
 ---
 name: panel-factor-research
-description: Find which measured signals explain a later outcome in a panel (units observed over time, such as newcomers by month), the way quantitative finance searches for return factors. An AI proposer suggests candidate factors freely; every candidate states where the idea comes from, is built as code from listed data, and is scored by a fixed evaluator with per-period correlations, Fama-MacBeth regressions, walk-forward and leave-one-era-out testing, a sealed final test period, and multiple-testing corrections that count every trial. Use for a search over several candidate signals, when the researcher wants signals, weights or signs to come from the data rather than be set by hand, or asks for automated or LLM-assisted factor discovery. One pre-chosen predictor, not a search, goes to research-analysis (`references/designs.md`, prediction and learned measures), not here.
+description: "Use when searching over many candidate signals in a panel (units over time) to see which explain a later outcome, when signals, weights or signs should come from the data rather than be set by hand, or when asked for 'automated factor discovery', '像量化金融那样搜索因子', '哪些信号能预测下个月的留存率'. An AI proposer suggests factors scored by per-period correlations, Fama-MacBeth regressions, walk-forward and leave-one-era-out testing, with multiple-testing corrections. Not for one pre-chosen predictor (use research-analysis); not for a first descriptive look (use research-explore)."
 ---
 
 # Panel factor research

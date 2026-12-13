@@ -1,6 +1,6 @@
 ---
 name: research-review
-description: Review a draft, an HCI submission, or a passage's logic without rewriting it. Diagnoses top-down, rebuilds an argument from independent branches, or runs a reviewer's own judgment on a submission to a human-computer interaction (HCI) conference (CHI, CSCW, UIST, TEI, IUI, DIS). Also runs the multi-round review of a full research document (phases 6 and 7 of research-writing). Use when asked to critique, reflect, review a submission, or when a passage has been criticized twice.
+description: "Use when a draft, an HCI submission, or a passage's logic needs checking without being rewritten, when a passage has been criticized twice, or when asked to 'critique this', '帮我批评一下这个论证', '这段逻辑已经被挑战两次了，重建一下'. Diagnoses top-down, rebuilds an argument from independent branches, or runs a reviewer's judgment on a CHI/CSCW/UIST/TEI/IUI/DIS submission; fixes only what the researcher confirms. Not for producing or revising the document itself (use research-writing); not for the language level of any text (use writing-style)."
 ---
 
 # Research review

@@ -1,11 +1,13 @@
 ---
 name: lit-library
-description: Use for any literature task (finding related work, reading a paper, checking a citation, writing a literature review, answering "what did paper X find", organizing or syncing a Zotero library). One shared library where every paper is read once and its note is reused, linked both ways with the researcher's Zotero, so each search and each reading makes later work cheaper.
+description: Use when finding related work, reading a paper, checking a citation, answering what a paper found (查文献, 这篇论文说了什么), or organizing or syncing a Zotero library. One shared library where every paper is read once and its note is reused, linked both ways with the researcher's Zotero, so each search and each reading makes later work cheaper. Not for writing a literature review or related-work section as one argument from the notes (use literature-review); that skill is also where a question not yet fixed goes first (use research-question).
 ---
 
 # Literature library
 
 One library serves every project. A question is answered from the source that needs the least new reading, and every answer is written back, so the next question about the same paper needs less reading again. The researcher's Zotero library holds the papers, the PDFs and the researcher's own reading. This library holds what Claude adds, namely extracted text, notes, summaries, answers and topic reviews.
+
+Boundary with literature-review: this skill finds, reads, notes and checks papers, and answers what a single paper found. Writing the related-work section or a literature review as one argument built from these notes is the literature-review skill's job, not this one.
 
 The script is `scripts/lit.py` in this skill (called `lit` below; install it as a command, see `references/setup.md`). The library folder is `$LIT_LIBRARY` (default `~/literature`), set in `~/.config/lit-library/config.env`. Run `lit -h` for all commands.
 
@@ -19,7 +21,7 @@ Terms used here. A DOI is the permanent identifier printed on most published pap
 | `INDEX.md` | the catalog with each paper's one-sentence takeaway | `lit index` |
 | `answers.md` | questions already answered from the library, each with the answer and the keys it rests on | whoever answered |
 | `inbox.md` | questions the researcher asked in Zotero, ticked when answered | `lit zotero-annotations`, then whoever answered |
-| `reviews/<topic>.md` | topic reviews built from notes only | section-writer agent |
+| `reviews/<topic>.md` | topic reviews built from notes only, using the literature-review skill | section-writer agent |
 | `notes/<key>.md` | one note per paper from `notes/_TEMPLATE.md`, with a page for every number | paper-reader agent, one per paper |
 | `notes/<key>.summary.md` | a plain-language summary for the researcher, written from the note (template `notes/_TEMPLATE_summary.md`) | paper-reader agent |
 | `notes/<key>.reader.md` | the researcher's highlights, comments and notes from Zotero, with pages | `lit zotero-annotations` |
@@ -83,5 +85,5 @@ A Slurm job checks Zotero every few minutes and starts Claude only when there is
 
 - No agent reads a PDF that already has a text file, or a text file that already has a note, unless the field the question needs is blank, marked "not reported", or does not contain the fact the question asks for. Enforced by: explanation only (`scripts/lit.py` tracks reading status and names the lookup order in `INDEX.md`, but nothing in the code stops the Read tool from opening a PDF directly).
 - Agents get the key and the question, not the whole library.
-- Topic reviews are written from notes, never from PDFs.
+- Topic reviews are written from notes, never from PDFs, and writing them as one argument follows the literature-review skill.
 - API keys live only in the researcher's secrets file and are never printed.

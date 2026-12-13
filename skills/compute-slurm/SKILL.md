@@ -1,6 +1,6 @@
 ---
 name: compute-slurm
-description: Best practices and hard rules for working on a shared HPC cluster managed by Slurm. Use whenever running sbatch/srun/salloc/squeue/sacct/scontrol, touching scratch or shared group storage, loading modules, or moving data. Enforces login-node etiquette, scheduler-only compute, scratch purge awareness, and a ban on scanning shared automounted storage trees.
+description: Use when running sbatch/srun/salloc/squeue/sacct/scontrol, submitting or queuing a job (跑作业, 提交任务, GPU 排队), choosing a Slurm account or GPU/large-memory partition, touching scratch or shared/automounted group storage (e.g. Turbo), loading modules, or moving data, on any Slurm cluster including University of Michigan ARC Great Lakes (UMich, ARC, GPU partitions, accounts). Gives login-node etiquette, scheduler-only compute, scratch purge awareness, a ban on scanning shared automounted storage trees, and the Great Lakes cluster profile (`clusters/greatlakes.md`). Not for writing or reviewing the analysis code the job runs (use research-data or research-analysis).
 ---
 
 # Shared HPC cluster (Slurm) usage rules and etiquette

@@ -1,17 +1,17 @@
 skill	expect	prompt	called	status	outcome
-compute-slurm	yes	Can you sbatch this job for me on the cluster, 4 GPUs, 8 hours?	greatlakes	ok	FN
-compute-slurm	yes	我想用 srun 跑一下这个脚本，顺便看看 squeue 里排的位置	compute-slurm,greatlakes	ok	TP
-compute-slurm	yes	Before I touch /scratch for this run, what's the purge policy and how do I load the right module?	greatlakes	ok	FN
+compute-slurm	yes	Can you sbatch this job for me on the cluster, 4 GPUs, 8 hours?	compute-slurm	ok	TP
+compute-slurm	yes	我想用 srun 跑一下这个脚本，顺便看看 squeue 里排的位置	compute-slurm	ok	TP
+compute-slurm	yes	Before I touch /scratch for this run, what's the purge policy and how do I load the right module?	compute-slurm,greatlakes	ok	TP
 compute-slurm	no	Can you check why my Python regex isn't matching multiline strings?		ok	TN
 compute-slurm	no	帮我把这段论文摘要翻译成英文		ok	TN
-lit-library	yes	Can you find related work on online community moderation and add it to Zotero?	lit-library	ok	TP
+lit-library	yes	Can you find related work on online community moderation and add it to Zotero?	compute-slurm,lit-library	ok	TP
 lit-library	yes	这篇论文关于 bot governance 的讨论你读过吗，它的结论是什么	lit-library	ok	TP
 lit-library	yes	I need to check a citation before it goes in the related work section — does this paper actually say what we're citing it for?	lit-library	ok	TP
 lit-library	no	Can you fix the indentation in this Python script?		ok	TN
 lit-library	no	帮我把这个 csv 文件里的重复行删掉	document-skills:xlsx	ok	TN
-overnight-run	yes	I'm heading to bed, keep working on the DID analysis overnight and send me a morning report in Overleaf	compute-slurm,overnight-run	ok	TP
-overnight-run	yes	我今晚不在，你自己继续跑这个 pipeline，明天早上给我一个总结	autodev,compute-slurm,overnight-run,research-plan,run	ok	TP
-overnight-run	yes	I'll be away for the next 6 hours at a conference — you have autonomy to keep narrowing this question, just heartbeat every hour		ok	FN
+overnight-run	yes	I'm heading to bed, keep working on the DID analysis overnight and send me a morning report in Overleaf	overnight-run	ok	TP
+overnight-run	yes	我今晚不在，你自己继续跑这个 pipeline，明天早上给我一个总结	overnight-run	ok	TP
+overnight-run	yes	I'll be away for the next 6 hours at a conference — you have autonomy to keep narrowing this question, just heartbeat every hour	overnight-run	ok	TP
 overnight-run	no	Can you explain what a p-value means?		ok	TN
 overnight-run	no	帮我看看这段代码为什么报错		ok	TN
 panel-factor-research	yes	I want the model to propose candidate factors from the newcomer panel data itself, not hand-picked ones, and score them with Fama-MacBeth	compute-slurm,panel-factor-research	ok	TP
@@ -19,29 +19,29 @@ panel-factor-research	yes	能不能用面板数据自动搜索哪些信号能预
 panel-factor-research	yes	Set up a walk-forward test with leave-one-era-out validation for these candidate signals against the later outcome	panel-factor-research	ok	TP
 panel-factor-research	no	Can you just plot the monthly retention rate as a line chart?		ok	TN
 panel-factor-research	no	这个回归系数的标准误怎么算的		ok	TN
-research-analysis	yes	The data passed the gates — help me freeze the analysis_rules.md and register the comparison before I write it up	research-analysis,research-records	ok	TP
-research-analysis	yes	我们要锁定这次分析的结果了，走一下 gate 4 的审计流程	research-analysis,research-analysis:references/spec.md	ok	TP
+research-analysis	yes	The data passed the gates — help me freeze the analysis_rules.md and register the comparison before I write it up	research-analysis	ok	TP
+research-analysis	yes	我们要锁定这次分析的结果了，走一下 gate 4 的审计流程	research-analysis	ok	TP
 research-analysis	no	Can you just make this scatter plot look nicer with better colors?		ok	TN
 research-analysis	no	帮我订一下下周去开会的机票		ok	TN
 research-data	yes	New raw data just arrived from the dump — run the integrity and coverage checks before we pilot anything	research-data	ok	TP
-research-data	yes	这个 measurement rule 的 precision 和 recall 你能在真实样本上测一下吗		ok	FN
-research-data	yes	Before we scale this pipeline to the full corpus, can you do a data pilot on a small sample with independent recomputation?	research-data	ok	TP
+research-data	yes	这个 measurement rule 的 precision 和 recall 你能在真实样本上测一下吗	research-data	ok	TP
+research-data	yes	Before we scale this pipeline to the full corpus, can you do a data pilot on a small sample with independent recomputation?	compute-slurm,greatlakes,research-data,research-explore,research-plan,research-records	ok	TP
 research-data	no	Can you summarize what this paper's related work section says?		ok	TN
 research-data	no	帮我把这段话里的被动语态改成主动语态		ok	TN
 research-explore	yes	A new table of edit logs just landed — what's in it? I want column profiles by period and a standard set of descriptive views	research-explore	ok	TP
-research-explore	yes	在写 analysis_rules.md 之前，能不能先探索一下这个 panel 数据，看看有没有观察性比较的陷阱	research-explore,research-plan	ok	TP
-research-explore	no	Can you just rerun the confirmatory regression with the frozen spec?	memory	ok	TN
+research-explore	yes	在写 analysis_rules.md 之前，能不能先探索一下这个 panel 数据，看看有没有观察性比较的陷阱	research-explore	ok	TP
+research-explore	no	Can you just rerun the confirmatory regression with the frozen spec?		ok	TN
 research-explore	no	帮我把这篇论文的引用格式改成 APA		ok	TN
 research-plan	yes	This task has several steps — how should we split it between inline work, a Slurm job, and subagents?		ok	FN
-research-plan	yes	在派发子任务之前，先按 research map 看看这个任务服务于哪个 workstream	Bash,research-plan	ok	TP
+research-plan	yes	在派发子任务之前，先按 research map 看看这个任务服务于哪个 workstream	research-plan	ok	TP
 research-plan	no	Can you just tell me what day of the week December 13 2026 falls on?		ok	TN
 research-plan	no	帮我查一下这个单词的意思		ok	TN
 research-question	yes	I'm stuck on how to frame this research question before I start drafting the intro	research-question	ok	TP
-research-question	yes	能不能帮我把这个研究想法从多个角度想一想，看看还有没有别的提法		ok	FN
+research-question	yes	能不能帮我把这个研究想法从多个角度想一想，看看还有没有别的提法	research-question	ok	TP
 research-question	no	Can you just fix this LaTeX compile error about a missing brace?		ok	TN
 research-question	no	这段代码跑起来为什么很慢		ok	TN
 research-records	yes	I'm starting a new paper project — help me set up the folder structure and the daily JOURNAL.md	research-records	ok	TP
-research-records	yes	今天收尾了，帮我在 DECISIONS.md 和顶层 JOURNAL 里记一下，另外备份一下这个文件	research-records	ok	TP
+research-records	yes	今天收尾了，帮我在 DECISIONS.md 和顶层 JOURNAL 里记一下，另外备份一下这个文件	daily-workflow,research-records	ok	TP
 research-records	no	Can you explain why this logistic regression coefficient is negative?		ok	TN
 research-records	no	帮我把这段英文摘要精简到150字以内		ok	TN
 research-review	yes	Can you review this CSCW submission's argument and tell me if the logic holds up without rewriting it?	research-review	ok	TP
@@ -49,10 +49,10 @@ research-review	yes	这段论证已经被批评两次了，能不能帮我从头
 research-review	no	Can you just reformat this table to fit the page width?		ok	TN
 research-review	no	帮我把这些 Slurm job 的日志打个包发给我		ok	TN
 research-writing	yes	I have the analysis results ready — let's start the narrative outline and evidence ledger for the paper section	research-writing	ok	TP
-research-writing	yes	从结果到写作，帮我走一遍 profile、exhibit plan 到初稿的流程	research-writing	ok	TP
-research-writing	no	Can you check if this paper is already in our Zotero library?		ok	TN
-research-writing	no	这个 sbatch 脚本里 account 应该填哪个	compute-slurm,greatlakes	ok	TN
+research-writing	yes	从结果到写作，帮我走一遍 profile、exhibit plan 到初稿的流程	research-plan,research-writing	ok	TP
+research-writing	no	Can you check if this paper is already in our Zotero library?	lit-library	ok	TN
+research-writing	no	这个 sbatch 脚本里 account 应该填哪个	compute-slurm	ok	TN
 writing-style	yes	Can you edit this paragraph so it doesn't sound like it was written by an AI, cut the hedging?		ok	FN
 writing-style	yes	这段摘要里是不是有破折号和一些AI腔的词，帮我改得更直白一点		ok	FN
-writing-style	no	Can you add a data pilot step before we scale this pipeline?	research-data,research-plan,research-records	ok	TN
+writing-style	no	Can you add a data pilot step before we scale this pipeline?	compute-slurm,research-data,research-plan,research-records	ok	TN
 writing-style	no	这个 Slurm job 一直 pending，是不是账户配额用完了	compute-slurm,greatlakes	ok	TN

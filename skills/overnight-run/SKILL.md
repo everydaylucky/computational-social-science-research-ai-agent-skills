@@ -1,6 +1,6 @@
 ---
 name: overnight-run
-description: Run research work alone while the researcher sleeps or is away for hours. Sets a written charter of what may be decided alone, a heartbeat every 45 to 60 minutes that asks whether the work has narrowed or stalled and what can move next, a night log, and a morning report in LaTeX (pushed to an Overleaf project) that a reader with no background can follow. Use when the researcher says they are leaving for the night, are away for several hours, or are in meetings until a stated time, and grants autonomy.
+description: "Use when the researcher is leaving for the night, away for several hours, in meetings until a stated time, or grants autonomy, phrased as 'I'm heading out, keep going', '我今晚不在，你自己继续跑', '明天早上给我一个总结'. Sets a charter of what may be decided alone, a heartbeat every 45 to 60 minutes, a night log, and a morning report pushed to Overleaf for a reader with no background. Not for planning a multi-step task during a normal working session (use research-plan)."
 ---
 
 # Overnight run

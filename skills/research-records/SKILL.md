@@ -1,6 +1,6 @@
 ---
 name: research-records
-description: SOP for research and data-analysis projects and for a multi-paper research area - how to set up a project, keep exploration separate from the reproducible pipeline, record decisions, promote an analysis, back up files, close a working day, and manage several papers from one hub with a registry (PROJECTS.yaml) and a release checklist. Use when starting a project or paper, writing daily notes, moving an analysis into the pipeline, backing up, wrapping up a day, finding a paper's files, or preparing a release.
+description: "Use when starting a project or paper, writing daily notes, moving an analysis into the pipeline, backing up a file before editing, wrapping up a day, or when asked to 'log this in DECISIONS and JOURNAL', '今天收尾了，记一下决定', '备份一下这个文件再改'. Keeps exploration and the reproducible pipeline apart, records decisions, promotes analyses, and manages several papers from one hub with PROJECTS.yaml. Not for deciding which agent or job runs a task (use research-plan)."
 ---
 
 # Research records

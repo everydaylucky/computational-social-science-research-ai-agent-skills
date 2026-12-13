@@ -1,0 +1,33 @@
+# Skill consolidation, 2026-12-13
+
+Request (Yubo): remove skills unrelated to research, merge overlapping skills or build a better one, change descriptions so skills do not compete, give subagents the ability to use skills; question on shorter conversations and compaction.
+
+Decided without the researcher (Yubo asked for removal and merging): archive = move to `~/.claude/skills_archive/2026-12-13/` (restorable with one mv), never delete.
+Kept for Yubo to decide: lecture-script, discussion-reply, restrained-narrative-writing (own non-research work, distinct triggers, no competition), memory.
+
+| task | executor | owns files | accept check | state |
+|---|---|---|---|---|
+| M1 compute-slurm + greatlakes; writing-style + writing-clearly-and-concisely; literature-review into repo; lit-library boundary | general-purpose sonnet | skills/compute-slurm, skills/writing-style, skills/lit-library, skills/literature-review (new) | every unique fact of the absorbed skill has a home (table in report); descriptions lead with "Use when" | cap hit; compute-slurm, lit-library, literature-review done (R/STATUS.md top); writing-style NOT done, M1b sent |
+| M2 da-* and kw-* unique content into research-explore, research-data | general-purpose sonnet | skills/research-explore, skills/research-data | port table; no generic business content | done per R/STATUS.md (port table there); main to check the two description word counts (<=110) |
+| M3 (cap hit at 43/50, wrote STATUS handoff; M3b continues) econ-experiment-thinking + incentive-mechanisms + field-experiment-design into one repo skill | general-purpose sonnet | skills/field-experiment-design (new) | all three bodies preserved in references (word count), one description | done by M3b: 56,494 vs 57,788 words (-2.2%, reasons given), SKILL.md 1,263 words |
+| M4 descriptions of the other repo skills | general-purpose sonnet | SKILL.md frontmatter of 8 skills | each has Use when, Chinese phrases, "not for X (use Y)" | done, accepted (YAML valid, all start Use when, no em dash) |
+| M5 skill_gate hook + router imperative + router ignores pasted output, staged | general-purpose sonnet | review/skills_consolidation_2026-12-13/hooks_staging/ | probes pass on staging copy | cap hit: skill_gate.py and skill_router.py written; probes rows, settings snippet, install_skill_gate.sh, probe run missing (hooks_staging/STATUS.md); M5b sent |
+| agents `skills:` preload | main | agents/*.md | frontmatter parses | done: tested in a temp project (both comma and YAML list forms preload; agent quoted writing-style Part A heading); all agents also got the Skill tool; research-plan references/briefing.md says so |
+| archive unrelated and absorbed skills | main | ~/.claude/skills -> skills_archive | after trigger test bxftivmo5 ends | |
+| install (skills, agents, hooks) | Yubo runs one script (agents and hooks are protected) | | probes, router_check, trigger test | |
+
+## Handoff (context 180k, 2026-12-13)
+- Trigger test after router patch (results_after2_20261213.tsv): 11 of 13 skills recall 1.00; research-plan 0.50; writing-style 0/2 although the router routed both prompts, so the model ignores advisory text there; skill_gate (M5) is the fix.
+- Archived (moved, not deleted) to ~/.claude/skills_archive/2026-12-13/: design-taste-frontend, ux-audit, ux-journey-architect, autodev, find-skills (symlink).
+- Still to archive after M1-M3 finish and install: greatlakes, writing-clearly-and-concisely, 9 da-*/kw-*, econ-experiment-thinking, incentive-mechanisms; installed field-experiment-design and literature-review get replaced by the repo versions through install.sh.
+- Router false triggers: pasted terminal output and subagent hand-back messages (7 routes at once); sent to M5.
+- Compaction answer given to Yubo: cache reads are 73% of main-session cost (12-11 cscw main: 196.4M cache read of $134.52); compaction pays back after about 10 requests; recommend autoCompactWindow 160k (Yubo edits settings; include in the final install script).
+- general-purpose default cap 50 in turn_warn is too low for large merges; consider 100 for general-purpose.
+- Next: accept M1, M2, M3b, M5; one install script for Yubo (install.sh --user --force for agents + skill_gate install + autoCompactWindow); archive absorbed skills; trigger test; commit and push.
+
+## Handoff 2 (context 195k, 2026-12-13 ~14:40)
+- M1, M2, M5 all hit the turn cap and could not hand back: turn_warn blocks SubagentHandback past the cap (bug), and its count ran ahead of real calls (M1: hook said 64/50, harness counted 34 tool uses). Fix staged by M5b in hooks_staging/turn_warn.py: SubagentHandback always allowed, general-purpose cap 100, count checked against the harness.
+- Reports of capped agents are in R/STATUS.md (M1 top, M2 below) and hooks_staging/STATUS.md (M5). Move R/STATUS.md content here after acceptance; R/STATUS.md is untracked and should not be committed at repo root.
+- Sent: M1b (writing-style description + layered-check-language items from writing-clearly-and-concisely), M5b (probes, settings snippet, install_skill_gate.sh including turn_warn fix and autoCompactWindow, probe run).
+- Yubo set autocompact to 200k on 2026-12-13 (/autocompact), so the 160k line in the install script is dropped.
+- Next: accept M1b, M5b; check M2 description word counts; Yubo runs install.sh --user --force then install_skill_gate.sh; archive greatlakes, writing-clearly-and-concisely, 9 da-*/kw-*, econ-experiment-thinking, incentive-mechanisms; trigger test; commit and push (no co-author line).

@@ -1,6 +1,6 @@
 ---
 name: research-plan
-description: How the main session plans a research task, decides what runs inline, on a scheduler, or in subagents (which agent, which model, in parallel or not), where the line sits between what it decides alone and what needs the researcher, and how finished work is checked and accepted. Use at the start of any task with more than one step, before you dispatch a subagent, parallel agents, or a Slurm job, and when the researcher asks how to split a task. Keeps the project's research map, data inventory and scope checkpoints so work does not narrow onto one question. Works with research-data (data checks), research-writing (writing), research-records (records).
+description: "Use when any task has more than one step, before dispatching a subagent, parallel agents or a Slurm job, when choosing which agent or model to use, or when asked 'how should we split this', '这个任务怎么拆', '派发子任务之前先看看', '这个用哪个 agent 跑'. Decides what runs inline, on a scheduler or in subagents, sets rigor level and acceptance, and keeps the research map, data inventory and scope checkpoints so work does not narrow onto one question. Not for recording decisions, backups or daily notes (use research-records); not for granting autonomy overnight (use overnight-run)."
 ---
 
 # Research plan

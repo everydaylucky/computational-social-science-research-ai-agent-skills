@@ -1,6 +1,6 @@
 ---
 name: research-writing
-description: End-to-end workflow for writing a research document (paper section, memo, report section, README, response letter) from analysis results. Runs in phases with researcher checkpoints - profile, analysis rules, narrative outline, evidence ledger, exhibit plan, exhibits, parallel section drafting, review, revision, final cold read. Use when asked to write or rewrite a full document or several sections from results; for a single results-bearing section, see "Single section" below.
+description: "Use when a paper section, memo, report, README or response letter needs to be written or rewritten from analysis results, whole document or several sections at once, or when asked to 'write this up', '从结果写一下这部分', '把这几节整理成初稿'. Runs profile, analysis rules, narrative outline, evidence ledger, exhibit plan, exhibits, drafting, review and revision in phases with researcher checkpoints. Not for the language of a single passage already written (use writing-style); not for critiquing without rewriting (use research-review)."
 ---
 
 # Research writing workflow

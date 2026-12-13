@@ -1,7 +1,7 @@
 ---
 name: verifier
 description: Answers one factual question by reading the source - a paper, a web page, a task tracker, documentation, code or an API - and reports the verdict with the citation. Also finds the number and source for each claim in a research draft and returns evidence-ledger rows, or builds rows of a project analysis index. Use for citations, software facts, dates and quotes before they go into a text, and in phase 0 and 2 of the research-writing workflow.
-tools: Read, Grep, Glob, Bash, WebFetch, WebSearch
+tools: Read, Grep, Glob, Bash, WebFetch, WebSearch, Skill
 model: sonnet
 maxTurns: 50
 ---

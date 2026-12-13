@@ -1,6 +1,6 @@
 ---
 name: research-data
-description: Staged checks for research data and pipelines - raw data integrity and coverage, a data pilot on a small sample with real cases and independent recomputation, the full run, and the analysis audit - plus measurement audits (precision and recall of a rule against real cases). Use whenever new raw data arrive, before a pipeline is run at full scale, before an analysis is frozen, when a measure is defined by a rule, or when re-checking the freshness or coverage of an existing table. Strict rigor level of research-plan, which sets how many independent checks a result needs. The levels are defined in research-plan's references/rigor-levels.md.
+description: "Use whenever new raw data arrive, before a pipeline runs at full scale, before an analysis is frozen, when a measure is defined by a rule, or for a data quality audit or a freshness/coverage check on an existing table (数据质量, 核对数据, 核查新数据). Runs staged gates: raw integrity and coverage (six dimensions: completeness, uniqueness, validity, accuracy, consistency, timeliness), a data pilot on a small sample with real cases and independent recomputation, the full run, and measurement audits (precision/recall of a rule). Not for understanding what a clean table contains (看看数据里有什么, 探索一下; use research-explore) and not for freezing or checking a confirmatory claim (use research-analysis)."
 ---
 
 # Research data gates
@@ -12,7 +12,7 @@ Each gate writes `checks/gate<N>.tsv` (check, value, expected, pass) and a line 
 - Real coverage: first and last event time in the data, not in the file name; the first day not fully covered.
 - Schema: fields, types, documented meaning (link the documentation).
 - Totals against a public number (row counts, accounts, events per month); duplicates; missing values; time zone.
-- Every `checks/gate1.tsv` has at least one row for each of six fixed quality dimensions. The dimensions are completeness (missing values per field), uniqueness (primary key and duplicates), validity (values inside the documented ranges and categories), accuracy (totals against a public number), consistency (fields that must agree with each other, such as an end time after its start time), and timeliness (real first and last event time).
+- Every `checks/gate1.tsv` has at least one row for each of six fixed quality dimensions: completeness, uniqueness, validity, accuracy, consistency, timeliness. See `references/quality-dimensions.md` for what each checks, referential-integrity and cross-field patterns for platform tables, and the null/structurally-absent/true-zero default by column role.
 - Write a data contract in the raw README. It states the unit each row stands for and its primary key, and for each time field, what event it records and in which time zone. It also states when an outcome becomes known (label delay), how tables are joined at a point in time (a feature joins only rows with an earlier time stamp), and the snapshot or dump ID.
 - Keep missing, structurally absent (the field cannot exist for this row), and true zero distinct in every derived table. Never fill one with another without a rule written in the README.
 - Write README.md in the raw folder (source URL, date, checks) and an entry in the shared resource list named in the project profile (see research-records, shared resources registry section).
@@ -52,3 +52,8 @@ For analysis design and data splits, list several options and let held-out data 
 
 ## Where `analysis_rules.md` lives
 `analysis_rules.md` (the analysis plan, with the pre-registration-lite fields filled in before gate 4) is written and owned by the research-analysis skill, not here. Freeze it there before looking at results; this skill only requires that gate 4 point to a frozen copy.
+
+## Details
+| File | Read when |
+|---|---|
+| `references/quality-dimensions.md` | gate 1, writing or reading `checks/gate1.tsv`; ported from `da-data-quality-audit`, business severity tiers and dollar caps dropped |

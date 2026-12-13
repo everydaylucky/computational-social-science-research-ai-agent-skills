@@ -1,6 +1,6 @@
 ---
 name: research-question
-description: Develop or sharpen a research idea, question, or study design before drafting, or widen the angles, vocabulary, and framings for any piece of writing (SOP, paper, email) before writing full sentences. Use before the researcher starts drafting, or when stuck on wording or framing. For a one-line phrasing question, use `references/widening.md` alone, not the eight steps.
+description: "Use when a research idea, framing or angle is not yet fixed, before drafting a paper, email or SOP, or when asked to 'think about this from several angles', '从多个角度想一想这个想法', '这个问题还有别的提法吗', '想法还没定，帮我拓宽一下'. Widens angles, vocabulary and framings and produces brief.md and evidence.md with the core tension, options and research questions; does not draft final text. Not for building a related-work argument once the question is fixed (use literature-review); not for finding or reading papers (use lit-library)."
 ---
 
 # Research question

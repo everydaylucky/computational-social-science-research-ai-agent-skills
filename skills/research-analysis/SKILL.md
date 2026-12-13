@@ -1,6 +1,6 @@
 ---
 name: research-analysis
-description: Plan, freeze, check and register an analysis after the data pass their gates and before writing. Covers what each comparison can show, assumptions tested against the data, fixed outcomes and corrections, the analysis plan (`analysis_rules.md`), design checklists, the gate 4 audit, and analysis and number IDs. Use before running, freezing or citing any analysis.
+description: "Use when a single, already-chosen comparison or analysis is about to run, be frozen, checked or cited, or when asked to 'lock in this result', '走一下 gate 4 的审计', '把这个分析冻结一下'. Fixes outcomes and corrections, writes analysis_rules.md, runs design checklists and the gate 4 audit, and assigns analysis and number IDs after data pass research-data's gates. Not for searching over many candidate signals (use panel-factor-research); not for a first descriptive look at the data (use research-explore)."
 ---
 
 # Research analysis

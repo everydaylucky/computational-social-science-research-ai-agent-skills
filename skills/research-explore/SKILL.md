@@ -1,6 +1,6 @@
 ---
 name: research-explore
-description: Exploratory and descriptive analysis of large observational data (panels, cross-sectional tables, event logs, platform histories) between the data checks and any confirmatory analysis - column profiles by period computed in duckdb, a standard set of descriptive views (an atlas), checks for the traps that make observational comparisons wrong, and a log of every look so that ideas found while exploring are tested later on data not used to find them. Use when a new table is ready to be understood, when a researcher asks "what is in the data" or wants figures to understand it, or before writing `analysis_rules.md` for an observational study.
+description: Use when a new table is ready to be understood (profiling a new table, 看看数据里有什么), when someone asks about retention or cohorts over time (留存, cohort), about trends, seasonality or breaks (趋势, 看趋势), wants figures to understand the data (探索一下), or before writing `analysis_rules.md`. Computes column profiles by period in duckdb, a standard atlas of descriptive views (retention matrix, composition, distributions, breaks), checks for traps that make observational comparisons wrong, and logs every look so ideas found here are tested later on unused data. Not for raw-data integrity, pipeline gates or measurement audits (use research-data); not for a frozen, confirmatory comparison or claim (use research-analysis).
 ---
 
 # Research explore
@@ -22,20 +22,20 @@ Exploration looks at the data to learn what is there and to generate questions. 
 5. **Question loop.** For the substance of exploration, take each big question from the project goal (the goal statement at the top of `research_map.md`, in the researcher's words, with its date) and answer it one step at a time (question, expectation, figure, what was seen, traps, explanations, separating check, next question), one agent per big question, with the main session reviewing every step before the next. Protocol in `references/question-loop.md`.
 6. **Write up.** `explore.md` in the task folder: what the data contain, the traps checked and their verdicts, the atlas with one sentence per figure, and a list of questions raised, each pointing to its log row. Questions go to the researcher; none is presented as a result.
 
-## 3. Third-party skills installed alongside
-These are business-analysis skills (MIT and Apache-2.0 licences). They are installed in `~/.claude/skills/<name>/` (checked 2026-12-12) and are not part of this repository. Borrow their checklists; apply rules 1 and 2 above in place of their thresholds and pandas scripts.
+## 3. Third-party skills, archived
+These were business-analysis skills (MIT and Apache-2.0 licences), installed in `~/.claude/skills/<name>/`. Their methods that fit observational platform data are now ported into this repository's own references, in our style and without fixed thresholds; the skills themselves are archived.
 
-| Skill | Borrow | Replace |
+| Skill | Ported to | Dropped |
 |---|---|---|
-| `da-programmatic-eda` | the 40-item checklist (`~/.claude/skills/da-programmatic-eda/references/eda_checklist.md`) as a reminder list | pandas scripts (use `profile_by_period.py`); fixed thresholds |
-| `da-data-quality-audit` | quality dimensions and scorecard layout | covered by `research-data` gate 1 |
-| `da-cohort-analysis` | the cohort by age retention matrix and its heat map | SQL and pandas builders (use duckdb on the full table) |
-| `da-time-series-analysis` | decomposition into trend, season and remainder; reading anomalies against an event log | a single 3-sd rule and a 20% hold-out (use the sweep and walk-forward of `panel-factor-research`) |
-| `da-segmentation-analysis` | profiling each group against the overall mean | 3 to 7 groups, silhouette above 0.3, marketing strategy labels |
-| `da-analysis-assumptions-log` | an assumptions log | use `DECISIONS.md` and `explore_log.tsv` |
-| `kw-explore-data` | column roles and relationship discovery (keys, hierarchies, derived and redundant columns) | its thresholds |
-| `kw-validate-data` | the pitfall list, merged into `references/pitfalls.md` | business framing |
-| `kw-statistical-analysis` | descriptive statistics and robust outlier handling | hypothesis tests on explored data |
+| `da-programmatic-eda` | `references/profiling-checklist.md` | pandas scripts (use `profile_by_period.py`); fixed thresholds; dashboard sign-off |
+| `da-data-quality-audit` | `research-data/references/quality-dimensions.md` (gate 1) | scorecard weights and dollar severities |
+| `da-cohort-analysis` | `references/cohorts-and-time-series.md` §1–2; atlas view 2 | SQL/pandas builders (use duckdb); revenue retention; fixed D1/D7/D30 benchmarks |
+| `da-time-series-analysis` | `references/cohorts-and-time-series.md` §3–5 | a single 3-sd rule and a 20% hold-out (use the sweep and walk-forward of `panel-factor-research`) |
+| `da-segmentation-analysis` | step 4 (groups from data) | RFM, index scoring, marketing strategy labels |
+| `da-analysis-assumptions-log` | already covered | use `DECISIONS.md` and `explore_log.tsv` |
+| `kw-explore-data` | `references/profiling-checklist.md` §1 (column roles) | warehouse schema queries; its thresholds |
+| `kw-validate-data` | already merged into `references/pitfalls.md` | business framing |
+| `kw-statistical-analysis` | already covered | hypothesis tests on explored data |
 
 ## Details
 | File | Read when |
@@ -44,3 +44,5 @@ These are business-analysis skills (MIT and Apache-2.0 licences). They are insta
 | `references/atlas.md` | step 3, choosing the standard views |
 | `scripts/profile_by_period.py` | step 1 |
 | `references/question-loop.md` | step 5: running or reviewing a big question step by step |
+| `references/cohorts-and-time-series.md` | step 1 breaks and step 3 atlas view 2 and 9: retention definitions, curve shapes, seasonality before calling a break |
+| `references/profiling-checklist.md` | step 1, right after `profile_by_period.py` runs, as a manual pass before anything moves to the atlas |
