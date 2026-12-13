@@ -57,6 +57,19 @@ WRITE_SHAPE_RE = re.compile(
     r"\btruncate\b|open\([^)]*['\"]w"
 )
 
+# Redirects that do not write a file: fd duplication (2>&1) and /dev/null.
+HARMLESS_REDIRECT_RE = re.compile(r"\d*>>?&\d+|\d*>>?\s*/dev/null|&>\s*/dev/null")
+SEGMENT_SPLIT_RE = re.compile(r"&&|\|\||;|\||\n")
+
+
+def write_segments(cmd):
+    """Yield each command segment that is shaped like a write, after removing
+    harmless redirects, so a read of a protected file elsewhere in the same
+    command line does not count."""
+    for seg in SEGMENT_SPLIT_RE.split(HARMLESS_REDIRECT_RE.sub(" ", cmd)):
+        if WRITE_SHAPE_RE.search(seg):
+            yield seg
+
 
 def norm(p):
     return os.path.normpath(os.path.expanduser(p))
@@ -105,10 +118,11 @@ def main():
             allow_silently()
 
         cmd = ti.get("command", "") or ""
-        if not cmd.strip() or not WRITE_SHAPE_RE.search(cmd):
-            allow_silently()
-
-        hit = cmd_hits_protected(cmd)
+        hit = None
+        for seg in write_segments(cmd):
+            hit = cmd_hits_protected(seg)
+            if hit:
+                break
         if hit:
             log_decision("guard_config", {
                 "session_id": session_id, "decision": "deny",
